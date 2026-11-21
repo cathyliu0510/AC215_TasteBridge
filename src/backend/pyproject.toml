@@ -21,6 +21,9 @@ pythonpath = ["."]
 [tool.coverage.run]
 source = ["app"]
 
+[tool.coverage.report]
+fail_under = 50
+
 [dependency-groups]
 dev = [
     "httpx2>=2.13.1",

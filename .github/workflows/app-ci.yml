@@ -1,0 +1,51 @@
+name: App CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main, milestone3, milestone4]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Build, lint, test and fixture integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24.3.0"
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.12.10"
+          enable-cache: false
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      - name: Lint backend and CI smoke runner
+        run: make ci-lint
+      - name: Backend unit and API integration tests (coverage >= 50%)
+        run: make ci-backend
+      - name: Build frontend and run frontend tests
+        run: make ci-frontend
+      - name: Exercise actual API and frontend relay with toy fixture
+        run: make ci-smoke
+      - name: Retain backend coverage and test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: backend-coverage-and-tests
+          path: |
+            .integration-runtime/ci/coverage.xml
+            .integration-runtime/ci/backend-junit.xml
+          if-no-files-found: ignore
+          retention-days: 7
