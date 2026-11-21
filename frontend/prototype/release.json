@@ -1,6 +1,6 @@
 {
   "preferred": "A",
-  "release": "20261121.1",
+  "release": "20261121.2",
   "routes": [
     "/",
     "/a/",
@@ -10,8 +10,8 @@
   "versions": [
     {
       "version": "A",
-      "release": "20261121.1",
-      "sha256": "3d892be62a9e2b5de020a7d79c40460ee6c74389703e9e68229846a5df7f99ed"
+      "release": "20261121.2",
+      "sha256": "a674324bdc6f28b5943773fac6cf59a3a3bf8272c5b116bf727abe08abfdbb46"
     },
     {
       "version": "B",

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {readingShelf,shortlistCardHTML} from '../src/a/desk-presentation.mjs';
 import {bothWilling} from '../src/a/desk-decision.mjs';
+import {bookBridgeMark} from '../src/a/desk-bookshop.mjs';
 import {LatestRequests} from '../src/a/desk-api.mjs';
 
 // Exercise the real page handlers with small view doubles. The doubles model
@@ -17,7 +18,7 @@ function handlers(start,end){
 
 test('the connected UI distinguishes trained synthetic data from the fixed fixture and other exports',()=>{
  for(const [modelVersion,label] of [['b2-als-synthetic-example','Synthetic training data'],['sample-shelf-toy-v1','Sample model'],['b2-als-gr-example','']]){
-  const context={apiMode:true,apiConnection:{health:{numBooks:160,modelVersion}},state:{a:[],b:[],mode:'least-misery'}};
+  const context={motionPreference:()=>false,apiMode:true,apiConnection:{health:{numBooks:160,modelVersion}},state:{a:[],b:[],mode:'least-misery'}};
   runInNewContext(handlers('function footer(){','function connectionHTML(){'),context);
   const html=context.footer();
   if(label)assert(html.includes(label));
@@ -224,7 +225,7 @@ test('shortlist cards escape opaque IDs and all metadata while preserving signed
 });
 
 test('an initial or one-sided response does not push an empty decision banner ahead of the books',()=>{
- const context={state:{results:[{book:{id:'one',title:'One',author:'Author'}}],votes:{},choice:null,deferred:false},bothWilling,apiMode:false,escape:String};
+ const context={bookBridgeMark,state:{results:[{book:{id:'one',title:'One',author:'Author'}}],votes:{},choice:null,deferred:false},bothWilling,apiMode:false,escape:String};
  runInNewContext(handlers('function decisionHTML(){','function feedbackKey('),context);
  assert.equal(context.decisionHTML(),'');
  context.state.votes.one={a:'yes'};assert.equal(context.decisionHTML(),'');

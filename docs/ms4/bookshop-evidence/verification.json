@@ -1,0 +1,220 @@
+{
+  "base_commit": "6558cfa48347d2eb15995a468076d330664bf67c",
+  "branch": "jenny/ms4-first-reader-journey",
+  "release": "20261121.2",
+  "inventory": 30,
+  "independent_product_reviewer_conservative_substantive_count": 24,
+  "frontend_tests_passed": 117,
+  "release_routes_verified": 4,
+  "http_contract_checks": 11,
+  "fixture": "sample-shelf-toy-v1 / hand-curated-sample-52",
+  "is_trained_B2": false,
+  "preview": "http://127.0.0.1:4186/a/?api=1",
+  "backend": "127.0.0.1:9931",
+  "mac_chrome": {
+    "actual_css_width": 1803,
+    "expected_hero": true,
+    "fixture_health": true,
+    "tab_retained": true
+  },
+  "actual_mobile_checks": {
+    "browser": "in-app browser",
+    "widths": [
+      320,
+      390
+    ],
+    "page_overflow": false,
+    "dialog_320": {
+      "client": 298,
+      "scroll": 298
+    },
+    "keyboard_start_320": {
+      "focus": "search",
+      "top": 303.98,
+      "bottom": 331.57,
+      "header_bottom": 72,
+      "dock_top": 566.2
+    },
+    "how_target_390": {
+      "top": 86.1,
+      "header_bottom": 72,
+      "menu_closed": true
+    },
+    "reduced_motion_manual": {
+      "class_enabled": true,
+      "scroll_indicator": "none",
+      "card_transition": "0s",
+      "card_animation": "none"
+    },
+    "system_reduce_motion": "CSS/source checked; no OS setting or browser-media emulation changed"
+  },
+  "journey": [
+    "Ten individually selected books through real fixture API; both reader shelves reached 5/5",
+    "Readable selected title/author rows and same-book cross-reader indication",
+    "Both actual reader references displayed; first reference The Hobbit, second Stardust in manual pair",
+    "Keyboard start/add and detail interest/confirmation; existing native dialog",
+    "Explicit local feedback event; reload kept acknowledgement and disabled resend",
+    "Native mobile menu closes before current results navigation; title receives focus",
+    "Actual own API process stopped, rerank error preserved old shortlist and 10 favorites, restart + Retry succeeded in average mode",
+    "No-match search and clear, Project then Back preserved both shelves",
+    "No warning/error console entries at inspection"
+  ],
+  "first_card_top_desktop_same_pair": {
+    "before_1280": 534.12,
+    "after_1280": 446.96
+  },
+  "bundle": {
+    "baseline_raw": 562283,
+    "after_raw": 599588,
+    "baseline_gzip_comparison": 195143,
+    "after_gzip_comparison": 203497,
+    "note": "gzip is a size comparison, not a claim that the local HTTP server compresses responses",
+    "new_fonts": 0,
+    "new_dependencies": 0,
+    "new_third_party_assets": 0
+  },
+  "contrast_pairs": {
+    "1f3532/f8f7f2": 12.13,
+    "5d6b64/f8f7f2": 5.22,
+    "ffffff/3c6c59": 6.03,
+    "ffffff/284f43": 9.17,
+    "466e87/fffefb": 5.42,
+    "82647c/fffefb": 5.12
+  },
+  "limits": [
+    "52-book fixture only; approved trained B2 export still absent",
+    "No native VoiceOver/NVDA session or Lighthouse run",
+    "OS reduced motion source checked; explicit in-product preference verified at runtime",
+    "No pixel comparison based on Chrome requested390/actual520; those draft captures removed",
+    "B and project hashes unchanged; backend/API/data/deployment files untouched",
+    "No CI run, Docker rebuild, push, PR, merge, public tunnel, deployment or course submission"
+  ],
+  "screenshots": {
+    "after-choice-390.png": {
+      "sha256": "999382fba95ad4f6478c7fce23f3037120e22ac02ac7103c5028b58f1fca4952",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "before-landing-desktop.png": {
+      "sha256": "43819f94272388c51792f5fd7391bc339b02da5020ae48cc4da521943e80de61",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-landing-320.png": {
+      "sha256": "c1023447eb28e2dba5aa50eeab5e9b90b93831b138c6148a124069dda65bc0d7",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-landing-390.png": {
+      "sha256": "aba28f8352e1666696f121ab15135802d25f98956a76baa8e2c6ba7c2b4c807d",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "before-results-desktop.png": {
+      "sha256": "fe98e5db372af2d38042808957d45acc1e2e53f9dc4b8ef53e158c4653ead9f1",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "before-results-390.png": {
+      "sha256": "f626eb4cef15676003ab21beb566b46a346a8597bf8de5f20b6eaf799cf0036a",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-error-390.png": {
+      "sha256": "dfd17b40a11a468fc29de72daf690481e10482652da2f076a49b742162caba22",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "final-mac-chrome.png": {
+      "sha256": "19e46990ef0e52e6bbdecd267194d3b3a3cedc9ef912db756f018ef896e79940",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-results-desktop.png": {
+      "sha256": "922c0d6595baf1b5b333b723be79aca75b91f3428146cad941c432c58517232c",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-selection-320.png": {
+      "sha256": "268022bc78f0e5b72b14d0b02db8e4bb0eddfb3bd695d5f2d80906c675a451e1",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-shelf-320.png": {
+      "sha256": "3c99fb5e764f2c7cc288183e2781cfbd4c0e153f6ccd74e3cbf8249936471c02",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "TasteBridge-before-after.png": {
+      "sha256": "ec658aa2ca251c0174c9c5e4fede8506038408ab60182894f66d30e92ff35eab",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-reasons-320.png": {
+      "sha256": "5632a77bce9e22d238c6fbee78d788fe001ef1a5a5ca9091d731cb4499c92823",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-results-390.png": {
+      "sha256": "a24cb2c5cc7528fe865e667073d7ef2e08b92b9f3118350cb373ddfff1bce04d",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "before-landing-390.png": {
+      "sha256": "3004781bd60f8f75f83f9cee7d44f21346ad99121664b3bd3d69418b5258a4a2",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-results-320.png": {
+      "sha256": "2172ef01613276eac6cf44b11c156e42c83bf9c2a61b849c0cb512ee601b198a",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-landing-desktop.png": {
+      "sha256": "db6a0b976bbc10f6d8a1a46ca31d1f39c8943e1ce976646865007b8f9749da41",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    },
+    "after-reasons-390.png": {
+      "sha256": "f1e5f5715d5a801b8d88320a98f2eb27b4ff9db270776de429feb98043b9a81b",
+      "pixels": [
+        65536,
+        4292542531
+      ]
+    }
+  }
+}

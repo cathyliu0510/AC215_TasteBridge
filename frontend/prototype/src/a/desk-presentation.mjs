@@ -8,7 +8,7 @@ export const readerName=reader=>reader==='a'?'Reader 1':'Reader 2';
 export function readingShelf(ids,reader){
  return Array.from({length:5},(_,index)=>{
   const book=byId(ids[index]);
-  return book?`<button class="seed-slot filled" data-remove="${escape(book.id)}" aria-label="Remove ${escape(book.title)} from ${readerName(reader)} favorites">${bookTile(book,{compact:true})}<span class="slot-remove">${svg('close')}</span></button>`:`<button class="seed-slot vacant" data-add-reader="${reader}" aria-label="Choose favorite ${index+1} for ${readerName(reader)}"><span>${index+1}</span>${svg('plus')}</button>`;
+  return book?`<button class="seed-slot filled" data-remove="${escape(book.id)}" aria-label="Remove ${escape(book.title)} from ${readerName(reader)} favorites">${bookTile(book,{compact:true})}<span class="shelf-book-copy"><strong>${escape(book.title)}</strong><small>${escape(book.author)}</small></span><span class="slot-remove">${svg('close')}</span></button>`:`<button class="seed-slot vacant" data-add-reader="${reader}" aria-label="Choose favorite ${index+1} for ${readerName(reader)}"><span>${index+1}</span>${svg('plus')}</button>`;
  }).join('');
 }
 export function catalogueSelection(book,a,b,reader){

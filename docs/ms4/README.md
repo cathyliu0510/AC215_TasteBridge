@@ -1,5 +1,8 @@
 # MS4 first-reader journey
 
+Latest local visual iteration: [bookshop product polish, inventory and rendered evidence](bookshop-polish.md).
+The notes below record the earlier `6558cfa` functional baseline.
+
 Local review candidate, November 21, 2026. Based on the verified team
 `milestone3` commit `b7f9fcee3b8d259aa173b4db4b4987f32fed45cd`.
 This is frontend work, not a complete MS4 submission or a deployment.
