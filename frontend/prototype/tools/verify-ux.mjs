@@ -169,10 +169,10 @@ test('responding to the same book preserves dialog position and an expanded evid
 });
 
 test('an empty recommendation response from map view reveals the shortlist recovery message and selects its tab',()=>{
- const list={hidden:true,innerHTML:''},map={hidden:false},decision={innerHTML:'old decision'};
+ const list={hidden:true,innerHTML:''},map={hidden:false},decision={innerHTML:'old decision'},edit={};let edits=0;
  const tabs=['shortlist','map'].map(view=>({dataset:{resultsView:view},attributes:{},setAttribute(name,value){this.attributes[name]=value;}}));
- const context={state:{view:'map',pending:false,results:[]},persistSession(){},
-  $:selector=>({'#result-list':list,'#taste-map-panel':map,'#decision-panel':decision}[selector]||null),
+ const context={state:{view:'map',pending:false,results:[]},persistSession(){},editPicks(){edits++;},
+  $:selector=>({'#result-list':list,'#taste-map-panel':map,'#decision-panel':decision,'#empty-edit-picks':edit}[selector]||null),
   $$:selector=>selector==='[data-results-view]'?tabs:[],recorder:{record(){}},
   resultMap:{update(){assert.fail('An empty response must not initialize map geometry.');}}};
  runInNewContext(handlers('function setResultsView(','function rankingNote(){')+'\n'+handlers('function renderResultsContent(){','function mapNode('),context);
@@ -180,6 +180,7 @@ test('an empty recommendation response from map view reveals the shortlist recov
  assert.equal(context.state.view,'shortlist');assert.equal(list.hidden,false);assert.equal(map.hidden,true);
  assert.match(list.innerHTML,/No new books/);assert.match(list.innerHTML,/Your favorites are kept/);
  assert.equal(decision.innerHTML,'');
+ edit.onclick();assert.equal(edits,1,'The empty-state recovery action edits the retained favorites.');
  assert.equal(tabs[0].attributes['aria-selected'],'true');assert.equal(tabs[0].tabIndex,0);
  assert.equal(tabs[1].attributes['aria-selected'],'false');assert.equal(tabs[1].tabIndex,-1);
 });

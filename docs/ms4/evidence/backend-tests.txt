@@ -1,0 +1,28 @@
+........................................................................ [ 58%]
+....................................................                     [100%]
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.12.2-final-0 _______________
+
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+app/__init__.py                0      0   100%
+app/artifacts.py             116      3    97%   97, 106, 175
+app/config.py                 18      0   100%
+app/dependencies.py            7      0   100%
+app/explanations.py           22      0   100%
+app/feedback.py               18      0   100%
+app/main.py                   38      0   100%
+app/recommend_service.py      32      0   100%
+app/recommender.py            30      0   100%
+app/routers/__init__.py        0      0   100%
+app/routers/books.py          18      0   100%
+app/routers/feedback.py       23      0   100%
+app/routers/health.py          9      0   100%
+app/routers/recommend.py      13      0   100%
+app/schemas.py                88      0   100%
+app/search.py                 43      0   100%
+--------------------------------------------------------
+TOTAL                        475      3    99%
+Coverage XML written to file ../../docs/ms4/evidence/backend-coverage.xml
+Required test coverage of 50% reached. Total coverage: 99.37%
+124 passed in 0.98s

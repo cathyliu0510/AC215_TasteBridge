@@ -29,31 +29,39 @@ export function parseDeskSession(raw,{api=false,now=Date.now(),knownId=()=>true}
   votes.push([id,{...answers}]);
  }
  const safeVotes=Object.fromEntries(votes);
+ // Only delivery status for already-saved candidate IDs, never feedback payloads.
+ const delivery=saved.delivery??[];
+ if(!Array.isArray(delivery)||delivery.length>5||new Set(delivery.map(item=>item?.id)).size!==delivery.length||delivery.some(item=>!isRecord(item)||!saved.candidates.includes(item.id)||!['sent','unknown'].includes(item.status)))return {snapshot:null,reason:'invalid'};
  if(saved.choice!==null&&(!saved.candidates.includes(saved.choice)||safeVotes[saved.choice]?.a!=='yes'||safeVotes[saved.choice]?.b!=='yes'))return {snapshot:null,reason:'invalid'};
  const a=api?saved.a:saved.a.filter(knownId),b=api?saved.b:saved.b.filter(knownId);
  const changed=a.length!==saved.a.length||b.length!==saved.b.length;
  // Rebuild explicitly: unexpected stored fields never enter application state.
  const snapshot={a:[...a],b:[...b],mode:saved.mode,reader:saved.reader,stage:saved.stage,view:saved.view,
   modelVersion:saved.modelVersion,artifactFingerprint:api?saved.artifactFingerprint??null:null,candidates:[...saved.candidates],votes:changed?{}:safeVotes,
-  choice:changed?null:saved.choice,selected:saved.selected,deferred:changed?false:saved.deferred,samplePair:saved.samplePair};
+  choice:changed?null:saved.choice,selected:saved.selected,deferred:changed?false:saved.deferred,samplePair:saved.samplePair,delivery:api&&!changed?delivery.map(({id,status})=>({id,status})):[]};
  return {snapshot,reason:changed?'missing':'restored'};
 }
 
 export function deskSessionSnapshot(state,{api=false,modelVersion=null,artifactFingerprint=null,now=Date.now()}={}){
  const candidates=state.results.slice(0,5).map(result=>result.book.id);
+ const delivery=api&&verifiedFingerprint(artifactFingerprint)?candidates.flatMap(id=>{
+  const status=state.feedback?.[JSON.stringify([modelVersion,artifactFingerprint,id])];
+  return ['sent','pending','unknown'].includes(status)?[{id,status:status==='pending'?'unknown':status}]:[];
+ }):[];
  const votes=Object.fromEntries(Object.entries(state.votes).filter(([id])=>candidates.includes(id))
   .map(([id,answers])=>[id,Object.fromEntries(['a','b'].filter(reader=>['yes','no','unsure'].includes(answers[reader])).map(reader=>[reader,answers[reader]]))]));
  const choice=candidates.includes(state.choice)&&votes[state.choice]?.a==='yes'&&votes[state.choice]?.b==='yes'?state.choice:null;
  return {schema:SESSION_SCHEMA,scope:api?'api':'static',savedAt:now,a:[...state.a],b:[...state.b],
   mode:state.mode,reader:state.reader,stage:state.stage,view:state.view,modelVersion:api?modelVersion:null,artifactFingerprint:api&&verifiedFingerprint(artifactFingerprint)?artifactFingerprint:null,
-  candidates,votes,choice,selected:candidates.includes(state.selected)?state.selected:null,deferred:state.deferred===true,samplePair:state.samplePair===true};
+  candidates,votes,choice,selected:candidates.includes(state.selected)?state.selected:null,deferred:state.deferred===true,samplePair:state.samplePair===true,...(delivery.length?{delivery}:{})};
 }
 
 export function restoreDeskDecision(state,snapshot,{api=false,modelVersion=null,artifactFingerprint=null}={}){
  const verifiedModel=snapshot.modelVersion!==null&&snapshot.modelVersion===modelVersion&&verifiedFingerprint(snapshot.artifactFingerprint)&&verifiedFingerprint(artifactFingerprint)&&snapshot.artifactFingerprint===artifactFingerprint;
  const compatible=samePicks(state,snapshot)&&state.mode===snapshot.mode&&(!api||verifiedModel);
- if(!compatible){state.votes={};state.choice=null;state.deferred=false;return {restored:false,changed:true};}
+ if(!compatible){state.votes={};state.choice=null;state.deferred=false;state.feedback={};return {restored:false,changed:true};}
  const ids=new Set(state.results.map(result=>result.book.id));
+ if(api)state.feedback=Object.fromEntries((snapshot.delivery??[]).filter(item=>ids.has(item.id)).map(({id,status})=>[JSON.stringify([modelVersion,artifactFingerprint,id]),status]));
  state.votes=Object.fromEntries(Object.entries(snapshot.votes).filter(([id])=>ids.has(id)).map(([id,answers])=>[id,{...answers}]));
  state.choice=ids.has(snapshot.choice)&&state.votes[snapshot.choice]?.a==='yes'&&state.votes[snapshot.choice]?.b==='yes'?snapshot.choice:null;
  state.deferred=state.choice===null&&snapshot.deferred;
