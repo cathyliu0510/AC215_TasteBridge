@@ -1,6 +1,7 @@
 # MS4 first-reader journey
 
-Latest local visual iteration: [bookshop product polish, inventory and rendered evidence](bookshop-polish.md).
+Latest local visual iteration: [shared shelf signature, motion and verified comparison](shared-shelf.md).
+Previous visual iteration: [bookshop product polish, inventory and rendered evidence](bookshop-polish.md).
 The notes below record the earlier `6558cfa` functional baseline.
 
 Local review candidate, November 21, 2026. Based on the verified team

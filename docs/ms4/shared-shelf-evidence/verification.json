@@ -1,0 +1,113 @@
+{
+  "baseline_commit": "2d8d2fab3bd13670d5e9fff87b5444e5c41c203d",
+  "branch": "jenny/ms4-first-reader-journey",
+  "release": "20261121.3",
+  "frontend_tests": {
+    "passed": 120,
+    "failed": 0
+  },
+  "http_checks": 11,
+  "preview": "http://127.0.0.1:4186/a/?api=1",
+  "fixture": {
+    "model": "sample-shelf-toy-v1",
+    "data": "hand-curated-sample-52",
+    "books": 52,
+    "full_catalog_verified": false
+  },
+  "actual_browser": {
+    "chrome_desktop_css_width": 1803,
+    "iab_css_widths": [
+      1280,
+      900,
+      390,
+      320
+    ],
+    "page_horizontal_overflow_observed": false,
+    "manual_ten_book_journey": true,
+    "choice_and_feedback_refresh": true,
+    "dialog_tab_and_escape_focus": true,
+    "manual_reduced_motion": true,
+    "system_reduced_motion_emulated": false,
+    "api_failure_retry": true,
+    "tablet_header_height_before": 190.4140625,
+    "tablet_header_height_after": 82.4140625,
+    "tablet_first_card_top": 446.9609375
+  },
+  "feedback_events_before": 2,
+  "feedback_events_after": 3,
+  "sizes": {
+    "before_raw": 599588,
+    "after_raw": 606874,
+    "before_gzip": 203497,
+    "after_gzip": 205147
+  },
+  "unchanged_builds": [
+    "B",
+    "project"
+  ],
+  "screenshots": {
+    "TasteBridge-shared-shelf.jpg": {
+      "bytes": 228396,
+      "sha256": "2737161058a712aa2366c0a4e392d96726991f9397cf082e3d36a15bb6577b38"
+    },
+    "chrome-choice.jpg": {
+      "bytes": 75887,
+      "sha256": "15f400dbbcfe4853999c338aa3226c4f646496755695da7dfd605f1cb792fb98"
+    },
+    "chrome-final-landing.jpg": {
+      "bytes": 67372,
+      "sha256": "041e69ba834d7fd2ae77f4d41e34513a4f7492f0bc8f930c1cc89ff87efa0659"
+    },
+    "chrome-results.jpg": {
+      "bytes": 69989,
+      "sha256": "874a27a1fb93600e1cba6916b4270e49a181834779aa365410c2922a6edca2c4"
+    },
+    "error-390.jpg": {
+      "bytes": 34921,
+      "sha256": "d3721a2fedf70fdfc7c513ca96e967f9d70f2db64df095d19ba3cdbaa83cd371"
+    },
+    "landing-1280.jpg": {
+      "bytes": 58380,
+      "sha256": "3c7e06f37d39623ddc0847342add355e9d2034c6cf55d2183d3150fcdfaeeac7"
+    },
+    "landing-320.jpg": {
+      "bytes": 31265,
+      "sha256": "8546294a1b59d5fc74044132556ee6f77c86d00e6f45203ed231004b9ed768a2"
+    },
+    "landing-390.jpg": {
+      "bytes": 33535,
+      "sha256": "3820c632d08a9fe877a3ed61310a351be47a3ed07c3ca94296a7dab2aabce6cb"
+    },
+    "reasons-390.jpg": {
+      "bytes": 34861,
+      "sha256": "6a38dff23c64d7945a5c842198ef3e460f770707c2084fb6042c614c8c41f249"
+    },
+    "results-1280.jpg": {
+      "bytes": 65225,
+      "sha256": "23e0741b09645c1b6bb4ed521ae244bba9eb8e45e183d362a30833330944301a"
+    },
+    "results-320.jpg": {
+      "bytes": 33929,
+      "sha256": "2d4d0ee123aeb5050ea526b0fa8296110e89b7d1743073e95aa55723ceb8aecb"
+    },
+    "results-390.jpg": {
+      "bytes": 35137,
+      "sha256": "3e97f3e129294dcc5ec17a5d8cf0c58ef263bdb59bf3669f98cc4af694fe9f55"
+    },
+    "results-900.jpg": {
+      "bytes": 58188,
+      "sha256": "adc2f092ba905519a1f8c7757a3b6d250681f0fa134441b3599eed5630ff456b"
+    },
+    "tablet-before-refinement.jpg": {
+      "bytes": 52608,
+      "sha256": "7f94e301de344407323ca8cd9358c1d16cc2a254c6812e5e025ec69d82fe3e91"
+    }
+  },
+  "not_run": [
+    "VoiceOver listening",
+    "Lighthouse benchmark",
+    "backend tests (unchanged code)",
+    "live B2 catalog",
+    "cloud deployment/CI"
+  ]
+}

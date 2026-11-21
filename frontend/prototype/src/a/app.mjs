@@ -1,4 +1,4 @@
-import {shopBrand,bookBridgeMark,welcomeHTML,howItWorksHTML,startBookshopEffects} from './desk-bookshop.mjs';
+import {shopBrand,bookBridgeMark,welcomeHTML,howItWorksHTML,startBookshopEffects,replayShelf,returnedShelfHTML} from './desk-bookshop.mjs';
 import {CATALOG,DEMO,byId,recommend,sessionFromURL,seedQuery} from './shared/engine.mjs';
 import {enableApiCatalogue} from './shared/catalog.mjs';
 import {ApiDesk,API_SAMPLE} from './desk-api.mjs';
@@ -79,9 +79,9 @@ function startOver(){
 
 function header(){
  const ready=state.a.length===5&&state.b.length===5;
- return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="./?v=20261121.2&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
+ return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="./?v=20261121.3&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
 }
-function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="../b/?v=20261121.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="./?api=0">Use offline demo</a>':''}</div></footer>`;}
+function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="../b/?v=20261121.3&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="./?api=0">Use offline demo</a>':''}</div></footer>`;}
 function connectionHTML(){
  if(!apiMode)return '';
  if(apiConnection.pending)return '<div class="api-status" role="status"><span class="loading-dot" aria-hidden="true"></span>Connecting to the book catalogue…</div>';
@@ -150,6 +150,7 @@ function syncMotionControl(){
  if(button){button.disabled=system;button.setAttribute('aria-pressed',String(reduced));button.textContent=system?'Reduced motion: system':`Reduce motion: ${reduced?'on':'off'}`;button.title=system?'Your system requests reduced motion':'';}
 }
 function bindBookshop(){
+ $('#replay-weave')?.addEventListener('click',()=>replayShelf($('.shelf-signature'),motionPreference()));
  $('#shop-start')?.addEventListener('click',()=>{state.shopStarted=true;render();focusCatalogueSearch({handoff:true});});
  $$('[data-shop-action]').forEach(button=>button.onclick=()=>{
   const action=button.dataset.shopAction;
@@ -268,7 +269,7 @@ function syncSelectionChrome(){
  $('.shelf-counts').innerHTML=shelfCountsHTML();$('#selection-status').textContent=selectionStatus();$('#handoff-note').textContent=state.handoff;
  $('#nav-results').disabled=state.a.length!==5||state.b.length!==5;
  $('#pair-next').disabled=state[state.reader].length<5;$('#pair-next').innerHTML=`${continueLabel()} <span aria-hidden="true">→</span>`;$('#undo-selection').hidden=!state.undo;
- $('#other-version').href=`../b/?v=20261121.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`;
+ $('#other-version').href=`../b/?v=20261121.3&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`;
  persistSession();
 }
 function updateShelf(reader){const summary=$(`.reader-summary.reader-${reader}`);$('.seed-slots',summary).innerHTML=readingShelf(state[reader],reader);bindShelf(summary);}
@@ -363,7 +364,7 @@ async function showResults({mode=state.mode,rerank=false}={}){
 }
 
 function resultsHTML(){
- return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p></div><div class="result-options" id="result-options"><div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
+ return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p></div><div class="result-options" id="result-options">${!state.pending?returnedShelfHTML(state.results,bookTile):''}<div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
  ${state.samplePair?'<p class="sample-pair-note">You’re exploring an example pair.</p>':''}<p id="copy-status" class="sr-only" role="status"></p><section id="copy-fallback" class="copy-fallback" hidden aria-label="Manual shortlist copy"><p id="copy-help">Select this text and copy it.</p><textarea id="shortlist-text" readonly rows="8" aria-label="Shortlist text to copy"></textarea><div><button id="select-copy-text" class="secondary">Select text</button><button id="close-copy-fallback" class="quiet">Close</button></div></section>
  <div id="decision-panel"></div>
  <section class="results-layout" aria-label="Recommendations" aria-busy="${state.pending}"><div class="results-toolbar"><div class="results-views" role="tablist" aria-label="Explore recommendations"><button id="view-shortlist" role="tab" data-results-view="shortlist" aria-controls="result-list" aria-selected="${state.view==='shortlist'}" tabindex="${state.view==='shortlist'?0:-1}">Shortlist <span>${state.results.length}</span></button><button id="view-map" role="tab" data-results-view="map" aria-controls="taste-map-panel" aria-selected="${state.view==='map'}" tabindex="${state.view==='map'?0:-1}" ${state.pending||!state.results.length?'disabled':''}><span aria-hidden="true">↔</span>Book connections</button></div>
@@ -450,7 +451,7 @@ function renderResultsContent(){
  pageObserver?.disconnect();$('#decision-panel').innerHTML=decisionHTML();bindDecision();
  $('#result-list').innerHTML=state.results.map((result,index)=>shortlistCardHTML(result,index,{votes:state.votes[result.book.id]||{},selected:state.selected===result.book.id,chosen:state.choice===result.book.id,api:apiMode})).join('');
  $$('.result-card[data-result]',$('#result-list')).forEach(button=>button.onclick=()=>openDetail(button.dataset.result));
- $$('a[href^="../b/"]').forEach(link=>link.href=`../b/?v=20261121.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`);
+ $$('a[href^="../b/"]').forEach(link=>link.href=`../b/?v=20261121.3&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`);
  resultMap.update(state.a,state.b,state.results,state.selected,state.galaxy,{votes:state.votes,choice:state.choice});pageObserver=revealItems($$('.result-card[data-result]',$('#result-list')),'recommendation');
  if(!$('#copy-fallback').hidden)$('#shortlist-text').value=shortlistText(state.results,state.choice);
 }

@@ -1659,8 +1659,78 @@ html[data-shop-stage="results"] .session-recovery>p{line-height:1.5;min-width:0}
 html[data-shop-stage="results"] .session-recovery>button{flex:none;padding:4px 0;min-height:32px;font-size:11px}
 .taste-map-panel>.reader-theme-details{margin-top:20px}
 
+/* Two personal collections, one shared shelf. Only decorative books travel. */
+.shelf-signature{isolation:isolate}
+.shelf-signature>svg{max-height:440px;overflow:visible}
+.shelf-signature figcaption{display:flex;justify-content:center;align-items:center;gap:12px;margin:-5px 0 0;font-size:19px}
+.weave-replay{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;color:var(--gold);background:transparent;flex:none}
+.weave-replay svg{width:20px;height:20px}
+.weave-replay:hover{background:var(--room-soft);border-color:#a4b49e}
+.collection-route{stroke-width:1.3;opacity:.23}
+.weave-trace{stroke-width:2;stroke-dasharray:1;stroke-dashoffset:0;animation:shelf-route 1050ms cubic-bezier(.22,1,.36,1) both}
+.weave-book{transform-box:fill-box;transform-origin:center bottom}
+.weave-left{animation:shelf-left 850ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--book-order)*45ms)}
+.weave-right{animation:shelf-right 850ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--book-order)*45ms)}
+.weave-shared{animation:shelf-land 900ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(150ms + var(--book-order)*55ms)}
+@keyframes shelf-left{from{transform:translate(-14px,-6px) rotate(-5deg)}to{transform:translate(0,0) rotate(0)}}
+@keyframes shelf-right{from{transform:translate(14px,-6px) rotate(5deg)}to{transform:translate(0,0) rotate(0)}}
+@keyframes shelf-land{from{transform:translate(0,-16px) rotate(-3deg)}to{transform:translate(0,0) rotate(0)}}
+@keyframes shelf-route{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.result-top{align-items:center}
+.result-options{display:flex;align-items:center;gap:20px;flex:none;min-width:0}
+.returned-shelf{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;width:218px;height:80px;margin:0;padding:0 10px 8px;isolation:isolate;flex:none;pointer-events:none}
+.returned-shelf .book-object{display:block;width:36px;height:56px;min-height:0;padding:5px 4px!important;border-radius:1px 3px 3px 1px;transform:none!important;box-shadow:inset 3px 0 #0002,3px 3px 5px #1f353218;background-size:cover}
+.returned-shelf .book-top,.returned-shelf .book-author{display:none}
+.returned-shelf .book-title{font:400 7px/1.15 var(--serif);letter-spacing:0;overflow:hidden;max-height:42px}
+.returned-book{display:block;animation:returned-arrival 850ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--book-order)*55ms)}
+.returned-book:nth-of-type(4) .book-object{height:65px}
+.returned-shelf-line{position:absolute;left:8px;right:8px;bottom:4px;height:5px;border-radius:2px;background:#719071;box-shadow:0 2px 0 #315d4f}
+.shelf-bridge-foot{position:absolute;bottom:-6px;left:25px;right:25px;height:10px;border-inline:13px solid #315d4f;border-top:3px solid #315d4f;border-radius:50% 50% 0 0;z-index:-1}
+@keyframes returned-arrival{from{transform:translate(var(--arrival-x),-12px) rotate(-3deg)}to{transform:translate(0,0) rotate(0)}}
+@keyframes returned-compact-arrival{from{transform:translateY(-6px)}to{transform:translateY(0)}}
+@media(max-width:1100px){.returned-book{animation-name:returned-compact-arrival}}
+@media(min-width:761px) and (max-width:1100px){
+ .result-top>div:first-child{flex-basis:300px}
+ .result-options{gap:12px}
+ .returned-shelf{width:74px;height:50px;gap:2px;padding:0 3px 5px}
+ .returned-shelf .book-object{width:12px;height:28px;padding:2px!important}
+ .returned-shelf .book-title{display:none}
+ .returned-book:nth-of-type(4) .book-object{height:35px}
+ .returned-shelf-line{left:0;right:0;bottom:2px;height:3px}
+ .shelf-bridge-foot{left:9px;right:9px;bottom:-5px;height:7px;border-inline-width:5px;border-top-width:2px}
+}
+@media(max-width:760px){
+ .shelf-signature>svg{max-height:none;width:100%}
+ .shelf-signature figcaption{font-size:17px;margin-top:-4px}
+ .convergence-art.shelf-signature{max-width:360px}
+ .result-top{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ .result-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-width:0}
+ .returned-shelf{width:154px;height:70px;margin:0;padding:0 10px 8px;gap:4px}
+ .returned-shelf .book-object{width:22px;height:39px;padding:4px 3px!important}
+ .returned-shelf .book-title{font-size:5px;max-height:30px}
+ .returned-book:nth-of-type(4) .book-object{height:46px}
+ .returned-shelf-line{left:1px;right:1px}
+ .shelf-bridge-foot{left:10px;right:10px}
+ .result-options .result-actions{margin-top:14px;gap:10px}
+ .result-options .result-actions>*{font-size:11px}
+}
+@media(max-width:460px){
+ .result-options{flex-wrap:nowrap;gap:8px;margin-top:16px}
+ .returned-shelf{width:64px;height:40px;gap:2px;padding:0 3px 5px;margin:0}
+ .returned-shelf .book-object{width:10px;height:23px;padding:2px!important}
+ .returned-shelf .book-title{display:none}
+ .returned-book:nth-of-type(4) .book-object{height:29px}
+ .returned-shelf-line{left:0;right:0;bottom:2px;height:3px}
+ .shelf-bridge-foot{left:7px;right:7px;bottom:-5px;height:7px;border-inline-width:5px;border-top-width:2px}
+ .result-options .result-actions{margin-top:0;width:auto;flex:1;flex-wrap:nowrap;gap:8px;justify-content:flex-end}
+ .result-top .result-actions .secondary,.result-options .shortlist-options>summary{padding-inline:10px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.weave-replay{display:none}.shelf-signature *,.returned-shelf *{animation:none!important}}
+.reduce-motion .weave-replay{display:none}
+.reduce-motion .shelf-signature *,.reduce-motion .returned-shelf *{animation:none!important}
+
 </style>
-<script type="application/json" id="prototype-metadata">{"project":"TasteBridge","kind":"Frontend prototype","version":"A","direction":"Preferred: Reading Desk","sourceRelease":"20261121.2","data":"23 sample books; deterministic local recommendations","offline":true,"optionalApiMode":"?api=1, with a same-origin /api proxy"}</script>
+<script type="application/json" id="prototype-metadata">{"project":"TasteBridge","kind":"Frontend prototype","version":"A","direction":"Preferred: Reading Desk","sourceRelease":"20261121.3","data":"23 sample books; deterministic local recommendations","offline":true,"optionalApiMode":"?api=1, with a same-origin /api proxy"}</script>
 <!-- Embedded typefaces: Geist and Instrument Serif. SIL Open Font Licenses:
 Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
@@ -1863,7 +1933,28 @@ const bookBridgePaths='<path d="M6 31V11c10-3 18 1 18 8v21C20 33 13 30 6 31Z"/><
 const bookBridgeMark=`<svg class="brand-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${bookBridgePaths}</svg>`;
 const shopBrand=`${bookBridgeMark}<span class="brand-name">TasteBridge</span>`;
 
-function convergenceArt(){return `<figure class="convergence-art"><svg viewBox="0 0 560 410" role="img" aria-labelledby="convergence-title convergence-desc"><title id="convergence-title">Two tastes, one shared read</title><desc id="convergence-desc">Blue books for Reader 1 and plum books for Reader 2 follow two paths into an open green book. This is a process illustration, not a recommendation.</desc><defs><linearGradient id="shop-wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5eced"/><stop offset=".5" stop-color="#f0ebe5"/><stop offset="1" stop-color="#e0e9df"/></linearGradient><linearGradient id="shop-cover" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#476e60"/><stop offset="1" stop-color="#24483e"/></linearGradient><linearGradient id="shop-pages" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffef8"/><stop offset="1" stop-color="#e6e2ce"/></linearGradient></defs><ellipse cx="280" cy="210" rx="254" ry="178" fill="url(#shop-wash)"/><g fill="none" stroke-linecap="round"><path class="taste-path path-a" d="M102 129C128 272 205 165 279 287" stroke="#466e87" stroke-width="2"/><path class="taste-path path-b" d="M460 127C436 267 350 168 279 287" stroke="#82647c" stroke-width="2"/><path d="M131 157C180 244 206 215 250 270M430 156C392 243 353 220 311 270" stroke="#ffffff" stroke-width="1.5"/></g><g class="art-books reader-one"><rect x="78" y="76" width="57" height="85" rx="4" fill="#36566b" transform="rotate(-12 106 118)"/><path d="m89 88 10 65" stroke="#b5c4cd"/><rect x="139" y="106" width="50" height="76" rx="4" fill="#7698aa" transform="rotate(8 164 144)"/><path d="m147 116-6 54" stroke="#e4edf0"/></g><g class="art-books reader-two"><rect x="382" y="102" width="51" height="78" rx="4" fill="#a38b9e" transform="rotate(-7 407 141)"/><rect x="435" y="75" width="57" height="87" rx="4" fill="#72566d" transform="rotate(12 463 118)"/><path d="m443 88-12 63" stroke="#dbcdd7"/></g><g fill="#1f3532" font-family="sans-serif" font-size="13"><text x="102" y="54" text-anchor="middle">Reader 1</text><text x="458" y="54" text-anchor="middle">Reader 2</text></g><ellipse cx="281" cy="342" rx="111" ry="13" fill="#1f3532" opacity=".09"/><g class="shared-book"><path d="M176 254q53-16 104 13 51-29 104-13v77q-52-9-104 16-52-25-104-16Z" fill="url(#shop-cover)"/><path d="M184 239q49-10 96 21 47-31 96-21v81q-50-8-96 17-46-25-96-17Z" fill="url(#shop-pages)" stroke="#c9c8b4"/><path d="M280 260v77M195 254q37-2 70 18m-70-4q37-2 70 18m-70-4q37-2 70 18m30-28q33-20 70-18m-70 32q33-20 70-18m-70 32q33-20 70-18" stroke="#bdc5b4" stroke-width="1.3" fill="none"/><path d="m318 242 12-3v36l-7-4-5 7Z" fill="#ba8259"/></g><g fill="#315d4f"><circle cx="226" cy="212" r="3"/><circle cx="339" cy="212" r="3"/><path d="m279 191 3 6 6 2-6 2-3 6-2-6-6-2 6-2Z"/></g></svg><figcaption>Two tastes. A little common ground.</figcaption></figure>`;}
+const spine=(x,y,w,h,color,index,side='shared')=>`<g transform="translate(${x} ${y})"><g class="weave-book weave-${side}" style="--book-order:${index}"><path d="m0 0 7-5h${w-1}v${h}l-7 5Z" fill="#fffef8" stroke="#cbd1c5"/><rect width="${w}" height="${h}" rx="2" fill="${color}"/><path d="M5 1v${h-2}" stroke="#fff" opacity=".2"/><path d="M${w-7} 0v${h}" stroke="#1f3532" opacity=".17"/><path d="M9 15h${Math.max(2,w-19)}M9 ${h-12}h${Math.max(2,w-19)}" stroke="#fffef8" opacity=".6" stroke-width="1.2"/></g></g>`;
+
+function convergenceArt(){
+ const left=['#35576c','#658a9d','#466e87','#8ca7b4','#3e6078'];
+ const right=['#72556d','#ac91a3','#82647c','#b7a1af','#765b74'];
+ const shared=['#6e8b68','#315d4f','#91a080','#416c59','#799378'];
+ return `<figure class="convergence-art shelf-signature"><svg viewBox="0 0 600 430" role="img" aria-labelledby="convergence-title convergence-desc"><title id="convergence-title">Two tastes, one shared read</title><desc id="convergence-desc">Five blue books for Reader 1 and five plum books for Reader 2 converge onto a shared green shelf shaped like a bridge. This is a process illustration, not a recommendation.</desc><defs><linearGradient id="bridge-edge" x2="0" y2="1"><stop stop-color="#426b58"/><stop offset="1" stop-color="#25483e"/></linearGradient><linearGradient id="bridge-pages" x2="0" y2="1"><stop stop-color="#fffef8"/><stop offset="1" stop-color="#e2e5d7"/></linearGradient></defs><g class="collection-labels" fill="#1f3532" font-family="sans-serif" font-size="13"><text x="144" y="46" text-anchor="middle">Reader 1</text><text x="454" y="46" text-anchor="middle">Reader 2</text></g><g class="source-collection">${left.map((c,i)=>spine(57+i*33,88+(i%2?9:0),29,73+(i%2? -9:0),c,i,'left')).join('')}${right.map((c,i)=>spine(367+i*33,88+(i%2?9:0),29,73+(i%2?-9:0),c,4-i,'right')).join('')}</g><g fill="none" stroke-linecap="round"><path d="M48 164h180" stroke="#7c99a8" stroke-width="4"/><path d="M358 164h180" stroke="#a38a9e" stroke-width="4"/><path class="collection-route" d="M137 176C137 240 238 194 273 264" stroke="#466e87"/><path class="collection-route" d="M449 176C449 240 353 194 318 264" stroke="#82647c"/><path class="weave-trace weave-trace-left" d="M137 176C137 240 238 194 273 264" stroke="#466e87" pathLength="1"/><path class="weave-trace weave-trace-right" d="M449 176C449 240 353 194 318 264" stroke="#82647c" pathLength="1"/></g><ellipse cx="300" cy="389" rx="188" ry="13" fill="#1f3532" opacity=".045"/><path d="M123 337 149 325h302l26 12-13 11H136Z" fill="#b6c5ad"/><path d="M136 337h328v47h-57c-2-40-52-47-107-47s-105 7-107 47h-57Z" fill="url(#bridge-edge)"/><path d="M137 341h326M148 373h36m232 0h36" stroke="#fffef8" opacity=".18"/><g class="shared-collection">${shared.map((c,i)=>spine(210+i*35,247-(i===2?13:0),31,90+(i===2?13:0),c,i,'shared')).join('')}</g><path d="M300 276v35m-12-24c6-2 10 1 12 5 2-4 6-7 12-5v19c-6-2-10 0-12 5-2-5-6-7-12-5Z" fill="none" stroke="#fffef8" stroke-width="1.3"/><g fill="#315d4f"><circle cx="295" cy="213" r="3"/><path d="m295 191 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z"/></g></svg><figcaption><span>Two shelves. One next read.</span><button class="weave-replay" id="replay-weave" aria-label="Replay the two shelves coming together" title="Replay illustration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 9a7 7 0 1 1 0 7M5 4v5h5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></figcaption></figure>`;
+}
+
+// These are the returned candidates, not an invented illustrative recommendation.
+function returnedShelfHTML(results,paintBook){
+ if(!results.length)return '';
+ return `<div class="returned-shelf" aria-hidden="true"><span class="returned-shelf-line"></span>${results.slice(0,5).map((result,i)=>`<span class="returned-book" style="--book-order:${i};--arrival-x:${i<2?-24:i>2?24:0}px">${paintBook(result.book,{compact:true})}</span>`).join('')}<span class="shelf-bridge-foot"></span></div>`;
+}
+
+// Only decorative artwork moves. CSS owns system/manual reduced-motion parity.
+function replayShelf(root,reduced=false){
+ if(reduced||!root||typeof root.getAnimations!=='function')return false;
+ const animations=root.getAnimations({subtree:true});
+ for(const animation of animations){animation.cancel();animation.play();}
+ return animations.length>0;
+}
 
 function welcomeHTML({engaged=false,api=false,fixture=false}={}){
  if(engaged)return `<section class="working-intro"><div><h1 id="page-title" tabindex="-1">Make room for both tastes.</h1><p>Five favorites each. Take turns on this device.</p></div><button class="quiet" data-shop-action="how">How it works</button></section>`;
@@ -1879,7 +1970,7 @@ function startBookshopEffects({window:win=window,document:doc=document}={}){
  return ()=>win.removeEventListener('scroll',onScroll);
 }
 
-return { "bookBridgePaths": bookBridgePaths, "bookBridgeMark": bookBridgeMark, "shopBrand": shopBrand, "convergenceArt": convergenceArt, "welcomeHTML": welcomeHTML, "howItWorksHTML": howItWorksHTML, "startBookshopEffects": startBookshopEffects };
+return { "bookBridgePaths": bookBridgePaths, "bookBridgeMark": bookBridgeMark, "shopBrand": shopBrand, "convergenceArt": convergenceArt, "returnedShelfHTML": returnedShelfHTML, "replayShelf": replayShelf, "welcomeHTML": welcomeHTML, "howItWorksHTML": howItWorksHTML, "startBookshopEffects": startBookshopEffects };
 })();
 
 // Source: shared/catalog.mjs
@@ -2944,7 +3035,7 @@ return { "normalizedBookSearch": normalizedBookSearch, "matchesBookSearch": matc
 
 // Source: app.mjs
 __modules["app.mjs"] = (() => {
-const { shopBrand, bookBridgeMark, welcomeHTML, howItWorksHTML, startBookshopEffects } = __modules["desk-bookshop.mjs"];
+const { shopBrand, bookBridgeMark, welcomeHTML, howItWorksHTML, startBookshopEffects, replayShelf, returnedShelfHTML } = __modules["desk-bookshop.mjs"];
 
 const { CATALOG, DEMO, byId, recommend, sessionFromURL, seedQuery } = __modules["shared/engine.mjs"];
 
@@ -3037,9 +3128,9 @@ function startOver(){
 
 function header(){
  const ready=state.a.length===5&&state.b.length===5;
- return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="/a/?v=20261121.2&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
+ return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="/a/?v=20261121.3&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
 }
-function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="/b/?v=20261121.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="/a/?api=0">Use offline demo</a>':''}</div></footer>`;}
+function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="/b/?v=20261121.3&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="/a/?api=0">Use offline demo</a>':''}</div></footer>`;}
 function connectionHTML(){
  if(!apiMode)return '';
  if(apiConnection.pending)return '<div class="api-status" role="status"><span class="loading-dot" aria-hidden="true"></span>Connecting to the book catalogue…</div>';
@@ -3108,6 +3199,7 @@ function syncMotionControl(){
  if(button){button.disabled=system;button.setAttribute('aria-pressed',String(reduced));button.textContent=system?'Reduced motion: system':`Reduce motion: ${reduced?'on':'off'}`;button.title=system?'Your system requests reduced motion':'';}
 }
 function bindBookshop(){
+ $('#replay-weave')?.addEventListener('click',()=>replayShelf($('.shelf-signature'),motionPreference()));
  $('#shop-start')?.addEventListener('click',()=>{state.shopStarted=true;render();focusCatalogueSearch({handoff:true});});
  $$('[data-shop-action]').forEach(button=>button.onclick=()=>{
   const action=button.dataset.shopAction;
@@ -3226,7 +3318,7 @@ function syncSelectionChrome(){
  $('.shelf-counts').innerHTML=shelfCountsHTML();$('#selection-status').textContent=selectionStatus();$('#handoff-note').textContent=state.handoff;
  $('#nav-results').disabled=state.a.length!==5||state.b.length!==5;
  $('#pair-next').disabled=state[state.reader].length<5;$('#pair-next').innerHTML=`${continueLabel()} <span aria-hidden="true">→</span>`;$('#undo-selection').hidden=!state.undo;
- $('#other-version').href=`/b/?v=20261121.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`;
+ $('#other-version').href=`/b/?v=20261121.3&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`;
  persistSession();
 }
 function updateShelf(reader){const summary=$(`.reader-summary.reader-${reader}`);$('.seed-slots',summary).innerHTML=readingShelf(state[reader],reader);bindShelf(summary);}
@@ -3321,7 +3413,7 @@ async function showResults({mode=state.mode,rerank=false}={}){
 }
 
 function resultsHTML(){
- return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p></div><div class="result-options" id="result-options"><div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
+ return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p></div><div class="result-options" id="result-options">${!state.pending?returnedShelfHTML(state.results,bookTile):''}<div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
  ${state.samplePair?'<p class="sample-pair-note">You’re exploring an example pair.</p>':''}<p id="copy-status" class="sr-only" role="status"></p><section id="copy-fallback" class="copy-fallback" hidden aria-label="Manual shortlist copy"><p id="copy-help">Select this text and copy it.</p><textarea id="shortlist-text" readonly rows="8" aria-label="Shortlist text to copy"></textarea><div><button id="select-copy-text" class="secondary">Select text</button><button id="close-copy-fallback" class="quiet">Close</button></div></section>
  <div id="decision-panel"></div>
  <section class="results-layout" aria-label="Recommendations" aria-busy="${state.pending}"><div class="results-toolbar"><div class="results-views" role="tablist" aria-label="Explore recommendations"><button id="view-shortlist" role="tab" data-results-view="shortlist" aria-controls="result-list" aria-selected="${state.view==='shortlist'}" tabindex="${state.view==='shortlist'?0:-1}">Shortlist <span>${state.results.length}</span></button><button id="view-map" role="tab" data-results-view="map" aria-controls="taste-map-panel" aria-selected="${state.view==='map'}" tabindex="${state.view==='map'?0:-1}" ${state.pending||!state.results.length?'disabled':''}><span aria-hidden="true">↔</span>Book connections</button></div>
@@ -3408,7 +3500,7 @@ function renderResultsContent(){
  pageObserver?.disconnect();$('#decision-panel').innerHTML=decisionHTML();bindDecision();
  $('#result-list').innerHTML=state.results.map((result,index)=>shortlistCardHTML(result,index,{votes:state.votes[result.book.id]||{},selected:state.selected===result.book.id,chosen:state.choice===result.book.id,api:apiMode})).join('');
  $$('.result-card[data-result]',$('#result-list')).forEach(button=>button.onclick=()=>openDetail(button.dataset.result));
- $$('a[href^="/b/"]').forEach(link=>link.href=`/b/?v=20261121.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`);
+ $$('a[href^="/b/"]').forEach(link=>link.href=`/b/?v=20261121.3&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`);
  resultMap.update(state.a,state.b,state.results,state.selected,state.galaxy,{votes:state.votes,choice:state.choice});pageObserver=revealItems($$('.result-card[data-result]',$('#result-list')),'recommendation');
  if(!$('#copy-fallback').hidden)$('#shortlist-text').value=shortlistText(state.results,state.choice);
 }

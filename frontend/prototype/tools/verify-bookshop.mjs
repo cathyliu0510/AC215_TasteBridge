@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {convergenceArt,welcomeHTML,startBookshopEffects} from '../src/a/desk-bookshop.mjs';
+import {convergenceArt,welcomeHTML,startBookshopEffects,replayShelf,returnedShelfHTML} from '../src/a/desk-bookshop.mjs';
 
 test('the welcome has one start action, discloses fixtures and stays compact for returning readers',()=>{
  const fresh=welcomeHTML({api:true,fixture:true});
@@ -20,6 +20,30 @@ test('explanatory artwork is bounded, accessible and self-contained rather than 
  assert.match(art,/aria-labelledby="convergence-title convergence-desc"/);
  assert.match(art,/not a recommendation/);
  assert(!/https?:|<image|<script|<foreignObject/.test(art));
+});
+
+test('the signature depicts five favorites per reader and a shared shelf with no invented titles',()=>{
+ const art=convergenceArt();
+ for(const side of ['left','right','shared'])assert.equal((art.match(new RegExp(`class="weave-book weave-${side}"`,'g'))||[]).length,5);
+ assert.match(art,/Replay the two shelves coming together/);
+ assert(!art.includes('book-title'));
+});
+
+test('replay respects reduced motion, lacks timers and safely handles unavailable animation APIs',()=>{
+ let calls=0,cancelled=0,played=0;
+ const root={getAnimations:options=>{calls++;assert.deepEqual(options,{subtree:true});return [{cancel(){cancelled++;},play(){played++;}}];}};
+ assert.equal(replayShelf(root,true),false);assert.equal(calls,0);
+ assert.equal(replayShelf(null),false);assert.equal(replayShelf({}),false);
+ assert.equal(replayShelf(root),true);assert.equal(calls,1);assert.equal(cancelled,1);assert.equal(played,1);
+ assert.equal(replayShelf({getAnimations:()=>[]}),false);
+});
+
+test('the results echo uses only returned books in their ranked order and adds no competing controls',()=>{
+ const books=Array.from({length:7},(_,i)=>({book:{id:`candidate-${i}`,title:`Actual ${i}`}})),seen=[];
+ const html=returnedShelfHTML(books,(book,options)=>{seen.push(book.id);assert.equal(options.compact,true);return `<i>${book.title}</i>`;});
+ assert.deepEqual(seen,books.slice(0,5).map(result=>result.book.id));
+ assert.match(html,/aria-hidden="true"/);assert(!/<button|tabindex|href=/.test(html));
+ assert.equal(returnedShelfHTML([],()=>assert.fail('Empty results must not paint books')),'');
 });
 
 test('scroll paint is coalesced, clamped and removable, without reading or writing content visibility',()=>{
