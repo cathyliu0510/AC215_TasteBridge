@@ -12,6 +12,36 @@ const now=1900000000000;
 const fingerprintOne='a'.repeat(64),fingerprintTwo='b'.repeat(64);
 const stateWith=changes=>({a:['a1','a2','a3','a4','a5'],b:['b1','b2','b3','b4','b5'],mode:'least-misery',reader:'b',stage:'results',view:'map',results:[{book:{id:'c1'}},{book:{id:'c2'}}],votes:{c1:{a:'yes',b:'yes'},c2:{a:'unsure'}},choice:'c1',selected:'c1',deferred:false,...changes});
 const rawWith=(changes={},api=false)=>JSON.stringify({...deskSessionSnapshot(stateWith(),{api,modelVersion:api?'model-one':null,artifactFingerprint:api?fingerprintOne:null,now}),...changes});
+
+test('refresh retains sent or uncertain delivery for the exact model, without payloads or another send',()=>{
+ for(const [input,expected] of [['sent','sent'],['pending','unknown'],['unknown','unknown']]){
+  const key=JSON.stringify(['model-one',fingerprintOne,'c1']);
+  const state=stateWith({feedback:{[key]:input,private:'payload'}});
+  const raw=JSON.stringify(deskSessionSnapshot(state,{api:true,modelVersion:'model-one',artifactFingerprint:fingerprintOne,now}));
+  assert(!raw.includes('payload'));assert(!raw.includes('private'));assert(!raw.includes('would_read'));
+  const parsed=parseDeskSession(raw,{api:true,now});assert.equal(parsed.reason,'restored');
+  const fresh=stateWith({feedback:{},votes:{},choice:null});
+  restoreDeskDecision(fresh,parsed.snapshot,{api:true,modelVersion:'model-one',artifactFingerprint:fingerprintOne});
+  assert.equal(fresh.feedback[key],expected);assert.equal(fresh.choice,'c1');
+  restoreDeskDecision(fresh,parsed.snapshot,{api:true,modelVersion:'model-one',artifactFingerprint:fingerprintTwo});
+  assert.deepEqual(fresh.feedback,{});assert.equal(fresh.choice,null);
+ }
+});
+
+test('delivery restoration rejects malformed status, duplicate or non-candidate IDs',()=>{
+ for(const delivery of [[{id:'c1',status:'retry'}],[{id:'not-a-candidate',status:'sent'}],[{id:'c1',status:'sent'},{id:'c1',status:'unknown'}],null]){
+  if(delivery===null)continue;
+  assert.equal(parseDeskSession(rawWith({delivery},true),{api:true,now}).reason,'invalid');
+ }
+});
+
+test('legacy sessions remain readable and removed candidates do not restore delivery',()=>{
+ const snapshot=parseDeskSession(rawWith({delivery:[{id:'c1',status:'sent'}]},true),{api:true,now}).snapshot;
+ const state=stateWith({results:[{book:{id:'c2'}}],feedback:{}});
+ restoreDeskDecision(state,snapshot,{api:true,modelVersion:'model-one',artifactFingerprint:fingerprintOne});
+ assert.deepEqual(state.feedback,{});
+ assert.equal(parseDeskSession(rawWith({},true),{api:true,now}).reason,'restored');
+});
 function memoryStorage(){const entries=new Map();return {entries,getItem:key=>entries.get(key)??null,setItem:(key,value)=>entries.set(key,value),removeItem:key=>entries.delete(key)};}
 
 test('stores only bounded selection and decision fields, never query, catalogue data or feedback',()=>{

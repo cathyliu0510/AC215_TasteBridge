@@ -439,3 +439,16 @@ button,select,summary{font-weight:500}
  .detail-choice-actions:has(#return-to-shortlist){justify-content:space-between}
  .detail-choice-actions #return-to-shortlist{width:100%}
 }
+
+/* Keep the existing reading desk; make the first journey legible. */
+.skip-link{position:fixed;top:8px;left:12px;z-index:100;padding:12px 16px;background:var(--ink);color:white;border-radius:8px;transform:translateY(-180%)}
+.skip-link:focus{transform:none;outline:3px solid var(--focus);outline-offset:3px}
+.intro>div{max-width:760px;min-width:0}
+.intro p{max-width:66ch}
+.ranking-note{max-width:76ch;line-height:1.6}
+.anonymous-feedback p{max-width:65ch;line-height:1.6}
+@media(max-width:600px){.intro h1{font-size:38px;line-height:1.1}.intro p{font-size:14px}.ranking-note{font-size:13px}}
+
+.reader-theme-details{margin:0 0 16px;color:var(--muted);font-size:13px}
+.reader-theme-details>summary{cursor:pointer;min-height:44px;padding:12px 0}
+.reader-theme-details .reader-taste-summary{margin:8px 0 16px}

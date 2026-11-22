@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "tag": "ms4-fixture-only",
+  "checked_at": "2026-11-21T15:55:07.833197+00:00",
+  "base_url": "http://127.0.0.1:4186",
+  "health": {
+    "status": "ok",
+    "model_version": "sample-shelf-toy-v1",
+    "artifact_fingerprint": "94da8d1c4de63db15d00a8dd82c2e6ea9011ba2524ba2a254d4dea99535b11fc",
+    "data_version": "hand-curated-sample-52",
+    "num_books": 52
+  },
+  "recommendation_checks": [
+    {
+      "mode": "least_misery",
+      "ids": [
+        "w_1005",
+        "w_3002",
+        "w_2006",
+        "w_2007",
+        "w_2003"
+      ]
+    },
+    {
+      "mode": "average",
+      "ids": [
+        "w_1019",
+        "w_2018",
+        "w_3013",
+        "w_2002",
+        "w_2006"
+      ]
+    }
+  ],
+  "feedback_event": null,
+  "checks": [
+    "root enters real API mode",
+    "frontend health",
+    "model identity and count",
+    "exact artifact fingerprint and data version",
+    "search and book details",
+    "both ranking modes",
+    "per-reader reasons",
+    "favorites excluded and unique recommendations",
+    "finite scores and aggregation/ordering parity",
+    "matching map IDs and coordinates",
+    "private artifact and unsupported routes return 404"
+  ],
+  "scope": "Local 52-book shelf-vector fixture, not trained B2 or cloud"
+}
