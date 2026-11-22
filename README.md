@@ -4,6 +4,15 @@ A book recommender for two readers. Each picks five favorites; TasteBridge sugge
 
 [MS2 slides](https://docs.google.com/presentation/d/1JUz5bPlGqBAYeBMOLzO22sUbZ3DdYllxlPU6gF_tK54/edit) · [MS1 proposal](milestones/ms1/) · [Standalone frontend prototype](https://tastebridge-prototype.landenini.chatgpt.site/)
 
+## Milestone 4 development
+
+Run `make ci` for the frontend build, Ruff lint, backend/API tests with a 50%
+coverage gate, frontend tests and an HTTP system check through the actual app
+relay. The automatic [App CI workflow](.github/workflows/app-ci.yml) and
+[testing guide](docs/ms4/testing.md) use the committed **52-book toy fixture**;
+they do not retrieve or verify the 5,000-book trained export. Container and
+browser verification remain separate checks described in the guide.
+
 ## Milestone 3
 
 [Current requirements and evidence](docs/ms3/) · [Jenny's deployment and evidence checklist](docs/ms3/jenny-serving-handoff-20261111.md) · [Existing-model reproduction](docs/ms3/reproduce.md) · [API contract](src/backend/SPEC.md) · [Deploy and redeploy](deploy/cloud-run/README.md).
