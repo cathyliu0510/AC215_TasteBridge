@@ -6,12 +6,18 @@ A book recommender for two readers. Each picks five favorites; TasteBridge sugge
 
 ## Milestone 4 development
 
+[Application design and diagrams](docs/ms4/application-design.md) ·
+[Submission handoff and evidence checklist](docs/ms4/submission-handoff.md) ·
+[MS4 interface review](docs/ms4/).
+
 Run `make ci` for the frontend build, Ruff lint, backend/API tests with a 50%
 coverage gate, frontend tests and an HTTP system check through the actual app
 relay. The automatic [App CI workflow](.github/workflows/app-ci.yml) and
 [testing guide](docs/ms4/testing.md) use the committed **52-book toy fixture**;
-they do not retrieve or verify the 5,000-book trained export. Container and
-browser verification remain separate checks described in the guide.
+they do not retrieve or verify the 5,000-book trained export. A separate native
+API/relay and Chrome journey verified the locked 5,000-book B2 export; see the
+handoff for its exact source and model identity. Fresh Docker startup remains
+pending and is not established by the native check.
 
 ## Milestone 3
 
