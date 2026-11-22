@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {convergenceArt,welcomeHTML,startBookshopEffects,replayShelf,returnedShelfHTML} from '../src/a/desk-bookshop.mjs';
+import {convergenceArt,welcomeHTML,startBookshopEffects,returnedShelfHTML} from '../src/a/desk-bookshop.mjs';
 
 test('the welcome has one start action, discloses fixtures and stays compact for returning readers',()=>{
  const fresh=welcomeHTML({api:true,fixture:true});
@@ -22,20 +22,12 @@ test('explanatory artwork is bounded, accessible and self-contained rather than 
  assert(!/https?:|<image|<script|<foreignObject/.test(art));
 });
 
-test('the signature depicts five favorites per reader and a shared shelf with no invented titles',()=>{
+test('the process diagram names both inputs and output without inventing books or model results',()=>{
  const art=convergenceArt();
- for(const side of ['left','right','shared'])assert.equal((art.match(new RegExp(`class="weave-book weave-${side}"`,'g'))||[]).length,5);
- assert.match(art,/Replay the two shelves coming together/);
- assert(!art.includes('book-title'));
-});
-
-test('replay respects reduced motion, lacks timers and safely handles unavailable animation APIs',()=>{
- let calls=0,cancelled=0,played=0;
- const root={getAnimations:options=>{calls++;assert.deepEqual(options,{subtree:true});return [{cancel(){cancelled++;},play(){played++;}}];}};
- assert.equal(replayShelf(root,true),false);assert.equal(calls,0);
- assert.equal(replayShelf(null),false);assert.equal(replayShelf({}),false);
- assert.equal(replayShelf(root),true);assert.equal(calls,1);assert.equal(cancelled,1);assert.equal(played,1);
- assert.equal(replayShelf({getAnimations:()=>[]}),false);
+ for(const text of ['Reader 1','Reader 2','Shared shortlist','5 suggestions','5 favorites'])assert(art.includes(text));
+ assert.match(art,/role="img" aria-labelledby="convergence-title convergence-desc"/);
+ assert(!/replay|weave-book|book-title|bridge-edge/.test(art));
+ assert(art.indexOf('Reader 1')<art.indexOf('Shared shortlist'));
 });
 
 test('the results echo uses only returned books in their ranked order and adds no competing controls',()=>{
