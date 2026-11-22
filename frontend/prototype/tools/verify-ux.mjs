@@ -242,3 +242,13 @@ test('closing connection details prefers the visible relation action to a collap
  context.findData=attribute=>attribute==='data-map-pick'?nav:attribute==='data-id'?node:null;
  assert.strictEqual(context.mapNode('book'),nav);
 });
+
+// The selected title is content; only the labeled remove control is an action.
+test('selected shelf rows have a separate labeled remove button and preserve pick order',()=>{
+ const html=readingShelf(['name-wind','hobbit'],'a');
+ assert.equal((html.match(/class="seed-slot filled"/g)||[]).length,2);
+ assert.equal((html.match(/<button class="slot-remove"/g)||[]).length,2);
+ assert.match(html,/data-remove="name-wind" aria-label="Remove The Name of the Wind from Reader 1 favorites"/);
+ assert(html.indexOf('The Name of the Wind')<html.indexOf('The Hobbit'));
+ assert(!html.includes('<button class="seed-slot filled"'));
+});
