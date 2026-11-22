@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-22T06:11:39.218185+00:00",
+  "source_commit": "b26b633765d4d8df9cdfe8ad092bad14ed2e80b8",
+  "source_dirty": false,
+  "serving_source_manifest_sha256": "f89ca4fff1f3208190c71d7a51ec1c7a8476739537b699f552667c9cc740afd4",
+  "frontend_release": "20261122.1",
+  "runtime_versions": {
+    "python": "Python 3.12.2",
+    "node": "v24.3.0"
+  },
+  "transport": "Native loopback FastAPI and Node relay; Chrome desktop. No Docker or cloud execution.",
+  "model_version": "b2-als-gr-317756d1a1ad",
+  "data_version": "gr-317756d1a1ad",
+  "num_books": 5000,
+  "artifact_fingerprint": "cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164",
+  "artifact_sha256": {
+    "books.json": "f93e7b3d2725d2d3c3bbee1e5d65aa5407a26c6e0e5d5fa19b1efe49550e0d89",
+    "item_embeddings.npy": "98fb66c695358300e1d256977f5514639ec7ba12f869a77b66cd772dbd17dbd1",
+    "coords_2d.npy": "85b4f1dcf523e82589e78b9605a20b9547de829c21aa041fcd411f2cb3e5ed96",
+    "meta.json": "947de5814b9437af9ffac9200e4d9771119301825e8367284a61c66079e0d9c0"
+  },
+  "artifact_matrices": {
+    "item_embeddings.npy": {
+      "shape": [
+        5000,
+        128
+      ],
+      "dtype": "<f4"
+    },
+    "coords_2d.npy": {
+      "shape": [
+        5000,
+        2
+      ],
+      "dtype": "<f4"
+    }
+  },
+  "provenance": {
+    "locked_export_verified": true,
+    "lock": "docs/ms3/evidence/identity-handoff-20261105/artifact-lock.json",
+    "reused_existing_local_copy": true,
+    "dvc_download_executed": false,
+    "dvc_index_rechecked": false,
+    "original_training_or_raw_pipeline_reproduced": false
+  },
+  "http": {
+    "passed": true,
+    "checks": [
+      "root enters real API mode",
+      "frontend health",
+      "model identity and count",
+      "exact artifact fingerprint and data version",
+      "search and book details",
+      "both ranking modes",
+      "per-reader reasons",
+      "favorites excluded and unique recommendations",
+      "finite scores and aggregation/ordering parity",
+      "matching map IDs and coordinates",
+      "private artifact and unsupported routes return 404"
+    ],
+    "feedback_sent": false
+  },
+  "browser": {
+    "checked_at": "2026-11-22T06:13:02.514Z",
+    "source_commit": "b26b633765d4d8df9cdfe8ad092bad14ed2e80b8",
+    "frontend_release": "20261122.1",
+    "source_manifest_sha256": "f89ca4fff1f3208190c71d7a51ec1c7a8476739537b699f552667c9cc740afd4",
+    "transport": "native loopback FastAPI and Node relay; Chrome desktop",
+    "model": "b2-als-gr-317756d1a1ad",
+    "data_version": "gr-317756d1a1ad",
+    "books": 5000,
+    "checks": [
+      "ten link-supplied catalogue favorites hydrated as two five-book shelves",
+      "five recommendations and separate reader reasons displayed",
+      "both reader interests enabled an explicit shared choice",
+      "choice restored after reload for the same model identity",
+      "repaired selected shelves displayed compact cover rows and separate remove controls",
+      "return from selection retained the unchanged shared choice"
+    ],
+    "feedback_sent": false,
+    "docker_verified": false,
+    "console_warning_error_count_current_origin": 0,
+    "prior_origin_listener_errors": 3,
+    "console_note": "Three asynchronous-listener errors were recorded against the earlier, stopped 60548 origin; no warning/error entry was recorded against the final 60866 origin. The source of those earlier listener errors was not attributed."
+  },
+  "combined_local_tests": {
+    "source_commit": "6b92a05e991bf125d37e4170f6034c2fc1731e7d",
+    "command": "make ci",
+    "backend_passed": 124,
+    "backend_coverage_percent": 99.37,
+    "frontend_passed": 120,
+    "lint_build_release_fixture_smoke": "passed"
+  },
+  "screenshots_sha256": {
+    "real-choice-desktop.jpg": "7708674a750e0ef42cff715172399cda183d84acd27b4f4aa22890f0924bc718",
+    "real-shelves-desktop.jpg": "d38650ef3b6aca9c3477b8eb43e5c339665f93da6ba77a5417b6819e9761d0e9"
+  },
+  "local_evidence_binding_sha256": "65d16f2e20c7802559bade763e6c1c4450c6bbce1cd5cb19c4513726b8d17f18",
+  "limits": [
+    "Docker daemon unavailable; Compose configuration expansion only",
+    "Targeted desktop browser check, not exhaustive accessibility or usability testing",
+    "No feedback sent in this real-export check",
+    "Screenshot/file hashes bind evidence bytes but do not independently attest browser actions",
+    "No dataset, vectors, raw responses, runtime logs or browser storage included in this published record"
+  ]
+}

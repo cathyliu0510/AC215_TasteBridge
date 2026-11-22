@@ -93,6 +93,27 @@ The override rejects a missing source directory instead of creating an empty one
 
 ## Verification record
 
+**Repaired real-export source:**
+`b26b633765d4d8df9cdfe8ad092bad14ed2e80b8`, frontend `20261122.1`.
+The [sanitized verification record](integration-evidence/verification.json)
+binds the model hashes, HTTP checks, actual browser observations and screenshots.
+The native real-export verifier passed again on this repaired source. Both
+five-book shelves hydrated, five recommendations and reader reasons rendered,
+explicit choice worked and restored after refresh, and the repaired shelves
+displayed compact rows with separate remove controls. No feedback was sent.
+No warning/error was recorded for the final app origin; three asynchronous
+listener errors were captured against the earlier stopped preview origin, with
+their source unattributed. The record preserves that distinction.
+
+![Actual Chrome shared choice using the locked 5,000-book B2 export](integration-evidence/real-choice-desktop.jpg)
+
+![Actual repaired five-book shelves using the same real export](integration-evidence/real-shelves-desktop.jpg)
+
+These screenshots show the native local path, not Docker, the static Site, or a
+fixture. Model vectors and catalogue files are not included. The later evidence
+commit changes documentation/images only; the recorded serving-source digest
+identifies the application bytes that were checked.
+
 The repaired integration at `6b92a05e991bf125d37e4170f6034c2fc1731e7d`
 (CI + UX `c1876b8`) passed the full `make ci` sequence again: **124 backend tests,
 99.37% coverage and 120 frontend tests**, build/release, Ruff and fixture smoke.
