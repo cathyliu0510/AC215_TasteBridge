@@ -43,11 +43,15 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 
 from evaluation.als import ALS, ALSParams
+
+if TYPE_CHECKING:  # type hints only: importing models at runtime would be circular
+    from evaluation.models import ItemKNN
 
 # ItemKNN is imported inside functions: models.py imports this module to register
 # the hybrid, so a top-level import here would be circular.

@@ -63,8 +63,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--als-reg", type=float, default=ALSParams.regularization)
     p.add_argument("--als-alpha", type=float, default=ALSParams.alpha)
     p.add_argument("--als-iterations", type=int, default=ALSParams.iterations)
-    # M1 hybrid (evaluation/hybrid.py). Normally set from tune_hybrid.py's best.json.
-    p.add_argument("--hybrid-params", help="best.json written by evaluation.tune_hybrid (overrides the three flags below)")
+    # kNN + ALS hybrid (evaluation/hybrid.py). Normally set from tune_hybrid.py's best.json.
+    p.add_argument("--hybrid-params",
+                   help="best.json written by evaluation.tune_hybrid (overrides the three flags below)")
     p.add_argument("--hybrid-weight", type=float, default=HybridParams.weight, help="share of item-kNN, 0-1")
     p.add_argument("--hybrid-knn-neighbors", type=int, default=None, help="default: --knn-neighbors")
     p.add_argument("--hybrid-als-scoring", choices=ALS_SCORINGS, default=HybridParams.als_scoring)
