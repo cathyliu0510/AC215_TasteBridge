@@ -1,0 +1,79 @@
+# Shared decision workspace — local product review
+
+Base: `milestone4` at `7f0cc458cfe7abe0e611f22451595633d7a1d0cf`.
+Local branch: `jenny/ms5-pair-flow-20261129`. No shared branch writes or deployment.
+
+## Baseline observed through the actual app
+
+The supported serving verifier started the existing locked 5,000-book B2 export
+with the current API and Node relay. All eleven HTTP checks passed. The first-time
+entry, real catalogue search/add, linked complete shelves, shortlist and detail
+dialog were inspected at desktop and 390 × 844. This was native local execution,
+not Docker, the 52-book fixture, the public sample Site or a cloud check.
+
+Two problems drive the implementation:
+
+- Mobile search can produce 25 cards, leaving the pair's next action below a long
+  grid. Keep shelf review and the handoff reachable while selecting.
+- Readers must open books one at a time and remember their trade-offs. Give them
+  a two-book comparison with each reader's evidence and separate responses,
+  visible review progress and a way to find mutually interesting books.
+
+## Design and acceptance
+
+Preserve the bookshop identity: paper `#f8f7f2`, surface `#fffefb`, ink `#1f3532`,
+green `#315d4f`, border `#d9ddd3`, focus blue `#285f7b`. Keep existing local serif
+jackets/headings and sans-serif controls. The distinctive interaction is two books
+on one reading desk; no new branding, automatic motion, dependency or API.
+
+Desktop: shortlist → mark two books → compare evidence and interests → explicitly
+choose. Mobile: reachable shelf/handoff controls, then the same comparison with
+readable columns and native interest selectors. Align information by reader.
+All controls need labels, keyboard access, meaningful empty states and focus
+recovery; reduced motion must keep the flow fully usable.
+
+Round 1: implement mobile handoff, review summary/filter and two-book comparison.
+Acceptance: no nested controls, at most two current books, valid independent
+responses, and confirmation only when both readers are interested.
+
+Round 2: exercise the actual locked-export path at mobile and desktop. Fix layout,
+touch targets, comparison readability and stale selection behavior.
+
+Round 3: verify failure/retry, refresh, choice revocation, keyboard and reduced
+motion. Review captures and prepare an accurately captioned short demo asset.
+Run the existing frontend suite plus targeted tests for comparison boundaries.
+
+## Course requirements versus product choices
+
+[MS4](https://harvard-iacs.github.io/2026-AC215/milestone4/) asks for a connected
+local application, clear loading/error/empty states, design documentation,
+container packaging, CI and tests, with at least 50% API/backend coverage. An
+end-to-end screenshot or short demo is requested. The comparison workspace is our
+product choice, rather than a prescribed rubric feature.
+
+[MS5](https://harvard-iacs.github.io/2026-AC215/milestone5/) requires Kubernetes,
+scaling evidence, CI/CD and ML-workflow validation, plus at least 70% API/backend
+coverage. Media includes a six-minute MP4 at 720p or higher covering the problem,
+architecture, actual app demo and challenges; a 600–800-word Medium post; and
+self/peer reviews. Showcase is December 14, including a hosted functional app and
+QR code. Final deliverables use `main` and are due December 15 at 10 p.m. ET.
+A short local capture is a reusable video segment, not the completed MS5 video or
+proof of cloud/Kubernetes deployment. No publication is authorized here.
+
+## Round results
+
+Round 1 implemented the reachable mobile shelf/handoff, response progress and
+filters, bounded two-book comparison, per-reader native response selectors and
+explicit confirmation through the existing decision/session contract. Comparison
+selection is transient and cannot expand saved personal state. Search now reports
+loading or failure rather than an interim zero-match count.
+
+Validation: all 129 frontend tests passed (120 baseline plus nine new checks),
+frontend build and all four release routes passed, and `git diff --check` passed.
+The standalone builder includes the sixth A stylesheet; a bundle-level test guards
+against dropping it. Version A is stamped `20261129.1`; B is unchanged.
+
+Next goal started: real-export desktop/mobile interaction and visual review.
+Acceptance: two current books compare cleanly, each reader's response stays
+independent, one interested reader cannot choose, and a confirmed choice survives
+refresh only under the existing compatible-model contract.
