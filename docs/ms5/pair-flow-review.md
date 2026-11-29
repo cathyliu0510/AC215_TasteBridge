@@ -104,3 +104,24 @@ focus one of those hidden paths. Focus recovery is now scoped to the shortlist,
 with Review next book as its fallback. A regression reproduces the hidden-path
 case; build, release verification and all 130 frontend checks pass. The final
 browser confirmation will be recorded against this corrected source.
+
+Accepted source `1b400a6`: the exact filtered-detail browser case now restores
+focus to `review-next` after both readers respond, with four books remaining in
+Needs responses. The real export again passed its lock audit and all eleven HTTP
+checks on clean source. All 130 frontend checks, 124 backend/API tests, 99.37%
+backend coverage, pinned offline Ruff, build and release verification passed.
+
+Broader browser evidence covers empty/mutual filters, comparison bounds,
+independent interests and explicit choice, compatible refresh, revocation,
+keyboard wrapping/escape, 320/390 layouts, app reduced motion and a simulated
+single 503 with successful real-API retry. One explicit local feedback event
+remained one after refresh and reconfirmation. The temporary fault proxy stopped;
+the accepted native preview remains available for review at its printed URL.
+
+The next completed goal is a current-source, captioned MP4 segment plus the
+[team media handoff](media-and-product-handoff.md), which separates the course's
+six-minute final-video requirement from this short still-frame draft. No remaining
+independent source fix was identified in these targeted passes. The next useful
+trigger is team review of this local branch, authorization for any later push,
+and the team's real-export Docker/deployment evidence. No shared branch was
+changed and no final MS4/MS5 submission was performed.

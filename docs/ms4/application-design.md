@@ -4,7 +4,7 @@ TasteBridge helps two readers choose a shared read. Each supplies five favorites
 reviews five recommendations and both readers' reasons, then explicitly confirms
 a shared choice. The API accepts one to five favorites per reader; the UI requires
 five. The app serves **B2 ALS**, not the separately trained two-tower or offline
-hybrid. This document describes the code on the MS4 integration branch.
+hybrid. This document describes the code in this checkout.
 
 ## Interface and primary journey
 
@@ -23,6 +23,15 @@ MS4 entry, November 21 (toy fixture; see the dated UX record for later repairs):
 
 ![MS4 entry reference](shared-shelf-evidence/landing-1280.jpg)
 
+Local pair-comparison feature, November 29: actual native API + Node relay using
+the locked 5,000-book B2 export, application source `1b400a6`. This is a reviewable
+local branch feature; it is not a new Docker or cloud run. The
+[dated review and limits](../ms5/pair-flow-review.md) and
+[sanitized verification record](../ms5/pair-flow-evidence/verification.json)
+separate it from the historical fixture images above.
+
+![Native pair comparison with both readers' reasons](../ms5/pair-flow-evidence/comparison-native-5000.jpg)
+
 The original MS1 four-screen wireframe is on page 3 of the
 [preserved proposal PDF](../../milestones/ms1/proposal.pdf), with its
 [editable source](../../milestones/ms1/source/sections/06_mockup.tex).
@@ -31,6 +40,7 @@ The original MS1 four-screen wireframe is on page 3 of the
 | --- | --- | --- |
 | Entry / selection | Start a pair; search titles/authors; fill Reader 1's shelf, then Reader 2's | Five slots per reader; remove/undo; distinct IDs within one shelf; overlap between readers allowed |
 | Shared shortlist | Request five books; compare both readers' reasons and similarities | Loading, error and empty states; both ranking modes; previous shortlist survives a failed rerank |
+| Pair comparison | Add two current books, compare each reader's evidence and respond beside it | At most two books; separate interests; both Interested enables explicit confirmation; filters and progress reveal shared possibilities |
 | Book reasons | Read each reader's closest reference and shared shelf tags; mark interest | Separate Interested / Pass / Not sure controls; two Interested responses enable explicit confirmation |
 | Shared choice | Confirm a book, review it or undo the choice | Confirmation remains local; a separate button sends anonymous feedback |
 | Optional connections | Inspect returned book relationships / projection | Returned coordinates are similarity positions, not geographic or causal claims |
@@ -41,6 +51,13 @@ Restoring opinions and a shared choice requires the same recommendation model an
 artifact fingerprint, and surviving shortlist IDs. Incoming URL shelves take
 precedence. Feedback delivery state is restored without automatic resending;
 this is not server idempotency or cross-device synchronization.
+
+Review filters summarize the current five books and both readers' responses.
+Comparison selection and filters are transient; they do not expand the saved
+session. A new shelf/ranking/model context clears the comparison, and only current
+shortlist IDs can be compared. Responses and confirmation reuse the same local
+choice functions and fingerprint-bound recovery described above; no new API,
+ranking model or feedback request is introduced by comparison itself.
 
 ## Solution and technical architecture
 

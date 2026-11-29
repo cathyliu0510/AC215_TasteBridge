@@ -96,3 +96,26 @@ also accepted the workflow. A deliberately unmet 100% coverage threshold returne
 exit status 1, confirming failure propagation. These results describe local macOS
 verification; the Actions run for the selected commit is the CI source of truth.
 Docker's daemon was unavailable for local container verification.
+
+
+## Shared comparison feature verification
+
+The reviewable pair-flow branch has **130 local frontend checks**, including the
+comparison limits, progress/filter state, escaped metadata, explicit confirmation,
+fingerprint-bound restore and filtered-detail focus regression. They are included
+by the existing `tools/verify-*.mjs` glob, without an additional dependency.
+
+To run the focused comparison checks after building from `frontend/prototype`:
+
+```sh
+node scripts/build-prototype.mjs
+node --test tools/verify-pair-review.mjs
+```
+
+The [feature handoff](../ms5/media-and-product-handoff.md) and
+[verification summary](../ms5/pair-flow-evidence/verification.json) record the
+130 frontend / 124 backend tests, 99.37% backend coverage, and separate real-export
+native HTTP/browser passes. The new branch is unpublished, so those are local
+results rather than a new Actions run. Its real-export check is not the fixture
+system smoke described above; it reuses the approved locked 5,000-book export.
+No current Docker/cloud or model-quality result is inferred from either check.

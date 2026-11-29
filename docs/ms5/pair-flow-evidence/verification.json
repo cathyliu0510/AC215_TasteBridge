@@ -1,0 +1,47 @@
+{
+  "checked_at": "2026-11-29T06:25:47.089685+00:00",
+  "application_source": "1b400a6fba1ed1ea11d27fa306e950bd5f652d04",
+  "source_dirty": false,
+  "frontend_release": "20261129.1",
+  "serving_source_manifest_sha256": "ad0da30611b36fbb36cd71b827bcf3f686410cc021a772ccbe71581f9335a12a",
+  "runtime": "native loopback FastAPI + Node relay; in-app desktop/mobile viewport checks",
+  "model_version": "b2-als-gr-317756d1a1ad",
+  "data_version": "gr-317756d1a1ad",
+  "num_books": 5000,
+  "artifact_fingerprint": "cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164",
+  "lock_audit": "locked_export_verified",
+  "http_checks_passed": 11,
+  "frontend_tests_passed": 130,
+  "backend_api_fixture_tests_passed": 124,
+  "backend_coverage_percent": 99.37,
+  "offline_ruff": "passed",
+  "browser": {
+    "broad_pass_source": "dd4ca3f518e5ccbe889962d892cf36209f129a5d",
+    "covered": [
+      "desktop",
+      "390px and 320px viewport layouts",
+      "independent responses and explicit confirmation",
+      "choice refresh and revocation",
+      "Tab/Shift-Tab/Escape",
+      "app reduced motion toggle",
+      "mutual/empty/needs-response filters",
+      "one simulated local 503 followed by real-API retry",
+      "one explicit local feedback event without resend"
+    ],
+    "followup_source": "1b400a6fba1ed1ea11d27fa306e950bd5f652d04",
+    "filtered_detail_focus": "actual browser returned to review-next with four cards remaining",
+    "healthy_console_warning_error_count": 0
+  },
+  "screenshot": {
+    "filename": "comparison-native-5000.jpg",
+    "source": "1b400a6fba1ed1ea11d27fa306e950bd5f652d04",
+    "meaning": "actual native real-export comparison; not Docker, cloud, public sample or model-quality evidence"
+  },
+  "limits": [
+    "Targeted in-app-browser check, not a physical-device or exhaustive accessibility/cross-browser study",
+    "New branch unpublished; no remote CI run for this feature",
+    "No Docker, current cloud, Kubernetes or public deployment verified",
+    "No model training, provider jobs, external messages, upload, merge or Canvas submission"
+  ],
+  "data_or_vectors_included": false
+}
