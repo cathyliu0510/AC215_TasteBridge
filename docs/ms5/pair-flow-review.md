@@ -77,3 +77,17 @@ Next goal started: real-export desktop/mobile interaction and visual review.
 Acceptance: two current books compare cleanly, each reader's response stays
 independent, one interested reader cannot choose, and a confirmed choice survives
 refresh only under the existing compatible-model contract.
+
+
+Round 2 (source `b5fa2f7`, native real export): lock audit reported
+`locked_export_verified`, the API/relay passed all eleven HTTP checks, mobile
+search/add updated counts from 1/5 to 5/5 and the reachable handoff moved to Reader
+2. Two real catalogue recommendations opened in the new comparison; no interests
+and one interest could not choose, two interests enabled explicit choice, and the
+choice plus 1/5 response counts for each reader survived reload. No feedback was
+sent. Full-page mobile captures preserve the controls as well as the content.
+
+Visual refinement: place each response directly with its reader's evidence and
+omit miniature jacket text on mobile. Keep desktop jackets and align the two
+books' evidence rows. Next acceptance: test the refined flow on desktop/mobile,
+then keyboard, reduced motion, empty filters, retry, rerank and feedback recovery.
