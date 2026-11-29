@@ -5,3 +5,5 @@ __pycache__/
 htmlcov/
 results/
 data/
+coverage.xml
+pytest-report.xml

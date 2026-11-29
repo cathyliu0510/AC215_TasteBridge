@@ -207,7 +207,8 @@ def test_tuner_writes_a_full_grid_and_a_choice_from_it(tuned: Path) -> None:
     best = json.loads((tuned / "t-tune" / "best.json").read_text())
     assert best["tune"]["min_recall"] == pytest.approx(grid["min_recall"].max(), abs=1e-6)  # csv keeps 6 dp
     assert best["hybrid"]["weight"] in (0.0, 0.5, 1.0)
-    table_rows = [l for l in (tuned / "t-tune" / "tuning.md").read_text().splitlines() if l.startswith("| 0.") or l.startswith("| 1.")]
+    lines = (tuned / "t-tune" / "tuning.md").read_text().splitlines()
+    table_rows = [line for line in lines if line.startswith(("| 0.", "| 1."))]
     assert sum(row.count("**") for row in table_rows) == 2  # exactly one bold (chosen) cell
 
 

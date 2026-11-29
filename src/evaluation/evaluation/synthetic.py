@@ -52,7 +52,8 @@ def generate(
     for u in range(n_users):
         taste = rng.dirichlet(np.full(n_genres, 0.3))
         cluster_pref = np.zeros(n_clusters)
-        cluster_pref[rng.choice(n_clusters, size=3, replace=False, p=np.repeat(taste, CLUSTERS_PER_GENRE) / CLUSTERS_PER_GENRE)] = 1.0
+        cluster_p = np.repeat(taste, CLUSTERS_PER_GENRE) / CLUSTERS_PER_GENRE
+        cluster_pref[rng.choice(n_clusters, size=3, replace=False, p=cluster_p)] = 1.0
         affinity = genre_member @ taste + 1.5 * cluster_pref[cluster]
         weight = popularity**0.6 * (0.02 + affinity)
         n_shelved = min(n_works, max(10, rng.poisson(mean_shelved)))
