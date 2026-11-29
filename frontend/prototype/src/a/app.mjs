@@ -457,7 +457,7 @@ function bindDecision(){
  $('#review-choice')?.addEventListener('click',()=>openDetail(state.choice));
  $('#revoke-choice')?.addEventListener('click',()=>{recorder.record('revoke_choice',{rank:state.results.findIndex(result=>result.book.id===state.choice)+1});state.choice=null;renderResultsContent();$('#decision-heading').focus({preventScroll:true});toast('Choice undone. Your interests are kept.');});
  $('#defer-choice')?.addEventListener('click',()=>{deferChoice(state);renderResultsContent();$('#decision-heading').focus({preventScroll:true});recorder.record('defer_choice');});
- $('#reopen-choice')?.addEventListener('click',()=>{state.deferred=false;renderResultsContent();const target=state.view==='map'?mapNode(state.selected):findData('data-result',state.selected,$('#result-list'));(target||$('#view-map'))?.focus({preventScroll:true});});
+ $('#reopen-choice')?.addEventListener('click',()=>{state.deferred=false;renderResultsContent();const target=state.view==='map'?mapNode(state.selected):findData('data-result',state.selected,$('#result-list'));(target||$('#review-next')||$('#view-map'))?.focus({preventScroll:true});});
 }
 function renderResultsContent(){
  persistSession();
@@ -500,7 +500,7 @@ function refreshComparison(focus=null){
 }
 function mapNode(id){const container=$('#large-map');return container?(findData('data-map-inspect',id,container)||findData('data-map-pick',id,container)||findData('data-id',id,container)):null;}
 function restoreDetailFocus(trigger){
- let target;if(trigger?.kind==='favorite-map'||trigger?.kind==='map'||state.view==='map')target=mapNode(trigger?.id||state.selected);else target=findData('data-result',trigger?.id||state.selected);
+ let target;if(trigger?.kind==='favorite-map'||trigger?.kind==='map'||state.view==='map')target=mapNode(trigger?.id||state.selected);else if($('#result-list'))target=findData('data-result',trigger?.id||state.selected,$('#result-list'));
  (target||$('#review-next')||$('#view-map')||$('#page-title'))?.focus({preventScroll:true});
 }
 function opinionNote(votes={}){if(bothWilling(votes))return 'Both interested. Confirm to choose it together.';if(votes.a==='no'||votes.b==='no')return 'Keep exploring the other books.';if(votes.a==='unsure'||votes.b==='unsure')return 'Not sure yet? You can come back to this one.';if(votes.a||votes.b)return 'Waiting for the other reader.';return 'Mark Interested for each reader to enable a shared choice.';}

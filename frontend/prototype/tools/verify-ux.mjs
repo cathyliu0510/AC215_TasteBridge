@@ -187,6 +187,18 @@ test('an empty recommendation response from map view reveals the shortlist recov
  assert.equal(tabs[1].attributes['aria-selected'],'false');assert.equal(tabs[1].tabIndex,-1);
 });
 
+test('closing a book removed by a review filter ignores hidden map evidence and returns to review',()=>{
+ const list={},events=[];
+ const hiddenPath={focus(){assert.fail('A hidden map path is not a valid shortlist focus target.');}};
+ const next={focus(){events.push('review-next');}};
+ const context={state:{view:'shortlist',selected:'reviewed'},mapNode(){return hiddenPath;},
+  $:selector=>selector==='#result-list'?list:selector==='#review-next'?next:null,
+  findData(_attribute,_id,root){return root===list?null:hiddenPath;}};
+ runInNewContext(handlers('function restoreDetailFocus(','function opinionNote('),context);
+ context.restoreDetailFocus({kind:'result',id:'reviewed'});
+ assert.deepEqual(events,['review-next']);
+});
+
 test('Keep looking and closing a reviewed choice restore focus to the current visible results view',()=>{
  for(const view of ['shortlist','map']){
   const events=[],list={hidden:view!=='shortlist'},reopen={addEventListener(_type,listener){this.click=listener;}};

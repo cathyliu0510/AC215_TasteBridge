@@ -97,3 +97,10 @@ wraps Tab/Shift-Tab explicitly among its enabled controls, and closing a detail
 whose book left a filtered list falls back to the next review action. Rebuild,
 four-route release verification and all 129 frontend checks passed after the fix.
 The final real-export retry/reduced-motion/keyboard pass and media capture follow.
+
+The final filter-to-detail test exposed hidden SVG map paths sharing the
+`data-result` attribute. Closing a fully reviewed book in Needs responses could
+focus one of those hidden paths. Focus recovery is now scoped to the shortlist,
+with Review next book as its fallback. A regression reproduces the hidden-path
+case; build, release verification and all 130 frontend checks pass. The final
+browser confirmation will be recorded against this corrected source.
