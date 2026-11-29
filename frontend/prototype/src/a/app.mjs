@@ -139,7 +139,15 @@ function render(){
  dialog.addEventListener('close',()=>{const trigger=lastDetailTrigger;state.exploration=null;requestAnimationFrame(()=>restoreDetailFocus(trigger));});
  dialog.addEventListener('cancel',event=>{if(detailMode==='recommendation'&&state.exploration){event.preventDefault();closeExplorer();}});
  dialog.addEventListener('keydown',event=>{if(detailMode!=='recommendation'||state.exploration||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('input,textarea,select,button,a,summary,[contenteditable]'))return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();navigateCandidate(event.key==='ArrowLeft'?-1:1);}});
- const comparisonDialog=$('#comparison-dialog');bindDialog(comparisonDialog);$('#close-comparison').onclick=()=>comparisonDialog.close();comparisonDialog.addEventListener('close',()=>requestAnimationFrame(()=>($('#open-comparison')||$('#page-title'))?.focus({preventScroll:true})));
+ const comparisonDialog=$('#comparison-dialog');bindDialog(comparisonDialog);
+ comparisonDialog.addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return;
+  const controls=$$('button:not(:disabled),select:not(:disabled),a[href],[tabindex="0"]',comparisonDialog).filter(node=>!node.hidden&&node.getClientRects().length);
+  const first=controls[0],last=controls.at(-1),active=document.activeElement;
+  if(event.shiftKey&&(active===first||active===$('#comparison-title'))){event.preventDefault();last?.focus();}
+  else if(!event.shiftKey&&active===last){event.preventDefault();first?.focus();}
+ });
+ $('#close-comparison').onclick=()=>comparisonDialog.close();comparisonDialog.addEventListener('close',()=>requestAnimationFrame(()=>($('#open-comparison')||$('#page-title'))?.focus({preventScroll:true})));
  bindJourneyProgress();
  const sampleDialog=$('#sample-dialog');bindDialog(sampleDialog);$('#keep-favorites').onclick=()=>sampleDialog.close();$('#use-sample-pair').onclick=loadSamplePair;sampleDialog.addEventListener('close',()=>{if(sampleTrigger?.isConnected)sampleTrigger.focus({preventScroll:true});});
  const resetDialog=$('#start-over-dialog');bindDialog(resetDialog);$('#start-over').onclick=()=>{resetDialog.showModal();$('#keep-session').focus();};$('#keep-session').onclick=()=>resetDialog.close();$('#clear-session').onclick=startOver;resetDialog.addEventListener('close',()=>$('#start-over')?.focus({preventScroll:true}));
@@ -493,7 +501,7 @@ function refreshComparison(focus=null){
 function mapNode(id){const container=$('#large-map');return container?(findData('data-map-inspect',id,container)||findData('data-map-pick',id,container)||findData('data-id',id,container)):null;}
 function restoreDetailFocus(trigger){
  let target;if(trigger?.kind==='favorite-map'||trigger?.kind==='map'||state.view==='map')target=mapNode(trigger?.id||state.selected);else target=findData('data-result',trigger?.id||state.selected);
- (target||$('#view-map')||$('#page-title'))?.focus({preventScroll:true});
+ (target||$('#review-next')||$('#view-map')||$('#page-title'))?.focus({preventScroll:true});
 }
 function opinionNote(votes={}){if(bothWilling(votes))return 'Both interested. Confirm to choose it together.';if(votes.a==='no'||votes.b==='no')return 'Keep exploring the other books.';if(votes.a==='unsure'||votes.b==='unsure')return 'Not sure yet? You can come back to this one.';if(votes.a||votes.b)return 'Waiting for the other reader.';return 'Mark Interested for each reader to enable a shared choice.';}
 function detailHTML(result,index){

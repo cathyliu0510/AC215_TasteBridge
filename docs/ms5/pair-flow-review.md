@@ -91,3 +91,9 @@ Visual refinement: place each response directly with its reader's evidence and
 omit miniature jacket text on mobile. Keep desktop jackets and align the two
 books' evidence rows. Next acceptance: test the refined flow on desktop/mobile,
 then keyboard, reduced motion, empty filters, retry, rerank and feedback recovery.
+
+Round 3 found a Tab boundary after the final response control. The comparison now
+wraps Tab/Shift-Tab explicitly among its enabled controls, and closing a detail
+whose book left a filtered list falls back to the next review action. Rebuild,
+four-route release verification and all 129 frontend checks passed after the fix.
+The final real-export retry/reduced-motion/keyboard pass and media capture follow.
