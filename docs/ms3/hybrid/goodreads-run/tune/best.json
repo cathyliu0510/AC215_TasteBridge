@@ -1,0 +1,66 @@
+{
+  "run_id": "hybrid-goodreads-20261130",
+  "hybrid": {
+    "weight": 0.6,
+    "knn_neighbors": 200,
+    "als_scoring": "fold_in"
+  },
+  "tune": {
+    "split": "tune",
+    "pairs": 300,
+    "min_recall": 0.0693876986160206,
+    "min_recall_ci95": 0.006867381611632644,
+    "mean_ndcg": 0.44516215649604457,
+    "min_recall_similar": 0.07686753156963388,
+    "min_recall_different": 0.06190786566240731,
+    "references": {
+      "B0 popularity": 0.037543111014999166,
+      "B1 item-kNN (100 neighbours)": 0.0669417567684611,
+      "B2 ALS (cosine, as served)": 0.04236604462828326,
+      "ALS fold-in": 0.05813197274368568
+    }
+  },
+  "als": {
+    "factors": 128,
+    "regularization": 50.0,
+    "alpha": 20.0,
+    "iterations": 15,
+    "seed": 42
+  },
+  "grid": {
+    "weights": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "neighbors": [
+      50,
+      100,
+      200
+    ],
+    "als_scorings": [
+      "fold_in",
+      "cosine"
+    ]
+  },
+  "data": {
+    "interactions": {
+      "path": "/app/processed/interactions.parquet",
+      "sha256": "ab2f71b4aa4f829587f68c2f8b5fe975b5888a3b8d8590cc00f45f2c22424824"
+    },
+    "books": {
+      "path": "/app/processed/books.parquet",
+      "sha256": "2068541233a9f01eab3e0ae265c81b1654fad6169f48e33194f511111137613b"
+    }
+  },
+  "git_commit": "7f0cc458cfe7abe0e611f22451595633d7a1d0cf",
+  "seconds": 130.96
+}

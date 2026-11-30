@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-11",
+  "official_requirements": "https://harvard-iacs.github.io/2026-AC215/milestone3/",
+  "requirements": [
+    {
+      "id": "tracked_serverless_training",
+      "status": "verified",
+      "evidence": [
+        "deploy/twotower/README.md",
+        "deploy/twotower/vertex-train.sh",
+        "docs/ms3/two-tower/vertex-custom-jobs.png",
+        "docs/ms3/two-tower/vertex-t4-job-details.png",
+        "docs/ms3/two-tower/wandb-t4-train-loss.png",
+        "docs/ms3/two-tower/wandb-t4-tune-min-recall.png"
+      ],
+      "note": "PR #13 head 8bb0a750 is merged into actual milestone3 commit 5c04926f1656228dc05361f18c5e204327b1cdee. Its reproducibility record and captured screenshots show finished Vertex job 3911991530436427776, configured T4, image digest, run/data arguments and W&B loss/TUNE curves. The README associates the curves with W&B zijfiixh; the curve crops do not display that run ID. Configured T4 and the CUDA argument do not independently prove actual GPU use. This reconciliation binds integrated source to existing captures only; no new training, live cloud lookup or artifact-provenance audit was performed, and no final combined-team validation is claimed."
+    },
+    {
+      "id": "deployed_model_api",
+      "status": "pending",
+      "evidence": [
+        "docs/ms3/evidence/deployed-serving-20261111/deployment-summary.json",
+        "docs/ms3/evidence/deployed-serving-20261111/live-smoke.json",
+        "docs/ms3/evidence/deployed-serving-20261111/curl-checks.json",
+        "docs/ms3/evidence/deployed-serving-20261111/browser-checks.json",
+        "docs/ms3/evidence/deployed-serving-20261111/live-shortlist-average.jpg",
+        "docs/ms3/evidence/identity-handoff-20261105/artifact-lock.json"
+      ],
+      "note": "Ready private Cloud Run revision, exact model/images, full live smoke and browser prediction screenshots verified. Teaching-staff account invocation remains unverified; this audience requirement is not marked complete."
+    },
+    {
+      "id": "automated_ml_workflow",
+      "status": "verified",
+      "evidence": [
+        "deploy/twotower/README.md",
+        "deploy/twotower/pipeline.py",
+        "src/models/twotower/twotower/steps.py",
+        "docs/ms3/pipeline/twotower-pipeline-run.png",
+        "docs/ms3/pipeline/twotower-pipeline-evaluate.png",
+        "docs/ms3/pipeline/twotower-pipeline-publish.png",
+        "src/evaluation/evaluation/pipeline_train.py",
+        "docs/ms3/pipeline/als-pipeline-run.png",
+        "docs/ms3/pipeline/als-pipeline-evaluate.png"
+      ],
+      "note": "Recorded shared Vertex workflow and captures are integrated by PR #13 and PR #14. M1 tastebridge-train-twotower-20261109172259 completed 5/5 and published after least-misery 0.04676 >= 0.042; ALS tastebridge-train-als-20261110212016 completed 4/5 with least-misery 0.023599 and intentionally skipped publication. ALS evaluation is the documented TRAIN-reader refit, not exact all-reader-export scoring. These are reviewed captured records, not a new cloud run or serving-model switch."
+    },
+    {
+      "id": "production_monitoring",
+      "status": "verified",
+      "evidence": [
+        "docs/ms3/evidence/deployed-serving-20261111/deployment-summary.json",
+        "docs/ms3/evidence/deployed-serving-20261111/cloud-logs.json",
+        "docs/ms3/jenny-serving-handoff-20261111.md"
+      ],
+      "note": "Actual same-revision Cloud Logging request records and one explicit demo feedback event verified. Query/access instructions documented; retention/exclusion configuration was not audited."
+    },
+    {
+      "id": "working_api",
+      "status": "verified",
+      "evidence": [
+        "src/backend/SPEC.md",
+        "docs/ms3/evidence/deployed-serving-20261111/deployment-summary.json",
+        "docs/ms3/evidence/deployed-serving-20261111/live-smoke.json",
+        "docs/ms3/evidence/deployed-serving-20261111/curl-checks.json",
+        "docs/ms3/evidence/deployed-serving-20261111/browser-checks.json"
+      ],
+      "note": "Documented external /api routes, 311 unique tests, exact-model local/live smoke and independent curl all passed, including both ranking modes, private-route404 and anonymous403."
+    },
+    {
+      "id": "milestone3_branch",
+      "status": "verified",
+      "evidence": [
+        "docs/ms3/evidence/remote-refs-20261111.json"
+      ],
+      "note": "Published serving integration and live evidence verified on milestone3 at 73d60fbb37f89fb619cfc04b9f2b6907e75421df. Later documentation-only cleanup does not alter deployed source. Team training integration and Canvas submission are separate."
+    },
+    {
+      "id": "presentation",
+      "status": "local_only",
+      "evidence": [
+        "docs/ms3/presentation/TasteBridge-MS3-review.pptx",
+        "docs/ms3/rehearsal.md",
+        "docs/ms3/evidence/local-integration-20261104/presentation-qa/geometry.json",
+        "docs/ms3/presentation-integration-20261105.md",
+        "docs/ms3/evidence/overnight-20261105/presentation-qa/visual-review.json",
+        "docs/ms3/evidence/overnight-20261105/presentation-qa/validation.json",
+        "docs/ms3/jenny-presentation-notes-20261111.md"
+      ],
+      "note": "November 5 12-slide deck remains a historical review draft. Added a current three-minute Jenny speaking insert; it is not a refreshed rendered deck or final team review. Live evidence and new team training content still need integration."
+    }
+  ],
+  "review_scope": "Evidence reconciliation after PR13 and PR14 merged into milestone3 at 0964874b155b4842cf24e6fa1f0a6a53ad5bc314. Training/workflow coverage uses tracked pinned records and previously reviewed captures, not new provider, tracker or GPU-utilization verification. Teaching-staff invocation, refreshed team presentation and Canvas submission are not certified. Record the actual published team SHA and checker result separately."
+}

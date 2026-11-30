@@ -1,0 +1,75 @@
+2026-11-30T05:34:31 INFO M1 hybrid tuning, run hybrid-goodreads-20261130
+2026-11-30T05:34:32 INFO Tune split: 613 readers, 300 pairs; 399269 training interactions
+2026-11-30T05:36:27 INFO Fitted ALS {'factors': 128, 'regularization': 50.0, 'alpha': 20.0, 'iterations': 15, 'seed': 42} in 114.4s
+2026-11-30T05:36:30 INFO nbrs 50   fold_in  w 0.00  Min-Recall@10 0.0647
+2026-11-30T05:36:30 INFO nbrs 50   fold_in  w 0.10  Min-Recall@10 0.0659
+2026-11-30T05:36:30 INFO nbrs 50   fold_in  w 0.20  Min-Recall@10 0.0667
+2026-11-30T05:36:30 INFO nbrs 50   fold_in  w 0.30  Min-Recall@10 0.0676
+2026-11-30T05:36:31 INFO nbrs 50   fold_in  w 0.40  Min-Recall@10 0.0675
+2026-11-30T05:36:31 INFO nbrs 50   fold_in  w 0.50  Min-Recall@10 0.0664
+2026-11-30T05:36:31 INFO nbrs 50   fold_in  w 0.60  Min-Recall@10 0.0664
+2026-11-30T05:36:31 INFO nbrs 50   fold_in  w 0.70  Min-Recall@10 0.0662
+2026-11-30T05:36:31 INFO nbrs 50   fold_in  w 0.80  Min-Recall@10 0.0664
+2026-11-30T05:36:31 INFO nbrs 50   fold_in  w 0.90  Min-Recall@10 0.0662
+2026-11-30T05:36:32 INFO nbrs 50   fold_in  w 1.00  Min-Recall@10 0.0657
+2026-11-30T05:36:32 INFO nbrs 50   cosine   w 0.00  Min-Recall@10 0.0513
+2026-11-30T05:36:32 INFO nbrs 50   cosine   w 0.10  Min-Recall@10 0.0560
+2026-11-30T05:36:32 INFO nbrs 50   cosine   w 0.20  Min-Recall@10 0.0593
+2026-11-30T05:36:33 INFO nbrs 50   cosine   w 0.30  Min-Recall@10 0.0617
+2026-11-30T05:36:33 INFO nbrs 50   cosine   w 0.40  Min-Recall@10 0.0623
+2026-11-30T05:36:33 INFO nbrs 50   cosine   w 0.50  Min-Recall@10 0.0620
+2026-11-30T05:36:33 INFO nbrs 50   cosine   w 0.60  Min-Recall@10 0.0632
+2026-11-30T05:36:33 INFO nbrs 50   cosine   w 0.70  Min-Recall@10 0.0648
+2026-11-30T05:36:33 INFO nbrs 50   cosine   w 0.80  Min-Recall@10 0.0654
+2026-11-30T05:36:34 INFO nbrs 50   cosine   w 0.90  Min-Recall@10 0.0651
+2026-11-30T05:36:34 INFO nbrs 50   cosine   w 1.00  Min-Recall@10 0.0657
+2026-11-30T05:36:34 INFO nbrs 100  fold_in  w 0.00  Min-Recall@10 0.0647
+2026-11-30T05:36:34 INFO nbrs 100  fold_in  w 0.10  Min-Recall@10 0.0656
+2026-11-30T05:36:34 INFO nbrs 100  fold_in  w 0.20  Min-Recall@10 0.0668
+2026-11-30T05:36:34 INFO nbrs 100  fold_in  w 0.30  Min-Recall@10 0.0674
+2026-11-30T05:36:34 INFO nbrs 100  fold_in  w 0.40  Min-Recall@10 0.0667
+2026-11-30T05:36:35 INFO nbrs 100  fold_in  w 0.50  Min-Recall@10 0.0667
+2026-11-30T05:36:35 INFO nbrs 100  fold_in  w 0.60  Min-Recall@10 0.0685
+2026-11-30T05:36:35 INFO nbrs 100  fold_in  w 0.70  Min-Recall@10 0.0675
+2026-11-30T05:36:35 INFO nbrs 100  fold_in  w 0.80  Min-Recall@10 0.0671
+2026-11-30T05:36:35 INFO nbrs 100  fold_in  w 0.90  Min-Recall@10 0.0672
+2026-11-30T05:36:35 INFO nbrs 100  fold_in  w 1.00  Min-Recall@10 0.0669
+2026-11-30T05:36:36 INFO nbrs 100  cosine   w 0.00  Min-Recall@10 0.0513
+2026-11-30T05:36:36 INFO nbrs 100  cosine   w 0.10  Min-Recall@10 0.0559
+2026-11-30T05:36:36 INFO nbrs 100  cosine   w 0.20  Min-Recall@10 0.0585
+2026-11-30T05:36:36 INFO nbrs 100  cosine   w 0.30  Min-Recall@10 0.0615
+2026-11-30T05:36:36 INFO nbrs 100  cosine   w 0.40  Min-Recall@10 0.0626
+2026-11-30T05:36:36 INFO nbrs 100  cosine   w 0.50  Min-Recall@10 0.0629
+2026-11-30T05:36:37 INFO nbrs 100  cosine   w 0.60  Min-Recall@10 0.0643
+2026-11-30T05:36:37 INFO nbrs 100  cosine   w 0.70  Min-Recall@10 0.0652
+2026-11-30T05:36:37 INFO nbrs 100  cosine   w 0.80  Min-Recall@10 0.0662
+2026-11-30T05:36:37 INFO nbrs 100  cosine   w 0.90  Min-Recall@10 0.0674
+2026-11-30T05:36:37 INFO nbrs 100  cosine   w 1.00  Min-Recall@10 0.0669
+2026-11-30T05:36:37 INFO nbrs 200  fold_in  w 0.00  Min-Recall@10 0.0647
+2026-11-30T05:36:37 INFO nbrs 200  fold_in  w 0.10  Min-Recall@10 0.0661
+2026-11-30T05:36:38 INFO nbrs 200  fold_in  w 0.20  Min-Recall@10 0.0671
+2026-11-30T05:36:38 INFO nbrs 200  fold_in  w 0.30  Min-Recall@10 0.0678
+2026-11-30T05:36:38 INFO nbrs 200  fold_in  w 0.40  Min-Recall@10 0.0682
+2026-11-30T05:36:38 INFO nbrs 200  fold_in  w 0.50  Min-Recall@10 0.0690
+2026-11-30T05:36:38 INFO nbrs 200  fold_in  w 0.60  Min-Recall@10 0.0694
+2026-11-30T05:36:38 INFO nbrs 200  fold_in  w 0.70  Min-Recall@10 0.0691
+2026-11-30T05:36:39 INFO nbrs 200  fold_in  w 0.80  Min-Recall@10 0.0687
+2026-11-30T05:36:39 INFO nbrs 200  fold_in  w 0.90  Min-Recall@10 0.0677
+2026-11-30T05:36:39 INFO nbrs 200  fold_in  w 1.00  Min-Recall@10 0.0681
+2026-11-30T05:36:39 INFO nbrs 200  cosine   w 0.00  Min-Recall@10 0.0513
+2026-11-30T05:36:39 INFO nbrs 200  cosine   w 0.10  Min-Recall@10 0.0560
+2026-11-30T05:36:39 INFO nbrs 200  cosine   w 0.20  Min-Recall@10 0.0591
+2026-11-30T05:36:39 INFO nbrs 200  cosine   w 0.30  Min-Recall@10 0.0616
+2026-11-30T05:36:40 INFO nbrs 200  cosine   w 0.40  Min-Recall@10 0.0631
+2026-11-30T05:36:40 INFO nbrs 200  cosine   w 0.50  Min-Recall@10 0.0637
+2026-11-30T05:36:40 INFO nbrs 200  cosine   w 0.60  Min-Recall@10 0.0645
+2026-11-30T05:36:40 INFO nbrs 200  cosine   w 0.70  Min-Recall@10 0.0662
+2026-11-30T05:36:40 INFO nbrs 200  cosine   w 0.80  Min-Recall@10 0.0679
+2026-11-30T05:36:40 INFO nbrs 200  cosine   w 0.90  Min-Recall@10 0.0685
+2026-11-30T05:36:40 INFO nbrs 200  cosine   w 1.00  Min-Recall@10 0.0681
+2026-11-30T05:36:42 INFO Reference B0 popularity                    Min-Recall@10 0.0375
+2026-11-30T05:36:42 INFO Reference B1 item-kNN (100 neighbours)     Min-Recall@10 0.0669
+2026-11-30T05:36:42 INFO Reference B2 ALS (cosine, as served)       Min-Recall@10 0.0424
+2026-11-30T05:36:42 INFO Reference ALS fold-in                      Min-Recall@10 0.0581
+2026-11-30T05:36:42 INFO Chosen on the tune split: {'weight': 0.6, 'knn_neighbors': 200, 'als_scoring': 'fold_in'}, Min-Recall@10 0.0694 (B1 0.0669)
+2026-11-30T05:36:42 INFO Wrote /app/results/hybrid-goodreads-20261130-tune

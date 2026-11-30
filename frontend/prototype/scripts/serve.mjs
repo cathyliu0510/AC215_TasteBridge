@@ -8,13 +8,20 @@ const here=dirname(fileURLToPath(import.meta.url));
 const routes=new Map([['/','index.html'],['/a/','a/index.html'],['/b/','b/index.html'],['/project/','project/index.html']]);
 const json=(res,status,value)=>{if(!res.headersSent)res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
 
+export function standaloneConfig(env=process.env){
+ const port=Number(env.PORT||4176);
+ if(!Number.isInteger(port)||port<1||port>65535)throw new Error('PORT must be an integer between 1 and 65535.');
+ return {port,host:env.TASTEBRIDGE_HOST||'127.0.0.1',apiBase:env.API_BASE_URL||'http://127.0.0.1:9000'};
+}
+
 export function createFrontendServer({root=resolve(here,'../dist'),apiBase,log=()=>{}}){
  const backend=new URL(apiBase);
  if(!['http:','https:'].includes(backend.protocol)||backend.username||backend.password||backend.search||backend.hash)throw new Error('Invalid API base URL.');
  return createServer(async(req,res)=>{
   const started=Date.now(),url=new URL(req.url,'http://frontend.invalid');
   res.on('finish',()=>log(`${req.method} ${url.pathname} ${res.statusCode} ${Date.now()-started}ms`));
-  if(url.pathname==='/healthz'){json(res,200,{status:'ok',service:'frontend'});return;}
+  // Keep the internal startup probe, with a namespaced route for external verification.
+  if(url.pathname==='/healthz'||url.pathname==='/frontend/health'){json(res,200,{status:'ok',service:'frontend'});return;}
   if(url.pathname.startsWith('/api/')){
    const path=url.pathname.slice(4);
    const allowed=(req.method==='GET'&&(path==='/health'||path==='/books/search'||/^\/books\/[^/]+$/.test(path)))||
@@ -53,8 +60,9 @@ export function createFrontendServer({root=resolve(here,'../dist'),apiBase,log=(
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const server=createFrontendServer({apiBase:process.env.API_BASE_URL||'http://127.0.0.1:9000',log:line=>console.log(line)});
- server.listen(Number(process.env.PORT||4176),process.env.HOST||'127.0.0.1',()=>console.log(`TasteBridge frontend ready on port ${process.env.PORT||4176}`));
+ const {port,host,apiBase}=standaloneConfig();
+ const server=createFrontendServer({apiBase,log:line=>console.log(line)});
+ server.listen(port,host,()=>console.log(`TasteBridge frontend ready on ${host}:${port}`));
  const stop=()=>{server.closeAllConnections();server.close();};
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }

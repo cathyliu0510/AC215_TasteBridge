@@ -1,0 +1,302 @@
+[
+  {
+    "model": "hybrid",
+    "aggregation": "average",
+    "pair_kind": "similar",
+    "input": {
+      "reader_a_favorites": [
+        "Lover Eternal (Black Dagger Brotherhood, #2)",
+        "Harry Potter and the Cursed Child - Parts One and Two (Harry Potter, #8)",
+        "Shadow of Night (All Souls Trilogy, #2)",
+        "Shadowfever (Fever, #5)",
+        "Harry Potter and the Goblet of Fire (Harry Potter, #4)"
+      ],
+      "reader_b_favorites": [
+        "A Monster Calls",
+        "Rebel Spring (Falling Kingdoms, #2)",
+        "Rebel Belle (Rebel Belle, #1)",
+        "Hogwarts: An Incomplete and Unreliable Guide (Pottermore Presents, #3)",
+        "The Name of the Star (Shades of London, #1)"
+      ]
+    },
+    "output": [
+      {
+        "rank": 1,
+        "work_id": "41335427",
+        "title": "Harry Potter and the Half-Blood Prince (Harry Potter, #6)",
+        "hidden_like_of": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "rank": 2,
+        "work_id": "6231171",
+        "title": "Harry Potter and the Chamber of Secrets (Harry Potter, #2)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 3,
+        "work_id": "2809203",
+        "title": "Harry Potter and the Order of the Phoenix (Harry Potter, #5)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 4,
+        "work_id": "2963218",
+        "title": "Harry Potter and the Deathly Hallows (Harry Potter, #7)",
+        "hidden_like_of": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "rank": 5,
+        "work_id": "4640799",
+        "title": "Harry Potter and the Sorcerer's Stone (Harry Potter, #1)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 6,
+        "work_id": "18970934",
+        "title": "The Raven Boys (The Raven Cycle, #1)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 7,
+        "work_id": "15545385",
+        "title": "Cinder (The Lunar Chronicles, #1)",
+        "hidden_like_of": []
+      },
+      {
+        "rank": 8,
+        "work_id": "42077459",
+        "title": "Six of Crows (Six of Crows, #1)",
+        "hidden_like_of": []
+      },
+      {
+        "rank": 9,
+        "work_id": "39113604",
+        "title": "An Ember in the Ashes (An Ember in the Ashes, #1)",
+        "hidden_like_of": []
+      },
+      {
+        "rank": 10,
+        "work_id": "14345371",
+        "title": "Miss Peregrine\u2019s Home for Peculiar Children (Miss Peregrine\u2019s Peculiar Children, #1)",
+        "hidden_like_of": []
+      }
+    ]
+  },
+  {
+    "model": "hybrid",
+    "aggregation": "average",
+    "pair_kind": "similar",
+    "input": {
+      "reader_a_favorites": [
+        "Lover Eternal (Black Dagger Brotherhood, #2)",
+        "Harry Potter and the Cursed Child - Parts One and Two (Harry Potter, #8)",
+        "Shadow of Night (All Souls Trilogy, #2)",
+        "Shadowfever (Fever, #5)",
+        "Harry Potter and the Goblet of Fire (Harry Potter, #4)"
+      ],
+      "reader_b_favorites": [
+        "Empire of Storms (Throne of Glass, #5)",
+        "The Evolution of Mara Dyer (Mara Dyer, #2)",
+        "A Darker Shade of Magic (Shades of Magic, #1)",
+        "Winter (The Lunar Chronicles, #4)",
+        "Angelfall (Penryn & the End of Days, #1)"
+      ]
+    },
+    "output": [
+      {
+        "rank": 1,
+        "work_id": "6231171",
+        "title": "Harry Potter and the Chamber of Secrets (Harry Potter, #2)",
+        "hidden_like_of": []
+      },
+      {
+        "rank": 2,
+        "work_id": "2809203",
+        "title": "Harry Potter and the Order of the Phoenix (Harry Potter, #5)",
+        "hidden_like_of": []
+      },
+      {
+        "rank": 3,
+        "work_id": "21581860",
+        "title": "Crown of Midnight (Throne of Glass, #2)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 4,
+        "work_id": "41335427",
+        "title": "Harry Potter and the Half-Blood Prince (Harry Potter, #6)",
+        "hidden_like_of": [
+          "a"
+        ]
+      },
+      {
+        "rank": 5,
+        "work_id": "2963218",
+        "title": "Harry Potter and the Deathly Hallows (Harry Potter, #7)",
+        "hidden_like_of": [
+          "a"
+        ]
+      },
+      {
+        "rank": 6,
+        "work_id": "25272067",
+        "title": "Queen of Shadows (Throne of Glass, #4)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 7,
+        "work_id": "11138426",
+        "title": "Throne of Glass (Throne of Glass, #1)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 8,
+        "work_id": "4640799",
+        "title": "Harry Potter and the Sorcerer's Stone (Harry Potter, #1)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 9,
+        "work_id": "21905102",
+        "title": "A Court of Thorns and Roses (A Court of Thorns and Roses, #1)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 10,
+        "work_id": "18390772",
+        "title": "Cress (The Lunar Chronicles, #3)",
+        "hidden_like_of": [
+          "b"
+        ]
+      }
+    ]
+  },
+  {
+    "model": "hybrid",
+    "aggregation": "average",
+    "pair_kind": "similar",
+    "input": {
+      "reader_a_favorites": [
+        "Lover Eternal (Black Dagger Brotherhood, #2)",
+        "Harry Potter and the Cursed Child - Parts One and Two (Harry Potter, #8)",
+        "Shadow of Night (All Souls Trilogy, #2)",
+        "Shadowfever (Fever, #5)",
+        "Harry Potter and the Goblet of Fire (Harry Potter, #4)"
+      ],
+      "reader_b_favorites": [
+        "Harry Potter and the Cursed Child - Parts One and Two (Harry Potter, #8)",
+        "The Demigod Files",
+        "The Blood of Olympus (The Heroes of Olympus, #5)",
+        "The Demigod Diaries (The Heroes of Olympus, #2.5)",
+        "Eragon (The Inheritance Cycle, #1)"
+      ]
+    },
+    "output": [
+      {
+        "rank": 1,
+        "work_id": "2809203",
+        "title": "Harry Potter and the Order of the Phoenix (Harry Potter, #5)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 2,
+        "work_id": "2963218",
+        "title": "Harry Potter and the Deathly Hallows (Harry Potter, #7)",
+        "hidden_like_of": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "rank": 3,
+        "work_id": "41335427",
+        "title": "Harry Potter and the Half-Blood Prince (Harry Potter, #6)",
+        "hidden_like_of": [
+          "a"
+        ]
+      },
+      {
+        "rank": 4,
+        "work_id": "6231171",
+        "title": "Harry Potter and the Chamber of Secrets (Harry Potter, #2)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 5,
+        "work_id": "4640799",
+        "title": "Harry Potter and the Sorcerer's Stone (Harry Potter, #1)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 6,
+        "work_id": "21539506",
+        "title": "The House of Hades (The Heroes of Olympus, #4)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 7,
+        "work_id": "17115055",
+        "title": "The Mark of Athena (The Heroes of Olympus, #3)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 8,
+        "work_id": "10107891",
+        "title": "The Lost Hero (The Heroes of Olympus, #1)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 9,
+        "work_id": "2377629",
+        "title": "The Battle of the Labyrinth (Percy Jackson and the Olympians, #4)",
+        "hidden_like_of": [
+          "b"
+        ]
+      },
+      {
+        "rank": 10,
+        "work_id": "2936530",
+        "title": "The Titan's Curse (Percy Jackson and the Olympians, #3)",
+        "hidden_like_of": [
+          "b"
+        ]
+      }
+    ]
+  }
+]

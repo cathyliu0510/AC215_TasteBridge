@@ -1,0 +1,133 @@
+{
+  "baseline": "7505acb5d91d9f2e4db7a2bc5c32868983150024",
+  "release": "20261122.1",
+  "frontend_tests": 120,
+  "http_checks": 11,
+  "before": {
+    "viewport": 1803,
+    "rows": 364.9271,
+    "panel": 2376.7605,
+    "first_title_gap": 176.6146
+  },
+  "after": {
+    "desktop_5_0": {
+      "rows": [
+        56.67,
+        70.75,
+        56.67,
+        56.67,
+        56.67
+      ],
+      "panel": 655.4167,
+      "first_title_gap": 12.375,
+      "remove_targets": [
+        44,
+        44
+      ]
+    },
+    "desktop_5_5": {
+      "panel": 812,
+      "list_client": 643,
+      "list_scroll": 784,
+      "next_bottom": 897.3334,
+      "viewport_height": 963
+    },
+    "390_5_0": {
+      "panel": 430.7969,
+      "row": 57,
+      "body_width": 390,
+      "next_bottom": 832
+    },
+    "320_5_0": {
+      "panel": 430.7969,
+      "row": 57,
+      "body_width": 320,
+      "next_bottom": 832
+    },
+    "320_5_5": {
+      "panel": 430.7969,
+      "rows_min_max": [
+        57,
+        71.1
+      ],
+      "body_width": 320,
+      "next_bottom": 832
+    },
+    "390_5_5": {
+      "panel": 430.7969,
+      "body_width": 390
+    },
+    "diagram_height_desktop": 286.75,
+    "diagram_height_320": 214.4219
+  },
+  "checked": [
+    "manual two-reader selection",
+    "keyboard remove and Undo",
+    "44px explicit remove controls",
+    "native wrapping",
+    "handoff",
+    "five recommendations and separate reasons",
+    "joint choice and refresh",
+    "sample pair",
+    "comparison B and Back",
+    "Escape focus restoration",
+    "manual reduced motion"
+  ],
+  "public_mode": "23-book illustrative offline demo; local API fixture is separate",
+  "not_run": [
+    "VoiceOver",
+    "system reduced-motion emulation",
+    "full B2",
+    "backend tests (unchanged source)"
+  ],
+  "screenshots": {
+    "after-5-0-320.jpg": {
+      "bytes": 33892,
+      "sha256": "bc3cc0698fb9ddff75575b565e14fb287fe85ea3b4761cc68dd898e00c87c5bf"
+    },
+    "after-5-0-390.jpg": {
+      "bytes": 37362,
+      "sha256": "a31f6c04a3a12b95cf3123c699da1e75dccae2698f06fd5d3c6e36e64696ce9c"
+    },
+    "after-5-0-desktop.jpg": {
+      "bytes": 92313,
+      "sha256": "cfacf5f86b6c67af5924643b9264442e4fc301b4c5fd8291008541a79cffd89f"
+    },
+    "after-5-5-320.jpg": {
+      "bytes": 35203,
+      "sha256": "3cb3ca6ac4c9be7355a35f36cfe8ef92fe8c81100f5a4666d1dd960dc6f5e7eb"
+    },
+    "after-5-5-390.jpg": {
+      "bytes": 38280,
+      "sha256": "f7ed363b54657744dccf8d53234b3972edc125b021583b68b3bc9a809b4db563"
+    },
+    "after-5-5-desktop.jpg": {
+      "bytes": 123384,
+      "sha256": "86254024b0555171a16202d5be300754e19c708803a5776da60cae84f9d41526"
+    },
+    "after-home-320.jpg": {
+      "bytes": 33740,
+      "sha256": "14c0f8a8ed10795ebfacc4c4038169b06679f84b0e856723ca49ded46ed7dafd"
+    },
+    "after-home-390.jpg": {
+      "bytes": 37310,
+      "sha256": "09623012b105f87bc1e8757dfa4529ba28c7d591e2e4dcfde050f79555150af1"
+    },
+    "after-home-desktop.jpg": {
+      "bytes": 71227,
+      "sha256": "8e5164f0ea2e63720e1060f3329bda006fe8f29e0144216097ce4d07095d6b5f"
+    },
+    "before-5-0-desktop.jpg": {
+      "bytes": 82661,
+      "sha256": "fc6d662c2e35bb92d415857f7af47d8908d2966c2beb8f71f1a5fc9ce1972e41"
+    },
+    "before-home.jpg": {
+      "bytes": 73616,
+      "sha256": "13d1b6e6b8b1b5f3d0dcf6ebea9b40cccccc9abaa53cab4bb278c4916d275873"
+    },
+    "choice-390.jpg": {
+      "bytes": 38436,
+      "sha256": "709c60815cb02d2b2d0698d583ca6ba189c87204d6876a1348547ca8ad2c753c"
+    }
+  }
+}

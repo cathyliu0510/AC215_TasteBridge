@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-11-11T04:25:12.152725+00:00",
+  "method": "git ls-remote over the authenticated repository remote",
+  "source_url": "https://github.com/cathyliu0510/AC215_TasteBridge/tree/milestone3",
+  "repository": "cathyliu0510/AC215_TasteBridge",
+  "branches": [
+    {
+      "name": "milestone3",
+      "sha": "73d60fbb37f89fb619cfc04b9f2b6907e75421df"
+    }
+  ],
+  "scope": "Verified published serving integration and live evidence. Later documentation-only commits do not change the deployed application pinned in deployment-summary.json. This is not a Canvas submission receipt."
+}

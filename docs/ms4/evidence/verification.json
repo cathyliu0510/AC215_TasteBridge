@@ -1,0 +1,45 @@
+{
+  "base_commit": "b7f9fcee3b8d259aa173b4db4b4987f32fed45cd",
+  "branch": "jenny/ms4-first-reader-journey",
+  "release": "20261121.1",
+  "scope": "Local fixture only; not trained B2, not cloud or Canvas submission",
+  "frontend_tests": 111,
+  "backend_tests": 124,
+  "backend_line_coverage": 99.37,
+  "baseline_frontend_tests": 108,
+  "release_routes_verified": 4,
+  "fixture_feedback_events": 1,
+  "browser": "ChatGPT in-app browser, current source built locally; manual controlled interactions, not a CI browser suite",
+  "browser_checks": [
+    "Manual search and ten book selections, same book allowed across readers",
+    "Keyboard skip link; keyboard book add, dialog opinions, explicit confirmation, close and focus return",
+    "Loading, no-match search and clear; selected/duplicate status",
+    "Remove and Undo preserve the other reader and recover 5/5",
+    "Actual API process stopped; rerank error retains picks and previous shortlist; restart and Retry succeeded",
+    "Both ranking modes through real HTTP relay",
+    "One explicit fixture feedback event; reload retains sent status and disables resend",
+    "Project navigation then browser Back restores both shelves",
+    "Optional book connections renders at 390px",
+    "Page width equals viewport at 1280,390,320; dialog scroll/client widths match at 390/320",
+    "Browser console warn/error capture empty at inspection"
+  ],
+  "limits": [
+    "Real B2 export absent in the two known checkouts; only DVC pointers",
+    "Staging direct browser request returned 403; permissions unchanged",
+    "Empty recommendations tested by existing view harness, not forced in browser",
+    "Unknown/in-flight feedback restoration and changed fingerprints tested in Node; successful delivery exercised in browser",
+    "Back means returning from Project page; no new browser-history steps were introduced",
+    "No VoiceOver/NVDA listening session; checked labels, live regions, native controls and focus",
+    "Token contrast checks are static pair calculations, not an exhaustive accessibility audit",
+    "No Docker rebuild, cloud calls, push, PR, merge or deployment; no CI claim",
+    "Reused the existing backend Python venv; no dependency installation in this task",
+    "Feedback replay protection is bounded to this tab and current candidates; no server idempotency or cross-tab guarantee"
+  ],
+  "static_text_contrast": {
+    "223331/f1f4f1": 11.95,
+    "61706a/f1f4f1": 4.7,
+    "466e87/ffffff": 5.47,
+    "82647c/ffffff": 5.17,
+    "ffffff/315d4f": 7.48
+  }
+}
