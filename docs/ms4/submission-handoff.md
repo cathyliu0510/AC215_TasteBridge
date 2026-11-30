@@ -65,9 +65,12 @@ then edit a favorite and request a new shortlist. Ctrl-C stops only this run's
 API/relay. The verifier sends no feedback; the browser's feedback button is a
 separate action and is not needed for prediction evidence.
 
-The same export can be mounted read-only in the existing Docker override:
+From the repository root, create the mount point before Compose mounts
+`data/artifacts` read-only at `/artifacts`. The override mounts the export from
+`TASTEBRIDGE_ARTIFACT_DIR` at the nested path `/artifacts/current`.
 
 ```sh
+mkdir -p data/artifacts/current
 TASTEBRIDGE_UI_PORT=4196 docker compose -p tastebridge-ms4-real-review \
   -f compose.integration.yml -f compose.integration.real.yml up --build --wait
 curl --fail --silent http://127.0.0.1:4196/api/health
@@ -84,7 +87,7 @@ The override rejects a missing source directory instead of creating an empty one
 | --- | --- | --- |
 | UI mockups, primary flow, solution/technical architecture, data-flow and sequence diagrams, API contract, code organization | [Application design](application-design.md), linked MS1/MS2/MS4 interface records | Historical mockups and fixture screenshots are labeled |
 | Connected API and frontend with loading/error/empty states | Integrated source; [UX review](README.md); real-export native browser record below | Browser check uses the exact locked B2 export; not Docker |
-| Frontend and API containers; one-command local startup | Component Dockerfiles, connected Compose and real-export override | Config expansion passed; fresh Docker startup remains pending on this Mac |
+| Frontend and API containers; one-command local startup | Component Dockerfiles, connected Compose and real-export override | YiTong verified fresh-clone Docker startup at `7f0cc45` using the mount-point step above |
 | Automatic build, lint and tests | [App CI](../../.github/workflows/app-ci.yml), `make ci` | CI's system check uses the 52-book fixture |
 | Unit/integration/system checks; API/backend coverage ≥50% | [Testing guide](testing.md), backend coverage/JUnit reports from Actions | Native API + relay system test is network-level; browser evidence is separate |
 | Manual test instructions and current evidence | This runbook and [testing guide](testing.md) | Final branch SHA and Actions result must be checked together |
@@ -142,10 +145,12 @@ and selected the supplied read-only real-export mount, but containers were not
 built or started in this continuation. Historical MS3 container evidence is not
 claimed as a fresh MS4 build.
 
-## Single next owner action
+## Fresh-clone Docker check
 
-**Cathy (documented Compose/pipeline owner):** on a Docker-capable machine, run
-the real-export Compose command above at the final `milestone4` tip and record
-the 5,000-book health identity plus the full desktop choice/refresh journey.
-This closes the remaining fresh container-startup evidence gap. Jenny owns the
-final team review, presentation and full-SHA Canvas submission by the deadline.
+YiTong reported a successful real-export Compose run on a fresh clone of
+`7f0cc458cfe7abe0e611f22451595633d7a1d0cf` after creating the nested mount
+point. She verified health with 5,000 books and `/api/recommend` in both
+ranking modes. In the browser she checked recommendations, reader reasons,
+Interested and refresh, switching modes, and editing favorites.
+
+Jenny owns the final team review, presentation and full-SHA Canvas submission.
