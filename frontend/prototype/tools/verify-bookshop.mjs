@@ -81,3 +81,18 @@ test('mobile navigation closes before delegating to an already active shortlist'
  const context={state:{stage:'results'},syncMotionControl(){},$:selector=>({'#motion-toggle':motion,'.mobile-navigation':menu,'#nav-results':{click(){assert.equal(menu.open,false);navigated++;}}}[selector]??null),$$:()=>[button]};
  runInNewContext(source.slice(start,end),context);context.bindBookshop();button.onclick();assert.equal(navigated,1);
 });
+
+test('verified catalogue entry is opt-in, names both shelves and explains loading or retry',()=>{
+ const landing=welcomeHTML({api:true,showcase:true});
+ assert.match(landing,/id="showcase-pair"/);
+ assert.match(landing,/Christie mysteries/);
+ assert.match(landing,/Tolkien adventures/);
+ assert.match(welcomeHTML({api:true,connecting:true}),/Connecting to the book catalogue/);
+ assert.match(welcomeHTML({api:true,disconnected:true}),/Retry connection below/);
+ assert.match(landing,/5,000-book Goodreads/);
+ assert.match(welcomeHTML({showcase:true,loadingExample:true}),/Loading both example shelves/);
+ assert.match(welcomeHTML({showcase:true,exampleFailed:true}),/Try again or choose your own books/);
+ for(const opts of [{},{api:true},{api:true,fixture:true},{engaged:true,showcase:true}]){
+  assert.doesNotMatch(welcomeHTML(opts),/id="showcase-pair"|5,000-book Goodreads/);
+ }
+});

@@ -17,6 +17,17 @@ export class LatestRequests{
 }
 
 export const API_SAMPLE={a:['w_1001','w_1002','w_1003','w_1004','w_1005'],b:['w_2001','w_2002','w_2003','w_2004','w_2005']};
+// Only the two shelves are preset. The connected backend supplies every result.
+const showcasePair = {
+ a: ['3038872', '2285570', '3366260', '1073110', '3038762'],
+ b: ['1540236', '3204327', '2963845', '2964424', '4733799']
+};
+export function connectedExample(health) {
+ if (health?.modelVersion === 'sample-shelf-toy-v1') return API_SAMPLE;
+ if (health?.modelVersion === 'b2-als-gr-317756d1a1ad' && health.numBooks === 5000 &&
+     health.artifactFingerprint === 'cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164') return showcasePair;
+ return null;
+}
 export class ApiDesk{
  constructor(baseUrl,{client}={}){this.client=client||new TasteBridgeClient({baseUrl});this.requests=new LatestRequests();}
  health(){return this.requests.run('health',signal=>this.client.health({signal}));}

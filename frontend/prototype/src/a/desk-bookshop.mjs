@@ -13,9 +13,19 @@ export function returnedShelfHTML(results,paintBook){
  return `<div class="returned-shelf" aria-hidden="true"><span class="returned-shelf-line"></span>${results.slice(0,5).map((result,i)=>`<span class="returned-book" style="--book-order:${i};--arrival-x:${i<2?-24:i>2?24:0}px">${paintBook(result.book,{compact:true})}</span>`).join('')}<span class="shelf-bridge-foot"></span></div>`;
 }
 
-export function welcomeHTML({engaged=false,api=false,fixture=false}={}){
+export function welcomeHTML({engaged=false,api=false,fixture=false,showcase=false,loadingExample=false,exampleFailed=false,connecting=false,disconnected=false}={}){
  if(engaged)return `<section class="working-intro"><div><h1 id="page-title" tabindex="-1">Make room for both tastes.</h1><p>Five favorites each. Take turns on this device.</p></div><button class="quiet" data-shop-action="how">How it works</button></section>`;
- return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button><button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button></div><p class="hero-footnote">Two readers, one device. ${fixture?'You’re exploring a 52-book sample model.':api?'Search the connected catalogue.':'An illustrative 23-book frontend demo.'}</p></div>${convergenceArt()}</section>`;
+ let context='Two readers, one device. An illustrative 23-book frontend demo.';
+ if(api) context='Two readers, one device. Search the connected catalogue.';
+ if(fixture) context='Two readers, one device. You’re exploring a 52-book sample model.';
+ if(connecting) context='Connecting to the book catalogue…';
+ if(disconnected) context='The book catalogue is unavailable. Use Retry connection below.';
+ if(showcase){
+  context='Five Christie mysteries for one reader. Five Tolkien adventures for the other. Find their shared reads in the 5,000-book Goodreads catalogue.';
+  if(loadingExample) context='Loading both example shelves…';
+  if(exampleFailed) context='The example shelves could not be loaded. Try again or choose your own books.';
+ }
+ return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button>${showcase?'<button id="showcase-pair" class="secondary" aria-describedby="example-context">Try Christie + Tolkien</button>':'<button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button>'}</div><p class="hero-footnote" id="example-context" role="status">${context}</p></div>${convergenceArt()}</section>`;
 }
 export function howItWorksHTML(){return `<details id="how-it-works" class="how-it-works"><summary>How TasteBridge works</summary><ol><li><span class="how-number">1</span><div><h2>Bring your favorites</h2><p>Take turns choosing five books each on this device. It’s fine to pick the same book.</p></div></li><li><span class="how-number">2</span><div><h2>Find common ground</h2><p>Compare five suggestions and the reference book for each reader. Model similarities aren’t promises of enjoyment.</p></div></li><li><span class="how-number">3</span><div><h2>Choose together</h2><p>Mark each reader’s interest, then confirm a shared choice. Anonymous feedback is a separate, optional action.</p></div></li></ol></details>`;}
 

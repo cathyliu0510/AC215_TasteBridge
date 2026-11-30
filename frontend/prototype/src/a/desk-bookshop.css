@@ -294,3 +294,6 @@ html[data-shop-stage="results"] .session-recovery>button{flex:none;padding:4px 0
  .shelf-content{scroll-padding-block:8px;padding-inline:0 4px;overscroll-behavior:contain}
  .seed-slot.filled{grid-template-columns:29px minmax(0,1fr) 44px}
 }
+
+/* Let the two entry paths wrap independently on narrow phones. */
+.hero-actions:has(#showcase-pair){flex-wrap:wrap;gap:12px}

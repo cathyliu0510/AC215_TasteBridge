@@ -111,3 +111,16 @@ the feature in the deadline branch. A later authorized push should run App CI on
 the exact candidate. Cathy still owns the fresh real-export Docker receipt at the
 final reviewed SHA. Kubernetes/public hosting evidence and final narration/edit
 require the team's deployment work and approval; they were not fabricated here.
+
+### First visit at the showcase
+
+Open the connected frontend at `/a/?api=1` in a fresh tab. On the locked
+5,000-book B2 export, choose **Try Christie + Tolkien**. This loads two editable
+example shelves and asks the API for a shortlist. Open the first book and read
+the reference favorite for each reader. Use **Edit favorites** to change a shelf
+and request a new prediction. **Choose your books** starts with empty shelves.
+
+The shortcut requires the expected model version, book count, and artifact
+fingerprint. If a deployment serves another export, use manual selection and
+verify the new catalogue before preparing another example. For a booth QR, test
+the same path on the team's public deployment from an off-network phone.

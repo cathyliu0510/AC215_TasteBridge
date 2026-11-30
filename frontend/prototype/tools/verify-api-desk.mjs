@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {LatestRequests} from '../src/a/desk-api.mjs';
+import {LatestRequests,connectedExample,API_SAMPLE} from '../src/a/desk-api.mjs';
 import {enableApiCatalogue,cacheApiBooks,byId} from '../src/a/shared/catalog.mjs';
 import {galaxyLayout} from '../src/a/desk-galaxy.mjs';
 import {bookTile} from '../src/a/shared/ui.mjs';
@@ -116,4 +116,41 @@ test('opaque IDs named __proto__ remain ordinary per-book votes',()=>{
  voteFor(state,'__proto__','a','yes');
  assert.equal(Object.hasOwn(state.votes,'__proto__'),true);
  assert.equal(state.votes.__proto__.a,'yes');assert.equal(Object.prototype.a,undefined);
+});
+
+test('showcase seeds require the exact serving identity and are distinct from the fixture',()=>{
+ const health={modelVersion:'b2-als-gr-317756d1a1ad',numBooks:5000,artifactFingerprint:'cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164'};
+ const pair=connectedExample(health);
+ assert.equal(pair.a.length,5);
+ assert.equal(pair.b.length,5);
+ assert.equal(new Set([...pair.a,...pair.b]).size,10);
+ assert.equal(connectedExample({modelVersion:'sample-shelf-toy-v1'}),API_SAMPLE);
+ for(const other of [null,{}, {...health,numBooks:4999}, {...health,modelVersion:'different'}, {...health,artifactFingerprint:null}, {...health,artifactFingerprint:'0'.repeat(64)}]) {
+  assert.equal(connectedExample(other),null);
+ }
+});
+
+test('failed showcase metadata preserves shelves and lets a retry use the recommendation path',async()=>{
+ const pair={a:['a1','a2','a3','a4','a5'],b:['b1','b2','b3','b4','b5']};
+ const state={a:[],b:[],picking:false},requests=[];
+ let fail=true,focus=0,ranked=0;
+ const page={state,apiMode:true,API_SAMPLE,connectedExample:()=>pair,apiConnection:{health:{},pending:false,error:''},
+  api:{async favorites(a,b){requests.push([a,b]);if(fail)throw new Error('Missing book');}},
+  pendingRecovery:null,exampleFailed:false,render(){},$:()=>({focus(){focus++;}}),clearDecision(){},
+  recorder:{record(){}},showResults(){ranked++;}};
+ runInNewContext(handlerSource('async function loadSamplePair(){','function titleFocus()'),page);
+ await page.loadSamplePair();
+ assert.deepEqual([state.a,state.b],[[],[]]);
+ assert.equal(state.picking,false);
+ assert.equal(page.exampleFailed,true);
+ assert.equal(focus,1);
+ assert.equal(ranked,0);
+ fail=false;
+ await page.loadSamplePair();
+ assert.deepEqual(requests,[[pair.a,pair.b],[pair.a,pair.b]]);
+ assert.deepEqual(Array.from(state.a),pair.a);
+ assert.deepEqual(Array.from(state.b),pair.b);
+ assert.equal(page.exampleFailed,false);
+ assert.equal(state.samplePair,true);
+ assert.equal(ranked,1);
 });
