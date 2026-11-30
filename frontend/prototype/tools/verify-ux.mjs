@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {readingShelf,shortlistCardHTML} from '../src/a/desk-presentation.mjs';
 import {bothWilling} from '../src/a/desk-decision.mjs';
-import {bookBridgeMark} from '../src/a/desk-bookshop.mjs';
+import {bookTile} from '../src/a/shared/ui.mjs';
 import {LatestRequests} from '../src/a/desk-api.mjs';
 
 // Exercise the real page handlers with small view doubles. The doubles model
@@ -176,7 +176,7 @@ test('an empty recommendation response from map view reveals the shortlist recov
   $:selector=>({'#result-list':list,'#taste-map-panel':map,'#decision-panel':decision,'#empty-edit-picks':edit,'#pair-review':review,'#comparison-tray':comparison}[selector]||null),
   $$:selector=>selector==='[data-results-view]'?tabs:[],recorder:{record(){}},
   resultMap:{update(){assert.fail('An empty response must not initialize map geometry.');}}};
- runInNewContext(handlers('function setResultsView(','function rankingNote(){')+'\n'+handlers('function renderResultsContent(){','function mapNode('),context);
+ runInNewContext(handlers('function setResultsView(','function rankingNote(){')+'\n'+handlers('function renderResultsContent(','function mapNode('),context);
  context.renderResultsContent();
  assert.equal(context.state.view,'shortlist');assert.equal(list.hidden,false);assert.equal(map.hidden,true);
  assert.equal(review.hidden,true);assert.equal(comparison.hidden,true,'An empty response must hide stale pair controls.');
@@ -208,7 +208,7 @@ test('Keep looking and closing a reviewed choice restore focus to the current vi
    $:selector=>selector==='#reopen-choice'?reopen:selector==='#result-list'?list:null,
    renderResultsContent:()=>events.push('render'),mapNode:id=>id==='opaque-book'?node:null,
    findData:(_attribute,id)=>id==='opaque-book'?card:null};
-  runInNewContext(handlers('function bindDecision(){','function renderResultsContent(){')+'\n'+handlers('function restoreDetailFocus(','function opinionNote('),context);
+  runInNewContext(handlers('function bindDecision(){','function renderResultsContent(')+'\n'+handlers('function restoreDetailFocus(','function opinionNote('),context);
   context.bindDecision();reopen.click();
   assert.equal(context.state.deferred,false);
   assert.deepEqual(events,['render',view==='map'?'focus:map':'focus:card']);
@@ -238,12 +238,13 @@ test('shortlist cards escape opaque IDs and all metadata while preserving signed
 });
 
 test('an initial or one-sided response does not push an empty decision banner ahead of the books',()=>{
- const context={bookBridgeMark,state:{results:[{book:{id:'one',title:'One',author:'Author'}}],votes:{},choice:null,deferred:false},bothWilling,apiMode:false,escape:String};
+ const context={bookTile,sessionStore:{available:true},state:{results:[{book:{id:'one',title:'One',author:'Author'}}],votes:{},choice:null,deferred:false},bothWilling,apiMode:false,escape:String};
  runInNewContext(handlers('function decisionHTML(){','function feedbackKey('),context);
  assert.equal(context.decisionHTML(),'');
  context.state.votes.one={a:'yes'};assert.equal(context.decisionHTML(),'');
  context.state.votes.one.b='yes';assert.match(context.decisionHTML(),/1 book you both want/);
  context.state.choice='one';assert.match(context.decisionHTML(),/Your next read/);
+ assert.match(context.decisionHTML(),/Saved in this tab/);context.sessionStore.available=false;assert.doesNotMatch(context.decisionHTML(),/Saved in this tab/);
  context.state.choice=null;context.state.deferred=true;assert.match(context.decisionHTML(),/Keep looking/);
 });
 

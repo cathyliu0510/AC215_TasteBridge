@@ -96,3 +96,15 @@ test('verified catalogue entry is opt-in, names both shelves and explains loadin
   assert.doesNotMatch(welcomeHTML(opts),/id="showcase-pair"|5,000-book Goodreads/);
  }
 });
+
+test('public entry offers its own 23-book example and manual selection above the shelves',()=>{
+ const entry=welcomeHTML();
+ assert.match(entry,/Offline sample · 23 books/);
+ assert.match(entry,/id="offline-example"/);
+ assert.match(entry,/id="shop-start"/);
+ assert.match(entry,/data-cover="mistborn"/);
+ assert.match(entry,/data-cover="gone-girl"/);
+ for(const opts of [{api:true},{api:true,fixture:true},{api:true,showcase:true},{engaged:true}]){
+  assert(!welcomeHTML(opts).includes('id="offline-example"'));
+ }
+});

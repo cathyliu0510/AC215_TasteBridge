@@ -1,4 +1,4 @@
-import {shopBrand,bookBridgeMark,welcomeHTML,howItWorksHTML,startBookshopEffects,returnedShelfHTML} from './desk-bookshop.mjs';
+import {shopBrand,welcomeHTML,howItWorksHTML,startBookshopEffects,returnedShelfHTML} from './desk-bookshop.mjs';
 import {CATALOG,DEMO,byId,recommend,sessionFromURL,seedQuery} from './shared/engine.mjs';
 import {enableApiCatalogue} from './shared/catalog.mjs';
 import {ApiDesk,API_SAMPLE,connectedExample} from './desk-api.mjs';
@@ -39,6 +39,7 @@ const motionTimers=new WeakMap();
 let shelvesOpen=!compactViewport.matches;
 let resultMap,pageObserver,detailObserver,lastDetailTrigger,explorerTrigger,shelfObserver,sampleTrigger;
 let detailMode='recommendation';
+let comparisonBook=null,focusSharedPick=false;
 compactViewport.addEventListener('change',event=>{shelvesOpen=!event.matches;const shelves=$('#selected-shelves');if(shelves)shelves.open=shelvesOpen;});
 if(!apiMode){
  if(state.a.length===5&&state.b.length===5){state.stage=pendingRecovery?.stage||'results';state.results=recommend(state.a,state.b,state.mode);state.selected=state.results[0]?.book.id??null;}
@@ -81,9 +82,9 @@ function startOver(){
 
 function header(){
  const ready=state.a.length===5&&state.b.length===5;
- return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="./?v=20261130.1&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
+ return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="./?v=20261130.2&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
 }
-function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="../b/?v=20261130.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="./?api=0">Use offline demo</a>':''}</div></footer>`;}
+function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="../b/?v=20261130.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="./?api=0">Use offline demo</a>':''}</div></footer>`;}
 function connectionHTML(){
  if(!apiMode)return '';
  if(apiConnection.pending)return '<div class="api-status" role="status"><span class="loading-dot" aria-hidden="true"></span>Connecting to the book catalogue…</div>';
@@ -96,7 +97,7 @@ function requestStatusHTML(){
 }
 function applyBusyState(){
  const busy=apiConnection.pending||state.pending||state.picking;
- $$('[data-book],[data-remove],[data-add-reader],[data-clear-reader],[data-reader],[data-step],[data-filter],[data-search-author],#retry-search,#clear-search,#shop-start,#showcase-pair,#nav-results,#undo-selection,#demo,#sample-inline,#pair-next,#mobile-continue,#mobile-review-shelves').forEach(button=>{if(busy)button.disabled=true;});
+ $$('[data-book],[data-remove],[data-add-reader],[data-clear-reader],[data-reader],[data-step],[data-filter],[data-search-author],#retry-search,#clear-search,#shop-start,#offline-example,#showcase-pair,#nav-results,#undo-selection,#demo,#sample-inline,#pair-next,#mobile-continue,#mobile-review-shelves').forEach(button=>{if(busy)button.disabled=true;});
  $('#search')?.toggleAttribute('disabled',busy);
  if($('#nav-results'))$('#nav-results').disabled=busy||state.a.length!==5||state.b.length!==5;
  $$('[data-shop-action="results"]').forEach(button=>button.disabled=busy||state.a.length!==5||state.b.length!==5);
@@ -132,7 +133,7 @@ function render(){
  persistSession();
  pageObserver?.disconnect();detailObserver?.disconnect();shelfObserver?.disconnect();resultMap?.destroy();resultMap=null;
  document.documentElement.dataset.shopStage=state.stage;
- $('#app').innerHTML=header()+`<main id="main-content" class="desk-main" tabindex="-1">${state.stage==='select'?welcomeHTML({engaged:state.shopStarted||state.a.length>0||state.b.length>0,api:apiMode,fixture:apiConnection.health?.modelVersion==='sample-shelf-toy-v1',showcase:showcaseAvailable(),loadingExample:state.picking,exampleFailed,connecting:apiConnection.pending,disconnected:Boolean(apiConnection.error)})+howItWorksHTML():''}<nav class="journey-progress" aria-label="Your shared reading journey">${journeyProgressHTML()}</nav><div class="session-recovery"><p id="session-status" role="status">${escape(sessionStatus())}</p><button id="start-over" class="quiet" ${state.a.length||state.b.length?'':'hidden'}>Start over</button></div>${connectionHTML()}${requestStatusHTML()}${state.stage==='select'?selectHTML():resultsHTML()}${footer()}</main><dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><button class="close-dialog" aria-label="Close book details">${svg('close')}</button><div id="detail-body"></div></dialog><dialog id="comparison-dialog" class="pair-comparison-dialog" aria-labelledby="comparison-title"><header class="comparison-dialog-heading"><div><h2 id="comparison-title" tabindex="-1">Weigh two shared reads</h2><p>Compare the reasons for each reader, share your interests, then choose explicitly. Similarities are not probabilities.</p></div><button id="close-comparison" aria-label="Close comparison">${svg('close')}</button></header><div id="comparison-body"></div></dialog><dialog id="sample-dialog" class="flow-dialog" aria-labelledby="sample-title"><h2 id="sample-title">Try a sample pair?</h2><p>This replaces the favorites you have chosen with an example pair for exploring the demo.</p><div class="flow-actions"><button id="keep-favorites" class="secondary">Keep my books</button><button id="use-sample-pair" class="primary">Use sample pair</button></div></dialog><dialog id="start-over-dialog" class="flow-dialog" aria-labelledby="start-over-title"><h2 id="start-over-title">Start a new pair?</h2><p>This clears both readers’ favorites, interests and shared choice saved in this tab.</p><div class="flow-actions"><button id="keep-session" class="secondary">Keep my books</button><button id="clear-session" class="primary">Clear and start over</button></div></dialog>`;
+ $('#app').innerHTML=header()+`<main id="main-content" class="desk-main" tabindex="-1">${state.stage==='select'?welcomeHTML({engaged:state.shopStarted||state.a.length>0||state.b.length>0,api:apiMode,fixture:apiConnection.health?.modelVersion==='sample-shelf-toy-v1',showcase:showcaseAvailable(),loadingExample:state.picking,exampleFailed,connecting:apiConnection.pending,disconnected:Boolean(apiConnection.error)})+howItWorksHTML():''}<nav class="journey-progress" aria-label="Your shared reading journey">${journeyProgressHTML()}</nav><div class="session-recovery"><p id="session-status" role="status">${escape(sessionStatus())}</p><button id="start-over" class="quiet" ${state.a.length||state.b.length?'':'hidden'}>Start over</button></div>${connectionHTML()}${requestStatusHTML()}${state.stage==='select'?selectHTML():resultsHTML()}${footer()}</main><dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><button class="close-dialog" aria-label="Close book details">${svg('close')}</button><div id="detail-body"></div></dialog><dialog id="comparison-dialog" class="pair-comparison-dialog" aria-labelledby="comparison-title"><header class="comparison-dialog-heading"><div><h2 id="comparison-title" tabindex="-1">Weigh two shared reads</h2><p>Read both reasons. Mark each reader’s interest, then choose a book together.</p></div><button id="close-comparison" aria-label="Close comparison">${svg('close')}</button></header><div id="comparison-body"></div></dialog><dialog id="sample-dialog" class="flow-dialog" aria-labelledby="sample-title"><h2 id="sample-title">Try a sample pair?</h2><p>This replaces the favorites you have chosen with an example pair for exploring the demo.</p><div class="flow-actions"><button id="keep-favorites" class="secondary">Keep my books</button><button id="use-sample-pair" class="primary">Use sample pair</button></div></dialog><dialog id="start-over-dialog" class="flow-dialog" aria-labelledby="start-over-title"><h2 id="start-over-title">Start a new pair?</h2><p>This clears both readers’ favorites, interests and shared choice saved in this tab.</p><div class="flow-actions"><button id="keep-session" class="secondary">Keep my books</button><button id="clear-session" class="primary">Clear and start over</button></div></dialog>`;
  $$('a.project-link').forEach(link=>link.addEventListener('click',()=>{link.href=`/project/?${seedQuery(state.a,state.b,state.mode,{api:apiMode})}`;}));
  $('#nav-select').onclick=()=>{state.shopStarted=true;editPicks();focusCatalogueSearch();};
  $('#nav-results').onclick=()=>{if(state.stage==='results'){window.scrollTo({top:0,behavior:'instant'});titleFocus();return;}if(state.a.length!==5||state.b.length!==5)return;showResults();};
@@ -148,7 +149,11 @@ function render(){
   if(event.shiftKey&&(active===first||active===$('#comparison-title'))){event.preventDefault();last?.focus();}
   else if(!event.shiftKey&&active===last){event.preventDefault();first?.focus();}
  });
- $('#close-comparison').onclick=()=>comparisonDialog.close();comparisonDialog.addEventListener('close',()=>requestAnimationFrame(()=>($('#open-comparison')||$('#page-title'))?.focus({preventScroll:true})));
+ $('#close-comparison').onclick=()=>comparisonDialog.close();comparisonDialog.addEventListener('close',()=>requestAnimationFrame(()=>{
+  const target=focusSharedPick?$('#decision-heading'):$('#open-comparison')||$('#page-title');
+  if(focusSharedPick)target?.scrollIntoView({block:'center',behavior:'instant'});
+  target?.focus({preventScroll:true});focusSharedPick=false;
+ }));
  bindJourneyProgress();
  const sampleDialog=$('#sample-dialog');bindDialog(sampleDialog);$('#keep-favorites').onclick=()=>sampleDialog.close();$('#use-sample-pair').onclick=loadSamplePair;sampleDialog.addEventListener('close',()=>{if(sampleTrigger?.isConnected)sampleTrigger.focus({preventScroll:true});});
  const resetDialog=$('#start-over-dialog');bindDialog(resetDialog);$('#start-over').onclick=()=>{resetDialog.showModal();$('#keep-session').focus();};$('#keep-session').onclick=()=>resetDialog.close();$('#clear-session').onclick=startOver;resetDialog.addEventListener('close',()=>$('#start-over')?.focus({preventScroll:true}));
@@ -161,6 +166,7 @@ function syncMotionControl(){
  if(button){button.disabled=system;button.setAttribute('aria-pressed',String(reduced));button.textContent=system?'Reduced motion: system':`Reduce motion: ${reduced?'on':'off'}`;button.title=system?'Your system requests reduced motion':'';}
 }
 function bindBookshop(){
+ $('#offline-example')?.addEventListener('click',event=>requestSamplePair(event.currentTarget));
  $('#showcase-pair')?.addEventListener('click',event=>requestSamplePair(event.currentTarget));
  $('#shop-start')?.addEventListener('click',()=>{state.shopStarted=true;render();focusCatalogueSearch({handoff:true});});
  $$('[data-shop-action]').forEach(button=>button.onclick=()=>{
@@ -292,13 +298,13 @@ function syncSelectionChrome(){
  $('#nav-results').disabled=state.a.length!==5||state.b.length!==5;
  $('#pair-next').disabled=state[state.reader].length<5;$('#pair-next').innerHTML=`${continueLabel()} <span aria-hidden="true">→</span>`;$('#undo-selection').hidden=!state.undo;
  const mobile=$('#mobile-continue');if(mobile){mobile.disabled=state[state.reader].length<5;mobile.textContent=continueLabel();$('#mobile-review-shelves small').textContent=`Reader 1 ${state.a.length}/5 · Reader 2 ${state.b.length}/5`;}
- $('#other-version').href=`../b/?v=20261130.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`;
+ $('#other-version').href=`../b/?v=20261130.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`;
  persistSession();
 }
 function updateShelf(reader){const summary=$(`.reader-summary.reader-${reader}`);$('.seed-slots',summary).innerHTML=readingShelf(state[reader],reader);bindShelf(summary);}
 function motionHook(node,name,duration=450){
  if(!node||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion'))return;
- clearTimeout(motionTimers.get(node));node.classList.remove('just-added','just-removed','detail-browse-next','detail-browse-prev','choice-arrived');
+ clearTimeout(motionTimers.get(node));node.classList.remove('just-added','just-removed','detail-browse-next','detail-browse-prev','choice-arrived','comparison-reveal');
  void node.offsetWidth;node.classList.add(name);motionTimers.set(node,setTimeout(()=>{if(node.isConnected)node.classList.remove(name);motionTimers.delete(node);},duration));
 }
 function switchReader(reader,{handoff=false}={}){
@@ -356,7 +362,7 @@ async function toggleBook(id){
  changeFavorites(state.reader,wasSelected?ids.filter(bookId=>bookId!==id):[...ids,id]);
  toast(`${wasSelected?'Removed':'Added'} ${byId(id).title}. ${readerName(state.reader)}: ${state[state.reader].length} of 5 favorites.`);
  motionHook(findData('data-book',id),wasSelected?'just-removed':'just-added');
- if(!wasSelected)motionHook(findData('data-remove',id,$(`.reader-summary.reader-${state.reader}`)),'just-added');
+ if(!wasSelected)motionHook(findData('data-remove',id,$(`.reader-summary.reader-${state.reader}`))?.closest('.seed-slot'),'just-added');
  if(apiMode)findData('data-book',id)?.focus({preventScroll:true});
  recorder.record(wasSelected?'remove_seed':'add_seed',{reader:state.reader,count:state[state.reader].length});
 }
@@ -389,7 +395,7 @@ async function showResults({mode=state.mode,rerank=false}={}){
 
 function resultsHTML(){
  return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p></div><div class="result-options" id="result-options">${!state.pending?returnedShelfHTML(state.results,bookTile):''}<div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
- ${state.samplePair?'<p class="sample-pair-note">You’re exploring an example pair. Choose Edit favorites to make these shelves your own.</p>':''}<p id="copy-status" class="sr-only" role="status"></p><section id="copy-fallback" class="copy-fallback" hidden aria-label="Manual shortlist copy"><p id="copy-help">Select this text and copy it.</p><textarea id="shortlist-text" readonly rows="8" aria-label="Shortlist text to copy"></textarea><div><button id="select-copy-text" class="secondary">Select text</button><button id="close-copy-fallback" class="quiet">Close</button></div></section>
+ ${!apiMode?'<p class="sample-pair-note">Offline sample · 23 books. '+(state.samplePair?'These are the example shelves. Edit favorites to make them yours.':'These suggestions use your two shelves.')+'</p>':state.samplePair?'<p class="sample-pair-note">You’re exploring an example pair. Choose Edit favorites to make these shelves your own.</p>':''}<p id="copy-status" class="sr-only" role="status"></p><section id="copy-fallback" class="copy-fallback" hidden aria-label="Manual shortlist copy"><p id="copy-help">Select this text and copy it.</p><textarea id="shortlist-text" readonly rows="8" aria-label="Shortlist text to copy"></textarea><div><button id="select-copy-text" class="secondary">Select text</button><button id="close-copy-fallback" class="quiet">Close</button></div></section>
  <div id="decision-panel"></div>
  <section class="results-layout" aria-label="Recommendations" aria-busy="${state.pending}"><div class="results-toolbar"><div class="results-views" role="tablist" aria-label="Explore recommendations"><button id="view-shortlist" role="tab" data-results-view="shortlist" aria-controls="result-list" aria-selected="${state.view==='shortlist'}" tabindex="${state.view==='shortlist'?0:-1}">Shortlist <span>${state.results.length}</span></button><button id="view-map" role="tab" data-results-view="map" aria-controls="taste-map-panel" aria-selected="${state.view==='map'}" tabindex="${state.view==='map'?0:-1}" ${state.pending||!state.results.length?'disabled':''}><span aria-hidden="true">↔</span>Book connections</button></div>
  <div class="mode-control"><label for="aggregation">Rank by</label><select id="aggregation" aria-describedby="ranking-note" ${state.pending?'disabled':''}><option value="least-misery" ${state.mode==='least-misery'?'selected':''}>Balance both readers</option><option value="average" ${state.mode==='average'?'selected':''}>Highest average match</option></select><details class="ranking-help"><summary aria-label="How ranking works">?</summary><p>${rankingExplanation()}</p></details></div></div><p class="ranking-note" id="ranking-note" role="status">${rankingNote()}</p>
@@ -445,7 +451,7 @@ function showShortlistText(failed=false){
 }
 function decisionHTML(){
  const choice=state.results.find(result=>result.book.id===state.choice),count=state.results.filter(result=>bothWilling(state.votes[result.book.id])).length;
- if(choice)return `<section class="decision-strip confirmed" aria-labelledby="decision-heading"><div class="finish-mark" aria-hidden="true">${bookBridgeMark}</div><div class="decision-copy"><h2 id="decision-heading" tabindex="-1">Your next read</h2><p><strong>${escape(choice.book.title)}</strong><span>${escape(choice.book.author)}</span></p></div><div class="decision-actions"><button id="review-choice" class="primary">View reasons</button><button id="revoke-choice" class="secondary">Undo choice</button></div>${apiMode?feedbackHTML(choice.book.id):''}</section>`;
+ if(choice)return `<section class="decision-strip confirmed" aria-labelledby="decision-heading"><div class="saved-jacket" aria-hidden="true">${bookTile(choice.book,{compact:true})}</div><div class="decision-copy"><h2 id="decision-heading" tabindex="-1">Your next read</h2><p><strong>${escape(choice.book.title)}</strong><span>${escape(choice.book.author)}</span></p><small class="saved-choice-status">Chosen together${sessionStore.available?' · Saved in this tab':''}</small></div><div class="decision-actions"><button id="review-choice" class="primary">View reasons</button><button id="revoke-choice" class="secondary">Undo choice</button></div>${apiMode?feedbackHTML(choice.book.id):''}</section>`;
  if(state.deferred)return `<section class="decision-strip deferred" aria-labelledby="decision-heading"><div class="decision-copy"><h2 id="decision-heading" tabindex="-1">No book chosen yet</h2><p>Your shortlist is still here.</p></div><button id="reopen-choice" class="secondary">Keep looking</button></section>`;
  if(!count)return '';
  return `<section class="decision-strip open" aria-labelledby="decision-heading"><div class="decision-copy"><h2 id="decision-heading" tabindex="-1">Choose one together</h2>${count?`<p>${count} ${count===1?'book you both want':'books you both want'} to read.</p>`:''}</div><button id="defer-choice" class="quiet">Decide later</button></section>`;
@@ -470,7 +476,7 @@ function bindDecision(){
  $('#defer-choice')?.addEventListener('click',()=>{deferChoice(state);renderResultsContent();$('#decision-heading').focus({preventScroll:true});recorder.record('defer_choice');});
  $('#reopen-choice')?.addEventListener('click',()=>{state.deferred=false;renderResultsContent();const target=state.view==='map'?mapNode(state.selected):findData('data-result',state.selected,$('#result-list'));(target||$('#review-next')||$('#view-map'))?.focus({preventScroll:true});});
 }
-function renderResultsContent(){
+function renderResultsContent(comparisonFocus=null){
  persistSession();
  if(state.pending){$('#pair-review').hidden=true;$('#comparison-tray').hidden=true;$('#result-list').innerHTML='<div class="empty-message">Updating your shortlist…</div>';$('#decision-panel').innerHTML='';return;}
  if(!state.results.length){setResultsView('shortlist');$('#pair-review').hidden=true;$('#comparison-tray').hidden=true;$('#result-list').innerHTML='<div class="empty-message"><p>No new books are available for this pair.</p><p>Your favorites are kept. Change one or more to try again.</p><button id="empty-edit-picks" class="secondary">Change favorites</button></div>';$('#decision-panel').innerHTML='';$('#taste-map-panel').hidden=true;$('#empty-edit-picks').onclick=editPicks;return;}
@@ -481,10 +487,10 @@ function renderResultsContent(){
  $$('[data-compare]',$('#result-list')).forEach(button=>button.onclick=()=>changeComparison(button.dataset.compare));
  $('#show-all-reviews')?.addEventListener('click',()=>{state.reviewFilter='all';renderResultsContent();findData('data-review-filter','all')?.focus({preventScroll:true});});
  $$('.result-card[data-result]',$('#result-list')).forEach(button=>button.onclick=()=>openDetail(button.dataset.result));
- $$('a[href^="../b/"]').forEach(link=>link.href=`../b/?v=20261130.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`);
+ $$('a[href^="../b/"]').forEach(link=>link.href=`../b/?v=20261130.2&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`);
  resultMap.update(state.a,state.b,state.results,state.selected,state.galaxy,{votes:state.votes,choice:state.choice});pageObserver=revealItems($$('.result-card[data-result]',$('#result-list')),'recommendation');
  if(!$('#copy-fallback').hidden)$('#shortlist-text').value=shortlistText(state.results,state.choice);
- if($('#comparison-dialog')?.open)refreshComparison();
+ if($('#comparison-dialog')?.open)refreshComparison(comparisonFocus);
 }
 function renderPairReview(){
  const stamp=JSON.stringify([state.a,state.b,state.mode,state.modelVersion,state.artifactFingerprint]);
@@ -496,7 +502,17 @@ function renderPairReview(){
  $('#comparison-tray').hidden=state.view!=='shortlist';$('#comparison-tray').innerHTML=comparisonTrayHTML(state.comparison,state.results);
  $$('[data-compare-remove]').forEach(button=>button.onclick=()=>changeComparison(button.dataset.compareRemove));
  $('#clear-comparison')?.addEventListener('click',()=>{state.comparison=[];renderResultsContent();$('#review-next')?.focus({preventScroll:true});});
- $('#open-comparison')?.addEventListener('click',()=>{if(state.pending||state.comparison.length!==2)return;refreshComparison();$('#comparison-dialog').showModal();$('#comparison-title').focus({preventScroll:true});});
+ $('#compare-leading')?.addEventListener('click',()=>{
+  state.comparison=state.results.slice(0,2).map(result=>result.book.id);
+  renderResultsContent();openComparison();
+ });
+ $('#open-comparison')?.addEventListener('click',openComparison);
+}
+function openComparison(){
+ if(state.pending||state.comparison.length!==2)return;
+ comparisonBook=state.comparison[0];focusSharedPick=false;refreshComparison();
+ const dialog=$('#comparison-dialog');dialog.showModal();dialog.scrollTop=0;
+ $('#comparison-title').focus({preventScroll:true});motionHook($('#comparison-body'),'comparison-reveal');
 }
 function changeComparison(id){
  const update=toggleComparison(state.comparison,id,state.results);state.comparison=update.ids;renderResultsContent();
@@ -504,10 +520,20 @@ function changeComparison(id){
  toast(update.status==='full'?'Remove one book before adding another.':update.status==='unavailable'?'Choose a book from the current shortlist.':`${state.comparison.length} of 2 books in your comparison.`);
 }
 function refreshComparison(focus=null){
- const body=$('#comparison-body');body.innerHTML=comparisonHTML(state.comparison,state.results,state.votes,state.choice);
- $$('[data-compare-vote]',body).forEach(select=>select.onchange=()=>{const id=select.dataset.compareVote,reader=select.dataset.reviewReader,value=select.value;const revoked=voteFor(state,id,reader,value);renderResultsContent();refreshComparison({id,reader});if(revoked)toast('Interest changed. The shared choice was undone.');});
- $$('[data-compare-choose]',body).forEach(button=>button.onclick=()=>{const id=button.dataset.compareChoose;if(!confirmChoice(state,id))return;renderResultsContent();refreshComparison({id,chosen:true});toast('Chosen together. Your choice is saved in this tab.');});
- if(focus){const candidates=focus.chosen?$$('[data-compare-choose]',body):$$('[data-compare-vote]',body);const target=candidates.find(node=>(focus.chosen?node.dataset.compareChoose===focus.id:node.dataset.compareVote===focus.id&&node.dataset.reviewReader===focus.reader));(target?.disabled?$('#comparison-title'):target)?.focus({preventScroll:true});}
+ const body=$('#comparison-body');body.innerHTML=comparisonHTML(state.comparison,state.results,state.votes,state.choice,comparisonBook);
+ $$('[data-compare-switch]',body).forEach(button=>button.onclick=()=>{
+  comparisonBook=button.dataset.compareSwitch;refreshComparison();
+  findData('data-compare-switch',comparisonBook,body)?.focus({preventScroll:true});
+  $('#comparison-dialog').scrollTop=0;motionHook($('.pair-comparison-book[data-active="true"]',body),'comparison-reveal');
+ });
+ $('#see-saved-choice')?.addEventListener('click',()=>{focusSharedPick=true;$('#comparison-dialog').close();});
+ $$('[data-compare-vote]',body).forEach(select=>select.onchange=()=>{const id=select.dataset.compareVote,reader=select.dataset.reviewReader,value=select.value;const revoked=voteFor(state,id,reader,value);comparisonBook=id;renderResultsContent({id,reader});if(revoked)toast('Interest changed. The shared choice was undone.');});
+ $$('[data-compare-choose]',body).forEach(button=>button.onclick=()=>{const id=button.dataset.compareChoose;if(!confirmChoice(state,id))return;comparisonBook=id;renderResultsContent({id,chosen:true});motionHook($('#see-saved-choice')?.parentElement,'choice-arrived');toast('Chosen together.');});
+ if(focus?.chosen)$('#see-saved-choice')?.focus({preventScroll:true});
+ else if(focus){
+  const select=$$('[data-compare-vote]',body).find(node=>node.dataset.compareVote===focus.id&&node.dataset.reviewReader===focus.reader);
+  select?.focus({preventScroll:true});
+ }
 }
 function mapNode(id){const container=$('#large-map');return container?(findData('data-map-inspect',id,container)||findData('data-map-pick',id,container)||findData('data-id',id,container)):null;}
 function restoreDetailFocus(trigger){

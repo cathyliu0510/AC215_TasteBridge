@@ -79,3 +79,13 @@ test('a choice made from comparison uses the existing fingerprint-bound session 
  restoreDeskDecision(current,parsed,{api:true,modelVersion:'b2',artifactFingerprint:fingerprint});assert.equal(current.choice,'one');
  restoreDeskDecision(current,parsed,{api:true,modelVersion:'b2',artifactFingerprint:'b'.repeat(64)});assert.equal(current.choice,null);
 });
+
+test('phone comparison keeps the active book and its two attributed responses',()=>{
+ const html=comparisonHTML(['one','two'],results,{two:{a:'yes',b:'unsure'}},null,'two');
+ assert.match(html,/data-compare-switch="two" aria-controls="comparison-book-1" aria-pressed="true"/);
+ assert.match(html,/id="comparison-book-1" class="pair-comparison-book" data-active="true"/);
+ assert.match(html,/Reader 1 interest in Book two/);
+ assert.match(html,/Reader 2 interest in Book two/);
+ assert(!html.includes('id="see-saved-choice"'));
+ assert.match(comparisonHTML(['one','two'],results,{two:{a:'yes',b:'yes'}},'two','two'),/id="see-saved-choice"/);
+});

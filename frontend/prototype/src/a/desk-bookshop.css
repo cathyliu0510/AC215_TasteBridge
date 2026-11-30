@@ -297,3 +297,47 @@ html[data-shop-stage="results"] .session-recovery>button{flex:none;padding:4px 0
 
 /* Let the two entry paths wrap independently on narrow phones. */
 .hero-actions:has(#showcase-pair){flex-wrap:wrap;gap:12px}
+
+/* Two sample favorites introduce the readers before either shelf is filled. */
+.sample-entry .hero-copy .sample-edition {
+  color: var(--gold);
+  font: 600 14px/1.4 var(--sans);
+  margin: 0 0 16px;
+}
+.sample-entry .hero-actions { gap: 12px; flex-wrap: wrap; }
+.sample-entry .hero-actions button { min-height: 48px; font-size: 15px; }
+.sample-entry .primary { background: var(--gold); }
+.example-spread {
+  margin: 0; padding: 22px clamp(16px,3vw,44px) 26px;
+  background: #e9ede2; border-bottom: 3px solid #bdcbb8;
+  border-radius: 4px 22px 4px 4px;
+}
+.example-spread figcaption { font: 400 23px/1.2 var(--serif); text-align: center; }
+.example-jackets { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 22px; }
+.example-favorite { min-width: 0; display: grid; justify-items: center; align-content: start; text-align: center; }
+.example-favorite .jacket-art {
+  display: block; width: clamp(84px,9vw,132px); aspect-ratio: 2/3;
+  transform: rotate(-5deg); transform-origin: center bottom; margin: 0 0 18px;
+  box-shadow: 3px 4px 0 #f7f4e9, 4px 5px 0 #b5b2a6, 6px 10px 14px #21392c26;
+}
+.example-favorite.reader-b .jacket-art { transform: rotate(5deg); }
+.jacket-art .book-object { width: 100%; height: 100%; border-radius: 1px; }
+.jacket-art .book-object .book-title { font: 400 clamp(12px,1.15vw,18px)/1.06 var(--serif); }
+.example-reader { color: var(--reader); font: 600 13px/1.5 var(--sans); }
+.example-favorite>strong { margin-top: 4px; font: 400 19px/1.15 var(--serif); }
+.decision-strip.confirmed { grid-template-columns: 60px minmax(0,1fr) auto; background: #e9f0e3; }
+.saved-jacket .book-object { width: 54px; height: 80px; pointer-events: none; }
+.saved-choice-status { display: block; margin-top: 8px; color: #315d4f; font: 600 13px/1.5 var(--sans); }
+@media(max-width:760px) {
+  .sample-entry { gap: 18px; }
+  .sample-entry .hero-actions { gap: 8px; margin-bottom: 2px; }
+  .sample-entry .hero-actions button { padding: 10px 13px; font-size: 14px; }
+  .example-spread { padding: 14px 10px; }
+  .example-spread figcaption { font-size: 19px; }
+  .example-jackets { margin-top: 15px; gap: 8px; }
+  .example-favorite .jacket-art { width: 68px; margin-bottom: 10px; }
+  .example-favorite>strong { font-size: 16px; }
+  html:not(.shop-scrolled) .desk-main:has(.sample-entry) .mobile-pair-actions { display: none; }
+  .decision-strip.confirmed { grid-template-columns: 48px minmax(0,1fr); }
+  .saved-jacket .book-object { width: 44px; height: 66px; }
+}
