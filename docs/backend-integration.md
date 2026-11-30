@@ -39,9 +39,10 @@ $env:ARTIFACT_DIR="/artifacts/current"; docker compose -f compose.integration.ym
 
 In Git Bash, prefix container paths with `MSYS_NO_PATHCONV=1` (e.g. `MSYS_NO_PATHCONV=1 ARTIFACT_DIR=/artifacts/current docker compose …`); otherwise Git Bash rewrites `/artifacts/current` to a Windows path and the backend exits. The Makefile already sets this.
 
-To use an export in a different directory, point the app at the folder containing `books.json`, `item_embeddings.npy`, `coords_2d.npy`, and `meta.json`:
+To use an export in a different directory, point the app at the folder containing `books.json`, `item_embeddings.npy`, `coords_2d.npy`, and `meta.json`. From the repository root, create the nested mount point before Docker mounts its parent read-only. Keep the export in its original location.
 
 ```sh
+mkdir -p data/artifacts/current
 TASTEBRIDGE_ARTIFACT_DIR=/absolute/path/to/data/artifacts/current \
   docker compose -p tastebridge-real-check \
   -f compose.integration.yml -f compose.integration.real.yml up --build --wait
