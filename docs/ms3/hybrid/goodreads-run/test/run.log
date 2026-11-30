@@ -1,0 +1,27 @@
+2026-11-30T05:36:42 INFO TasteBridge evaluation 0.1.0, run hybrid-goodreads-20261130-test
+2026-11-30T05:36:42 INFO Loaded 499915 interactions from 9896 users; 5000 books
+2026-11-30T05:36:43 INFO User split train/tune/test = 7917/990/989
+2026-11-30T05:36:43 INFO 628 test readers have >=15 likes in the 5000-work catalogue
+2026-11-30T05:36:43 INFO Sampled 300 pairs {'similar': 150, 'different': 150}
+2026-11-30T05:36:43 INFO Fitting popularity, item_knn, als, als_foldin, hybrid on 399269 training interactions; hybrid {'weight': 0.6, 'knn_neighbors': 200, 'als_scoring': 'fold_in'}
+2026-11-30T05:36:43 INFO Ready popularity in 0.02s
+2026-11-30T05:36:44 INFO Ready item_knn in 0.89s
+2026-11-30T05:38:22 INFO Ready als in 97.73s
+2026-11-30T05:38:22 INFO Ready als_foldin in 0.01s
+2026-11-30T05:38:23 INFO Ready hybrid in 0.83s
+2026-11-30T05:38:31 INFO popularity average      Min-Recall@10 0.0378  NDCG@10 0.3358  long-tail cov 0.0000
+2026-11-30T05:38:31 INFO popularity least_misery Min-Recall@10 0.0378  NDCG@10 0.3358  long-tail cov 0.0000
+2026-11-30T05:38:31 INFO popularity merged_seeds Min-Recall@10 0.0378  NDCG@10 0.3358  long-tail cov 0.0000
+2026-11-30T05:38:31 INFO item_knn   average      Min-Recall@10 0.0706  NDCG@10 0.4040  long-tail cov 0.0823
+2026-11-30T05:38:31 INFO item_knn   least_misery Min-Recall@10 0.0421  NDCG@10 0.2929  long-tail cov 0.0568
+2026-11-30T05:38:31 INFO item_knn   merged_seeds Min-Recall@10 0.0489  NDCG@10 0.4133  long-tail cov 0.0780
+2026-11-30T05:38:31 INFO als        average      Min-Recall@10 0.0432  NDCG@10 0.3551  long-tail cov 0.1568
+2026-11-30T05:38:31 INFO als        least_misery Min-Recall@10 0.0236  NDCG@10 0.1686  long-tail cov 0.2057
+2026-11-30T05:38:31 INFO als        merged_seeds Min-Recall@10 0.0365  NDCG@10 0.3490  long-tail cov 0.1560
+2026-11-30T05:38:31 INFO als_foldin average      Min-Recall@10 0.0592  NDCG@10 0.3964  long-tail cov 0.0163
+2026-11-30T05:38:31 INFO als_foldin least_misery Min-Recall@10 0.0271  NDCG@10 0.1874  long-tail cov 0.0315
+2026-11-30T05:38:31 INFO als_foldin merged_seeds Min-Recall@10 0.0602  NDCG@10 0.3952  long-tail cov 0.0158
+2026-11-30T05:38:31 INFO hybrid     average      Min-Recall@10 0.0738  NDCG@10 0.4257  long-tail cov 0.0587
+2026-11-30T05:38:31 INFO hybrid     least_misery Min-Recall@10 0.0379  NDCG@10 0.2731  long-tail cov 0.0240
+2026-11-30T05:38:31 INFO hybrid     merged_seeds Min-Recall@10 0.0567  NDCG@10 0.4260  long-tail cov 0.0555
+2026-11-30T05:38:31 INFO Wrote results to /app/results/hybrid-goodreads-20261130-test in 109.0s

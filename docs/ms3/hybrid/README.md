@@ -2,7 +2,7 @@
 
 Owner: **Anhad**. Code: [`src/evaluation/evaluation/hybrid.py`](../../../src/evaluation/evaluation/hybrid.py) (model) and [`tune_hybrid.py`](../../../src/evaluation/evaluation/tune_hybrid.py) (tune, then test).
 
-**Status:** built, tested (34 new tests) and validated on synthetic data. **The Goodreads run is still to do:** `make tune-hybrid` on a machine with access to the team's DVC bucket. Until then, no claim is made that M1 beats B1 on real data.
+**Status:** built, tested (34 new tests), validated on synthetic data and **run on Goodreads (November 30, 2026; [results below](#goodreads-run))**. On real data, M1 ties B1 within noise, so B1 stays the offline best. ALS fold-in clearly beats the served B2 ALS.
 
 ## Why
 
@@ -108,6 +108,63 @@ What this shows, and doesn't:
 - **Absolute values are lower than on Goodreads** because this catalogue has 3,000 books with flatter popularity.
 
 The same command also ran end to end on Cathy's invented raw files through her real preprocessing (`synthetic_raw.py` → `preprocess.py` → `tune_hybrid`). M1 scored 0.206 vs B1's 0.200 there, on 100 pairs (± about 0.018, so within noise).
+
+## Goodreads run
+
+Run by **Cathy** on November 30, 2026, with Anhad's unchanged code at `milestone4`
+commit `7f0cc458`. Data `gr-317756d1a1ad` is the same version as the MS2 baselines and the served model:
+9,896 readers, 499,915 interactions, 5,000 works. Full outputs: [goodreads-run/](goodreads-run/)
+([tuning grid](goodreads-run/tune/tuning.md), [test summary](goodreads-run/test/summary.md)).
+
+**Chosen on the tune split:** w = 0.6, 200 neighbours, fold-in ALS, with tune Min-Recall@10 0.0694 vs B1's 0.0669.
+Fold-in beat cosine ALS at every weight and neighbour count in the grid.
+
+**Test split** (300 pairs, five favorites, ± is the 95% interval):
+
+| Model | Min-Recall@10, average | Min-Recall@10, least misery | NDCG@10, average | Long-tail coverage, average |
+|---|---|---|---|---|
+| B0 popularity | 0.0378 ± 0.0062 | 0.0378 | 0.336 | 0.000 |
+| B1 item-kNN | 0.0706 ± 0.0078 | **0.0421** | 0.404 | 0.082 |
+| B2 ALS (cosine, as served) | 0.0432 ± 0.0070 | 0.0236 | 0.355 | **0.157** |
+| ALS fold-in | 0.0592 ± 0.0070 | 0.0271 | 0.396 | 0.016 |
+| **M1 hybrid** | **0.0738 ± 0.0076** | 0.0379 | **0.426** | 0.059 |
+
+All models score the same 300 pairs, so the differences below are **paired** bootstrap 95% intervals
+(10,000 resamples of pairs; [`paired_bootstrap.py`](goodreads-run/paired_bootstrap.py)):
+
+| Comparison (Min-Recall@10) | Difference | Paired 95% interval | Pairs won / tied / lost |
+|---|---|---|---|
+| M1 hybrid − B1, average | +0.0032 | [−0.0005, +0.0070] | 88 / 136 / 76 |
+| M1 hybrid − B1, least misery | −0.0043 | [−0.0086, −0.0001] | 60 / 160 / 80 |
+| ALS fold-in − B2 ALS, average | **+0.0160** | **[+0.0103, +0.0218]** | 139 / 92 / 69 |
+| ALS fold-in − B2 ALS, least misery | +0.0035 | [+0.0002, +0.0066] | 89 / 170 / 41 |
+| B2 ALS: average − least misery | **+0.0196** | **[+0.0143, +0.0251]** | 127 / 130 / 43 |
+
+What this shows:
+
+- **Decision, by the pre-set rule: do not adopt M1.** It beats B1 by 0.0032 under average ranking, well inside
+  the 95% interval, and the paired interval also includes zero. Under least misery it is slightly *worse* than B1.
+  B1 stays the offline best. The test split was used once and nothing was re-tuned.
+- **Fold-in is a real upgrade for the served ALS model.** 0.0592 vs 0.0432 (+37%) under average ranking. The
+  separate intervals don't overlap and the paired interval excludes zero. This confirms on real data the scoring
+  problem identified in MS2: cosine on unit vectors discards ALS's popularity signal.
+- **The cost is long-tail coverage.** Fold-in recommends far fewer niche books (0.016 vs 0.157). That popularity
+  signal is exactly what recovers the accuracy, so serving fold-in trades discovery for hit rate. This needs a
+  product decision, not just a metric.
+- **Least misery costs every model accuracy on this metric.** For the served B2, average ranking gives 0.0432 vs
+  least misery's 0.0236, a gap whose paired interval excludes zero. The API currently defaults to least misery.
+  Least misery may still be the right product choice for fairness between readers, but Min-Recall@10 does not
+  support it as the accuracy default.
+- **Goodreads results sit close to MS2.** B0 0.038, B1 0.071 and B2 0.043 match the MS2 test table, so the split
+  and pair sampling reproduced.
+
+### Recommended next steps (MS5)
+
+1. **Serve ALS fold-in behind a flag.** Add raw `item_factors.npy` (plus its Gram matrix) to the export as an
+   optional fifth file, and score with the per-reader solve. It needs no kNN index, one 128 × 128 solve per
+   reader, and a SPEC §5 change agreed with Nikhil first.
+2. **Decide the default ranking mode** with the team, using the average vs least misery evidence above.
+3. **Tune M1 for least misery** if the team keeps it as the default; this run tuned for average only.
 
 ## How to read the Goodreads run
 
