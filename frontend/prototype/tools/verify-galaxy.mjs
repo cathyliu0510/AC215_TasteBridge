@@ -125,5 +125,5 @@ test('connection responses distinguish interest from an explicit shared choice a
  const chosen=render({votes:{book:{a:'yes',b:'yes'}},choice:'book'});
  assert.match(chosen,/Chosen together/);assert.match(chosen,/Review choice/);
  const changed=render({votes:{book:{a:'yes',b:'no'}},choice:'book'});
- assert.match(changed,/Reader 2: Pass/);assert.doesNotMatch(changed,/Chosen together|Review choice/);
+ assert.match(changed,/Reader 2: Not interested/);assert.doesNotMatch(changed,/Chosen together|Review choice/);
 });

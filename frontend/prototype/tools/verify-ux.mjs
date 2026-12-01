@@ -194,7 +194,7 @@ test('closing a book removed by a review filter ignores hidden map evidence and 
  const context={state:{view:'shortlist',selected:'reviewed'},mapNode(){return hiddenPath;},
   $:selector=>selector==='#result-list'?list:selector==='#review-next'?next:null,
   findData(_attribute,_id,root){return root===list?null:hiddenPath;}};
- runInNewContext(handlers('function restoreDetailFocus(','function opinionNote('),context);
+ runInNewContext(handlers('function restoreDetailFocus(','function detailHTML('),context);
  context.restoreDetailFocus({kind:'result',id:'reviewed'});
  assert.deepEqual(events,['review-next']);
 });
@@ -208,7 +208,7 @@ test('Keep looking and closing a reviewed choice restore focus to the current vi
    $:selector=>selector==='#reopen-choice'?reopen:selector==='#result-list'?list:null,
    renderResultsContent:()=>events.push('render'),mapNode:id=>id==='opaque-book'?node:null,
    findData:(_attribute,id)=>id==='opaque-book'?card:null};
-  runInNewContext(handlers('function bindDecision(){','function renderResultsContent(')+'\n'+handlers('function restoreDetailFocus(','function opinionNote('),context);
+  runInNewContext(handlers('function bindDecision(){','function renderResultsContent(')+'\n'+handlers('function restoreDetailFocus(','function detailHTML('),context);
   context.bindDecision();reopen.click();
   assert.equal(context.state.deferred,false);
   assert.deepEqual(events,['render',view==='map'?'focus:map':'focus:card']);
