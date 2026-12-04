@@ -1752,8 +1752,254 @@ html[data-shop-stage="results"] .session-recovery>button{flex:none;padding:4px 0
  .seed-slot.filled{grid-template-columns:29px minmax(0,1fr) 44px}
 }
 
+/* Let the two entry paths wrap independently on narrow phones. */
+.hero-actions:has(#showcase-pair){flex-wrap:wrap;gap:12px}
+
+/* Two sample favorites introduce the readers before either shelf is filled. */
+.sample-entry .hero-copy .sample-edition {
+  color: var(--gold);
+  font: 600 14px/1.4 var(--sans);
+  margin: 0 0 16px;
+}
+.sample-entry .hero-actions { gap: 12px; flex-wrap: wrap; }
+.sample-entry .hero-actions button { min-height: 48px; font-size: 15px; }
+.sample-entry .primary { background: var(--gold); }
+.example-spread {
+  margin: 0; padding: 22px clamp(16px,3vw,44px) 26px;
+  background: #e9ede2; border-bottom: 3px solid #bdcbb8;
+  border-radius: 4px 22px 4px 4px;
+}
+.example-spread figcaption { font: 400 23px/1.2 var(--serif); text-align: center; }
+.example-jackets { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 22px; }
+.example-favorite { min-width: 0; display: grid; justify-items: center; align-content: start; text-align: center; }
+.example-favorite .jacket-art {
+  display: block; width: clamp(84px,9vw,132px); aspect-ratio: 2/3;
+  transform: rotate(-5deg); transform-origin: center bottom; margin: 0 0 18px;
+  box-shadow: 3px 4px 0 #f7f4e9, 4px 5px 0 #b5b2a6, 6px 10px 14px #21392c26;
+}
+.example-favorite.reader-b .jacket-art { transform: rotate(5deg); }
+.jacket-art .book-object { width: 100%; height: 100%; border-radius: 1px; }
+.jacket-art .book-object .book-title { font: 400 clamp(12px,1.15vw,18px)/1.06 var(--serif); }
+.example-reader { color: var(--reader); font: 600 13px/1.5 var(--sans); }
+.example-favorite>strong { margin-top: 4px; font: 400 19px/1.15 var(--serif); }
+.decision-strip.confirmed { grid-template-columns: 60px minmax(0,1fr) auto; background: #e9f0e3; }
+.saved-jacket .book-object { width: 54px; height: 80px; pointer-events: none; }
+.saved-choice-status { display: block; margin-top: 8px; color: #315d4f; font: 600 13px/1.5 var(--sans); }
+@media(max-width:760px) {
+  .sample-entry { gap: 18px; }
+  .sample-entry .hero-actions { gap: 8px; margin-bottom: 2px; }
+  .sample-entry .hero-actions button { padding: 10px 13px; font-size: 14px; }
+  .example-spread { padding: 14px 10px; }
+  .example-spread figcaption { font-size: 19px; }
+  .example-jackets { margin-top: 15px; gap: 8px; }
+  .example-favorite .jacket-art { width: 68px; margin-bottom: 10px; }
+  .example-favorite>strong { font-size: 16px; }
+  html:not(.shop-scrolled) .desk-main:has(.sample-entry) .mobile-pair-actions { display: none; }
+  .decision-strip.confirmed { grid-template-columns: 48px minmax(0,1fr); }
+  .saved-jacket .book-object { width: 44px; height: 66px; }
+}
+
+
+/* Source: desk-pair-review.css */
+/* The pair's reading desk: progress, two jackets, then an explicit decision. */
+.pair-review{padding:22px 0;border-top:1px solid var(--line);margin-bottom:16px}
+.pair-review-intro{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.pair-review h2{font:400 28px/1.2 var(--serif);margin:0 0 8px}
+.pair-review p,.comparison-hint{font-size:14px;line-height:1.6;color:var(--muted);margin:0}
+.pair-review-progress{display:flex;gap:12px 28px;flex-wrap:wrap;margin:16px 0;font-size:13px;color:var(--muted)}
+.pair-review-progress>span{border-left:3px solid var(--reader);padding-left:10px}.pair-review-progress strong{color:var(--ink)}
+.pair-review-filters{display:flex;flex-wrap:wrap;gap:8px}.pair-review-filters button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius-control);font-size:13px}
+.pair-review-filters button[aria-pressed="true"]{color:var(--gold);border-color:var(--gold);background:var(--room-soft)}
+.shortlist-entry{margin-bottom:20px}.shortlist-entry .result-card{margin-bottom:0}.shortlist-entry-actions{display:flex;align-items:center;justify-content:flex-end;padding:10px 12px;border-bottom:1px solid var(--line)}
+.shortlist-entry-actions button{min-height:44px;font-size:13px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius-control)}
+.shortlist-entry-actions button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--room-soft)}
+.shortlist-entry-actions button:disabled{opacity:.5}.comparison-hint{margin:4px 0 20px}
+.comparison-tray{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(1200px,calc(100% - 48px));z-index:25;display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--surface);border:1px solid var(--gold);border-radius:14px;padding:16px 20px;box-shadow:0 8px 30px #1f35321c}.results-layout:has(.comparison-tray){padding-bottom:180px}
+.comparison-tray strong{font-size:14px}.comparison-picks{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.comparison-picks button{min-height:44px;max-width:290px;font-size:12px;text-align:left;padding:6px 10px;background:var(--room-soft);border-radius:7px;overflow-wrap:anywhere}.comparison-picks span{margin-left:8px}
+.comparison-tray-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.pair-comparison-dialog{width:min(1120px,calc(100% - 32px));max-height:92dvh;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);overflow:auto;scrollbar-gutter:stable}
+.pair-comparison-dialog::backdrop{background:#1f353280}.comparison-dialog-heading{position:sticky;top:-28px;background:var(--surface);z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 0 14px;border-bottom:1px solid var(--line)}
+.comparison-dialog-heading h2{font:400 34px/1.1 var(--serif);margin:0 0 8px}.comparison-dialog-heading p{font-size:13px;color:var(--muted);line-height:1.6;margin:0;max-width:64ch}.comparison-dialog-heading button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:50%;flex-shrink:0}
+.pair-comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-top:22px}.pair-comparison-book{min-width:0}.comparison-book-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}.comparison-book-header h3{font:400 27px/1.15 var(--serif);margin:0 0 8px;overflow-wrap:anywhere}.comparison-book-header p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}.comparison-cover{flex:none;width:54px}.comparison-cover .book-object{width:54px;height:82px;font-size:7px;pointer-events:none}
+.comparison-reader{padding:16px;border:1px solid var(--line);border-left:3px solid var(--reader);border-radius:10px;background:var(--paper);margin-bottom:16px}.pair-comparison-book .reason{padding:0;border:0;background:none;margin:0 0 16px}.pair-comparison-book .reason-head{font-size:13px}.pair-comparison-book .reason p{font-size:14px;line-height:1.65;margin:12px 0 0;overflow-wrap:anywhere}.comparison-reader label{display:grid;gap:7px;font-size:13px;font-weight:500}.comparison-reader select{min-width:0;width:100%;min-height:46px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--reader);border-radius:7px;padding:8px}
+.comparison-choice{border-top:1px solid var(--line);padding-top:14px}.comparison-choice p{font-size:13px;line-height:1.6;min-height:42px;color:var(--muted);margin:0 0 12px}.comparison-choice button{width:100%;white-space:normal}
+@supports(grid-template-rows:subgrid){.pair-comparison-grid{grid-template-rows:auto auto auto auto}.pair-comparison-book{display:grid;grid-template-rows:subgrid;grid-row:span 4}}
+.mobile-pair-actions{display:none}
+@media(max-width:760px){
+ .results-layout:has(.comparison-tray){padding-bottom:260px}.comparison-tray{width:calc(100% - 24px)}
+ html[data-shop-stage="select"] .desk-main{padding-bottom:130px}.mobile-pair-actions{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px #1f353210}.mobile-pair-actions>button:first-child{display:grid;gap:3px;text-align:left;min-height:48px;font-size:13px;min-width:100px}.mobile-pair-actions small{font-size:11px;color:var(--muted)}.mobile-pair-actions .primary{font-size:12px;padding:10px 13px;max-width:210px;white-space:normal}
+ .pair-review-intro{align-items:flex-start;gap:12px}.pair-review h2{font-size:25px}.pair-review-intro>.secondary{font-size:12px;max-width:110px;white-space:normal}.pair-review-filters{gap:6px}.pair-review-filters button{font-size:12px;padding:8px 10px}.pair-review-progress{gap:10px;font-size:12px}.comparison-tray{padding:12px;gap:10px;bottom:8px;align-items:flex-start;flex-direction:column}.comparison-tray-actions{width:100%}.comparison-tray-actions .primary{flex:1}.comparison-picks button{max-width:100%;font-size:12px}.comparison-picks{gap:5px}.comparison-tray strong{font-size:13px}
+ .pair-comparison-dialog{width:calc(100% - 12px);max-height:94dvh;padding:14px}.comparison-dialog-heading{top:-14px;padding:12px 0}.comparison-dialog-heading h2{font-size:28px}.comparison-dialog-heading p{font-size:12px}.pair-comparison-grid{gap:10px;padding-top:16px}.comparison-book-header{display:block;margin-bottom:12px}.comparison-cover{display:none}.comparison-book-header h3{font-size:20px;line-height:1.15}.comparison-book-header p{font-size:12px}.comparison-reader{padding:10px;margin-bottom:10px}.pair-comparison-book .reason{padding:0;margin-bottom:14px}.pair-comparison-book .reason-head{font-size:11px;gap:5px}.pair-comparison-book .reason p{font-size:12px;line-height:1.65}.comparison-reader label,.comparison-reader select{font-size:12px}.comparison-choice p{font-size:12px}.comparison-choice button{font-size:12px;padding:10px;min-height:54px}
+}
+@media(prefers-reduced-motion:reduce){.pair-comparison-dialog,.comparison-tray,.mobile-pair-actions{animation:none;transition:none}}
+
+.comparison-start { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 22px; }
+.comparison-start .comparison-hint { margin: 0; }
+.comparison-switcher { display: none; }
+.comparison-choice #see-saved-choice { margin-top: 8px; }
+@media(max-width:760px) {
+  .comparison-dialog-heading { position: static; }
+  .comparison-switcher {
+    position: sticky; top: -14px; z-index: 2; background: var(--surface);
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .comparison-switcher button {
+    min-height: 46px; padding: 8px; font: 500 14px/1.25 var(--sans); overflow-wrap: anywhere;
+    color: var(--ink); border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+  }
+  .comparison-switcher button[aria-pressed="true"] { color: white; background: var(--gold); border-color: var(--gold); }
+  .pair-comparison-grid { display: block; }
+  .pair-comparison-book { display: block; }
+  .pair-comparison-book[data-active="false"] { display: none; }
+  .comparison-book-header { display: flex; align-items: center; }
+  .comparison-cover { display: block; width: 40px; }
+  .comparison-cover .book-object { width: 40px; height: 58px; }
+  .comparison-book-header h3 { font-size: 26px; }
+  .pair-comparison-book .reason p { font-size: 15px; line-height: 1.5; margin-top: 6px; }
+  .comparison-reader label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .comparison-reader select { width: auto; max-width: 58%; font-size: 16px; }
+  .comparison-reader .reason-head,.comparison-reader label,.comparison-choice p { font-size: 14px; }
+  .comparison-choice p { min-height: 0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .comparison-reveal { animation: comparison-page-in 220ms ease-out; }
+  html:not(.reduce-motion) .comparison-choice.choice-arrived { animation: choice-ink 360ms ease-out; }
+}
+@keyframes comparison-page-in { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes choice-ink { from { background: #c5dec9; } to { background: transparent; } }
+
+
+/* Source: desk-turn-card.css */
+/* Reader turns use the shelf's blue and plum. The paper stays opaque so the
+   evidence reads equally well on a projector and an ordinary desktop. */
+.detail-dialog[data-book-id] {
+ width: min(1040px,calc(100vw - 48px)); max-width: 1040px; padding: 0;
+ border: 1px solid #d6ddd6; border-radius: 23px; background: #f5f5ee;
+ scrollbar-gutter: auto; color: var(--ink);
+ box-shadow: 0 26px 84px #162d2c38, inset 0 1px #ffffff;
+}
+.detail-dialog[data-book-id] .close-dialog {
+ position: absolute; inset: 13px 14px auto auto; margin: 0; width: 35px; height: 35px;
+ background: #fffffac9; backdrop-filter: blur(10px); box-shadow: inset 0 1px #fff;
+}
+.turn-toolbar {
+ display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px;
+ padding: 9px 65px 9px 25px; font-size: 13px;
+}
+.turn-toolbar>span {font-weight: 650; font-variant-numeric: tabular-nums;}
+.turn-toolbar nav {display:flex; align-items:center; gap:4px;}
+.turn-toolbar button,.vote-receipt button {
+ min-height: 32px; padding: 5px 12px; border-radius: 20px; color: var(--ink);
+ background: #fffff7ba; border: 1px solid #b9c5bd; box-shadow: inset 0 1px #fff;
+}
+.turn-work {padding: 0 16px 11px;}
+.turn-stage {position: relative; isolation: isolate; overflow:clip; border-radius: 15px; padding: 5px;}
+.turn-card {
+ position: relative; z-index:1; overflow:hidden; padding: 25px 28px 22px;
+ border-radius: 14px; border:1px solid #c9d2c9; background: #fffefa; color: var(--ink);
+ box-shadow: inset 0 1px 0 #fff, 0 2px 5px #20352b0c; transform-origin: 50% 68%;
+}
+.turn-diagram {
+ display: grid; grid-template-columns: minmax(0,1fr) minmax(18px,5%) minmax(0,1.15fr) minmax(18px,5%) minmax(0,1fr);
+ align-items: center; min-height: 230px; gap: 0;
+}
+.turn-book {text-align:center; min-width:0; padding: 0 5px; grid-column:3; grid-row:1;}
+.turn-jacket {margin: 0 auto 10px; width:max-content; max-width:100%;}
+.turn-jacket .book-object {width:61px; height:84px; min-height:0; padding:8px 7px!important; transform:rotate(-4deg); border-radius:2px 4px 4px 2px; box-shadow:inset 3px 0 #102b3526,2px 5px 8px #1e33272c;}
+.turn-jacket .book-title {font-size:12px;line-height:1.06;}
+.turn-jacket .book-top,.turn-jacket .book-author {display:none;}
+.turn-book h2 {font:400 clamp(30px,3.1vw,45px)/1.03 var(--serif); margin:0; overflow-wrap:anywhere; text-wrap:balance;}
+.turn-book>p,.turn-source-author {font:400 13px/1.4 var(--sans); margin:7px 0 0; color:#45594f;}
+.turn-source {min-width:0; align-self:center;}
+.turn-source.reader-a {grid-column:1; grid-row:1; --source-color:#43647b;}
+.turn-source.reader-b {grid-column:5; grid-row:1; --source-color:#785b74;}
+.turn-source-label {margin:0 0 9px; display:flex; align-items:center; gap:8px; color:var(--source-color); font-weight:650; font-size:13px;}
+.reader-line {width:17px; height:3px; background:currentColor; border-radius:4px;}
+.turn-source h3 {font:400 clamp(22px,2.15vw,30px)/1.13 var(--serif); margin:0; text-wrap:balance; overflow-wrap:anywhere;}
+.turn-source-author {margin-top:4px;}
+.turn-tags {display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; margin:11px 0 0; color:var(--source-color); font-size:13px; line-height:1.4;}
+.turn-tags small {flex-basis:100%; font:500 11px/1.4 var(--sans); color:#56675e;}
+.turn-tags span+span::before {content:'·'; margin-right:7px;}
+.turn-link {grid-row:1; height:2px; position:relative; margin:0 5px; background:currentColor; opacity:.8;}
+.turn-link::after {content:''; position:absolute; top:-2px; border:solid currentColor; border-width:1.5px 1.5px 0 0; width:5px; height:5px;}
+.from-a {grid-column:2; color:#647d8e; transform-origin:left;}
+.from-b {grid-column:4; color:#866e82; transform-origin:right;}
+.from-a::after {right:0; transform:rotate(45deg);}
+.from-b::after {left:0; transform:rotate(-135deg);}
+.turn-response {border-top:1px solid var(--line); padding-top:17px; margin-top:19px;}
+.turn-caption {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px;}
+.turn-caption h3 {font:400 28px/1.15 var(--serif); margin:0;}
+.turn-readers {display:flex; flex-wrap:wrap; gap:5px;}
+.turn-reader {display:inline-flex; align-items:center; gap:5px; min-height:33px; padding:5px 9px; border:1px solid transparent; border-radius:18px; color:#30483c; font-size:12px; line-height:1.3;}
+.turn-reader span {color:#4f5d55;}
+.turn-reader i {width:7px;height:7px;border-radius:50%;background:var(--reader);}
+.turn-reader[aria-pressed=true] {background:#f1f3ed; border-color:#bac7bd; box-shadow:inset 0 1px #fff;}
+.turn-actions {display:grid; grid-template-columns:1fr auto 1fr; gap:9px; margin-top:14px;}
+.turn-vote {display:inline-flex; align-items:center; justify-content:center; gap:10px; border:1px solid #bcc8bf; border-radius:10px; padding:10px 17px; min-height:44px; font-size:15px; font-weight:600; color:var(--ink); background:#f4f4ee; box-shadow:inset 0 1px #fff,0 1px 2px #273c2a0d;}
+.turn-vote i {font-style:normal; font-size:19px; line-height:1;}
+.turn-vote.v-yes {background:#e6eee5; border-color:#acbfae;}
+.turn-vote.v-unsure {font-size:13px; font-weight:450; background:transparent; border-color:transparent; box-shadow:none;}
+.turn-vote[aria-pressed=true] {outline:2px solid #486651; outline-offset:-2px;}
+.turn-choice {margin-top:12px; text-align:center;}
+.turn-choice .primary {min-height:42px;}
+.turn-help {font-size:12px; line-height:1.5; color:#506354; margin:8px 5px 0;}
+.turn-footer {padding:0 23px 14px;}
+.vote-receipt {display:flex; align-items:center; justify-content:space-between; gap:10px; color:#46584f; font-size:13px; line-height:1.4; min-height:37px;}
+.vote-receipt>span {overflow-wrap:anywhere;}
+.vote-receipt strong {color:var(--ink); font-weight:600;}
+.vote-receipt button {display:inline-flex; align-items:center; gap:5px; flex-shrink:0; backdrop-filter:blur(8px);}
+.vote-receipt svg {width:14px;height:14px;}
+.pair-review .vote-receipt {border-top:1px solid var(--line);padding-top:7px;}
+.turn-footer .detail-evidence {margin:7px 0 0; padding-top:5px;}
+.turn-footer .detail-evidence>summary {font-size:13px; color:#44564c;}
+.drag-cue {display:none; position:absolute; top:11px; padding:5px 11px; border-radius:15px; font-size:13px; font-weight:650; pointer-events:none;}
+.drag-no {left:12px; color:#684843; background:#f3e4e0;}
+.drag-yes {right:12px; color:#264e3d; background:#dcebdd;}
+.turn-card[data-drag=no] .drag-no,.turn-card[data-drag=yes] .drag-yes {display:block;}
+.turn-wisps {position:absolute; z-index:2; top:24%; bottom:25%; width:36px; left:9%; pointer-events:none; opacity:0;}
+.turn-stage[data-trail=right] .turn-wisps {left:auto; right:9%; --curl:12px;}
+.turn-stage[data-trail=left] .turn-wisps {--curl:-12px;}
+.turn-wisps i {position:absolute; width:18px; height:40px; top:9%; left:2px; border:3px solid transparent; border-right-color:#84948c; border-radius:48% 60% 45% 65%; filter:blur(1.2px);}
+.turn-wisps i:nth-child(2) {top:44%; left:10px; height:29px;}
+.turn-wisps i:nth-child(3) {top:73%; left:0; height:22px;}
+.shelf-transfer {position:fixed; width:18px; height:31px; z-index:64; pointer-events:none; border-radius:1px 3px 3px 1px; box-shadow:inset 3px 0 #ffffff66,1px 3px 5px #23392e36;}
+@keyframes turn-line-in {from{transform:scaleX(.12);opacity:0} to{transform:scaleX(1);opacity:.8}}
+@keyframes turn-arrive {from{transform:translateY(9px);opacity:.4} to{transform:none;opacity:1}}
+@keyframes turn-edge-cloud {0%,24%{opacity:0} 48%{opacity:.87} 100%{opacity:0}}
+@keyframes turn-curl {from{transform:translateY(0) scale(.6)} to{transform:translate(var(--curl),-14px) scale(1.35) rotate(18deg)}}
+@keyframes shelf-tally {40%{transform:translateY(-3px); color:#224f3b} 80%{transform:translateY(1px)}}
+@media(min-width:761px) {
+ .turn-card {touch-action:pan-y; cursor:grab;user-select:none;}
+ .turn-card[data-drag] {cursor:grabbing;}
+ .turn-card button {cursor:pointer;}
+}
+@media(prefers-reduced-motion:no-preference) {
+ html:not(.reduce-motion) .deal-in .turn-card {animation:turn-arrive 190ms ease-out backwards;}
+ html:not(.reduce-motion) .deal-in .turn-card[data-drag] {animation:none;}
+ html:not(.reduce-motion) .deal-in .turn-link {animation:turn-line-in 260ms ease-out backwards;}
+ html:not(.reduce-motion) .turn-stage[data-trail] .turn-wisps {animation:turn-edge-cloud 330ms ease-out both;}
+ html:not(.reduce-motion) .turn-stage[data-trail] .turn-wisps i {animation:turn-curl 330ms ease-out both;}
+ html:not(.reduce-motion) .turn-vote, html:not(.reduce-motion) .turn-reader, html:not(.reduce-motion) .book-pick {transition:box-shadow 120ms,background-color 120ms,scale 120ms;}
+ html:not(.reduce-motion) .turn-vote:active, html:not(.reduce-motion) .turn-reader:active {scale:.975;}
+ html:not(.reduce-motion) .book-pick:active {scale:.99;}
+ html:not(.reduce-motion) .summary-head .count-changed {display:inline-block;animation:shelf-tally 300ms ease-out;}
+}
+@media(max-width:760px) {
+ .detail-dialog[data-book-id]{width:calc(100vw - 16px);max-height:94dvh;border-radius:15px;}
+ .turn-toolbar{padding-left:15px;}
+ .turn-work{padding:0 5px 6px;} .turn-card{padding:15px 12px;}
+ .turn-diagram{grid-template-columns:1fr 1fr;gap:14px;min-height:0;}
+ .turn-book{grid-column:1/-1;grid-row:1;} .turn-jacket{display:none;}
+ .turn-source.reader-a{grid-column:1;grid-row:2;} .turn-source.reader-b{grid-column:2;grid-row:2;}
+ .turn-source{align-self:start;} .turn-source h3{font-size:20px;} .turn-source-label{font-size:12px;}
+ .turn-link{display:none;} .turn-caption{display:grid;}
+ .turn-actions{gap:3px;} .turn-vote{padding:8px 4px;font-size:13px;gap:3px;}
+ .turn-footer{padding:0 13px 12px;} .turn-help{display:none;}
+}
+
 </style>
-<script type="application/json" id="prototype-metadata">{"project":"TasteBridge","kind":"Frontend prototype","version":"A","direction":"Preferred: Reading Desk","sourceRelease":"20261122.1","data":"23 sample books; deterministic local recommendations","offline":true,"optionalApiMode":"?api=1, with a same-origin /api proxy"}</script>
+<script type="application/json" id="prototype-metadata">{"project":"TasteBridge","kind":"Frontend prototype","version":"A","direction":"Preferred: Reading Desk","sourceRelease":"20261201.1","data":"23 sample books; deterministic local recommendations","offline":true,"optionalApiMode":"?api=1, with a same-origin /api proxy"}</script>
 <!-- Embedded typefaces: Geist and Instrument Serif. SIL Open Font Licenses:
 Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
@@ -1949,40 +2195,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 const __modules = Object.create(null);
 const __covers = {"american-gods":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjODY1MDQ2Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNmM2Q5YmQiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YzZDliZCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojODY1MDQ2Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzNDAiIHI9IjEwMSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yMDMgMjcwTDE2NiAzNDFIMjEwTDE4NyA0MTZMMjU3IDMyMUgyMTRMMjM4IDI3MCIvPjxwYXRoIGQ9Ik02OSA0NDNRMjAxIDQwNyAzMzMgNDQzTTIwMCA0MTlWNDU4Ii8+PC9nPjwvc3ZnPg==","and-then":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNjg2MDQ2Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNlNmQ1YWYiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U2ZDVhZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNjg2MDQ2Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzNDciIHI9IjEwMSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik04OCA0MTNoMjRsLTUtMTVoLTE0WiIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjM3OCIgcj0iNiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0xMjIgMzkyaDI0bC01LTE1aC0xNFoiLz48Y2lyY2xlIGN4PSIxMzQiIGN5PSIzNTciIHI9IjYiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMTU2IDQxM2gyNGwtNS0xNWgtMTRaIi8+PGNpcmNsZSBjeD0iMTY4IiBjeT0iMzc4IiByPSI2IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTE5MCAzOTJoMjRsLTUtMTVoLTE0WiIvPjxjaXJjbGUgY3g9IjIwMiIgY3k9IjM1NyIgcj0iNiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yMjQgNDEzaDI0bC01LTE1aC0xNFoiLz48Y2lyY2xlIGN4PSIyMzYiIGN5PSIzNzgiIHI9IjYiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMjU4IDM5MmgyNGwtNS0xNWgtMTRaIi8+PGNpcmNsZSBjeD0iMjcwIiBjeT0iMzU3IiByPSI2IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI5MiA0MTNoMjRsLTUtMTVoLTE0WiIvPjxjaXJjbGUgY3g9IjMwNCIgY3k9IjM3OCIgcj0iNiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik01OCA0NDlRMjAwIDQyMiAzNDAgNDQ5Ii8+PC9nPjwvc3ZnPg==","city-city":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNmI1YzRkIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNlZGRiYmEiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VkZGJiYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNmI1YzRkIj48cGF0aCBkPSJNNjQgNDQyVjM0MUgxMDVWMzA3SDE0MVYzNzNIMTc0VjMzM0gyMTJWNDQyTTE5NiA0NDJWMjg1SDIzM1YzMzZIMjc2VjM2N0gzMThWNDQyIi8+PHBhdGggZD0iTTEwMiAzMjhWNDIyTTEyNiAzMzlWNDIwTTIyNCAzMDRWNDIwTTI2MyAzNTRWNDIxTTI5NyAzODVWNDIxTTUyIDQ0M0gzNDMiLz48cGF0aCBkPSJNNDUgMzA2TDM1NSA0NTIiLz48L2c+PC9zdmc+","da-vinci":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNzMzNzNkIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNlOGM5OTUiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4Yzk5NSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNzMzNzNkIj48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzNTAiIHI9Ijk1IiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMzUwIiByPSI2NSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yMDAgMjUzTDI4NCA0MDFIMTE2Wk0xMDYgMzUwSDI5NE0yMDAgMjU1VjQ0N00xNTAgMjc2TDI1MCA0MjRNMjUwIDI3NkwxNTAgNDI0Ii8+PC9nPjwvc3ZnPg==","dresden":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMmM1MTU5Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNiOWQ2ZDIiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I5ZDZkMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMmM1MTU5Ij48cGF0aCBkPSJNNjYgNDQwVjM1MEgxMDRWMzE0SDEzNlYzODBIMTY4VjI5OEgyMDJWMzYwSDI0MlYzMzJIMjc2VjM4MUgzMTBWNDQwIi8+PHBhdGggZD0iTTIyNSAyNTNMMTgxIDMxOUgyMTJMMTc2IDM2OU03OCA0NDRIMzI5Ii8+PC9nPjwvc3ZnPg==","earthsea":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjYmU2ODQ3Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNmZWU5Y2QiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZlZTljZCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojYmU2ODQ3Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzMDUiIHI9IjUwIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTM4IDM1OFExMjAgMzMzIDIwMCAzNThUMzYyIDM1OCIvPjxwYXRoIGQ9Ik0zOCAzNzNRMTIwIDM0OCAyMDAgMzczVDM2MiAzNzMiLz48cGF0aCBkPSJNMzggMzg4UTEyMCAzNjMgMjAwIDM4OFQzNjIgMzg4Ii8+PHBhdGggZD0iTTM4IDQwM1ExMjAgMzc4IDIwMCA0MDNUMzYyIDQwMyIvPjxwYXRoIGQ9Ik0zOCA0MThRMTIwIDM5MyAyMDAgNDE4VDM2MiA0MTgiLz48cGF0aCBkPSJNMzggNDMzUTEyMCA0MDggMjAwIDQzM1QzNjIgNDMzIi8+PHBhdGggZD0iTTM4IDQ0OFExMjAgNDIzIDIwMCA0NDhUMzYyIDQ0OCIvPjxwYXRoIGQ9Ik0xMDAgMzM3UTEzNyAyNzUgMTY5IDMwM1QyMjUgMjg4VDI5MCAzMjJNMTI5IDMyMUwxNDMgMjg4TTI0NiAzMDBMMjU4IDI4MCIvPjwvZz48L3N2Zz4=","girl-train":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNTkzODJmIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNkZWMxYTEiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RlYzFhMSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNTkzODJmIj48cGF0aCBkPSJNMzcgNDQ4TDE3OCAyOThIMjIyTDM2NSA0NDhNMTIxIDQ0OEwxODUgMzA0TTI3OCA0NDhMMjE1IDMwNCIvPjxwYXRoIGQ9Ik03NSA0MDhIMzI1TTEwOCAzNzNIMjkyTTEzOSAzNDFIMjYxIi8+PHJlY3QgeD0iNjEiIHk9IjI3NyIgd2lkdGg9IjM3IiBoZWlnaHQ9IjQ4IiByeD0iMTciLz48cmVjdCB4PSIxMTgiIHk9IjI3NyIgd2lkdGg9IjM3IiBoZWlnaHQ9IjQ4IiByeD0iMTciLz48cmVjdCB4PSIxNzUiIHk9IjI3NyIgd2lkdGg9IjM3IiBoZWlnaHQ9IjQ4IiByeD0iMTciLz48cmVjdCB4PSIyMzIiIHk9IjI3NyIgd2lkdGg9IjM3IiBoZWlnaHQ9IjQ4IiByeD0iMTciLz48cmVjdCB4PSIyODkiIHk9IjI3NyIgd2lkdGg9IjM3IiBoZWlnaHQ9IjQ4IiByeD0iMTciLz48L2c+PC9zdmc+","gone-girl":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMjUyYzMwIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNmMjllODMiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyOWU4MyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMjUyYzMwIj48cGF0aCBkPSJNOTEgNDQ4TDE2MCAyNzFMMTczIDQ1M00xNDQgNDM5TDIyNCAyNjBMMjA2IDQ0OE0xOTcgNDU2TDMwNyAzMDJMMjU5IDQ1NSIvPjxwYXRoIGQ9Ik02MCAzNjhMMzMzIDM4OU04MiAzOTZMMzExIDQxNiIvPjwvZz48L3N2Zz4=","hobbit":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMTk0ODM4Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNkY2RkYTciIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RjZGRhNyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMTk0ODM4Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzMjkiIHI9IjgwIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI1IDQyMVExNDAgMjk3IDI2NyA0MjRNNzIgNDUwUTIyNSAzMzcgMzc2IDQzN00xNjMgNDI0VjM0OFEyMDAgMzEwIDIzNyAzNDhWNDI0TTE5MSAzNThIMjA5VjQxOEgxOTFaIi8+PHBhdGggZD0iTTgzIDM2NVY0MTVNNjQgMzg4TDgzIDM0MEwxMDIgMzg4TTMwMyAzNjVWNDIwTTI4NCAzODhMMzAzIDM0MEwzMjIgMzg4Ii8+PC9nPjwvc3ZnPg==","jonathan":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMzEzZTQzIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNlMmRiYjgiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UyZGJiOCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMzEzZTQzIj48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzNTAiIHI9Ijk1IiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMzUwIiByPSI3MyIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik05NiAzODFRMTQxIDMxOSAyMDAgMzU4UTI1OSAzMTkgMzA0IDM4MU0xNTEgMzQ0TDE4NCAyOTRMMjAwIDM0MkwyMTYgMjk0TDI0OSAzNDRNMTUzIDQwMlEyMDAgNDM5IDI0NyA0MDIiLz48cGF0aCBkPSJNMjAwIDMyMVY0MjIiLz48L2c+PC9zdmc+","locke":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjOTEzZDMwIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNmNWQ3YjAiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y1ZDdiMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojOTEzZDMwIj48cGF0aCBkPSJNODUgNDUwVjI5MlEyMDAgMjAwIDMxNSAyOTJWNDUwIi8+PHBhdGggZD0iTTEwNCA0NTBWMzEwUTIwMCAyMzIgMjk2IDMxMFY0NTAiLz48cGF0aCBkPSJNMTIzIDQ1MFYzMjhRMjAwIDI2NCAyNzcgMzI4VjQ1MCIvPjxwYXRoIGQ9Ik0zOCA0MjZRMTIwIDQwMSAyMDAgNDI2VDM2MiA0MjYiLz48cGF0aCBkPSJNMzggNDQxUTEyMCA0MTYgMjAwIDQ0MVQzNjIgNDQxIi8+PHBhdGggZD0iTTM4IDQ1NlExMjAgNDMxIDIwMCA0NTZUMzYyIDQ1NiIvPjxwYXRoIGQ9Ik04MiAzODhIMzE3TTExMiAzMzNWMzgxTTI5MCAzMzNWMzgxTTE1NyAzNjVWMzkyTTI0MiAzNjVWMzkyIi8+PC9nPjwvc3ZnPg==","magicians":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMzAzYjY2Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNkNmM5ZWEiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q2YzllYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMzAzYjY2Ij48cGF0aCBkPSJNODUgNDUwVjI5MlEyMDAgMjAwIDMxNSAyOTJWNDUwIi8+PHBhdGggZD0iTTEwNCA0NTBWMzEwUTIwMCAyMzIgMjk2IDMxMFY0NTAiLz48cGF0aCBkPSJNMTIzIDQ1MFYzMjhRMjAwIDI2NCAyNzcgMzI4VjQ1MCIvPjxwYXRoIGQ9Ik0xNDIgNDUwVjM0NlEyMDAgMjk2IDI1OCAzNDZWNDUwIi8+PHBhdGggZD0iTTE2MSA0NTBWMzY0UTIwMCAzMjggMjM5IDM2NFY0NTAiLz48cGF0aCBkPSJNMTI2IDQ1MUgyNzRNMTU5IDM5OUgyNDFNMTY2IDQxN0gyMzRNMTczIDQzNUgyMjciLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzMjIiIHI9IjI3IiBmaWxsPSJub25lIi8+PC9nPjwvc3ZnPg==","mistborn":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMjMzZDU0Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNiOWM5Y2UiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I5YzljZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMjMzZDU0Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIyOTYiIHI9IjYyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTM2IDQ0OUwxMzQgMzIxTDIyNiA0NDlNMTA4IDQ0OUwyNDQgMjk2TDM2NCA0NDlNNTQgNDQ4SDM0OSIvPjxwYXRoIGQ9Ik0xMTUgMzQ2TDEzNSAzNzVMMTUzIDM0NE0yMTggMzI3TDI0MyAzNjFMMjY3IDMyNCIvPjwvZz48L3N2Zz4=","name-wind":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNTY2YjQ5Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNlZmUyYjciIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VmZTJiNyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNTY2YjQ5Ij48Y2lyY2xlIGN4PSIyMDIiIGN5PSIzNTUiIHI9Ijk0IiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iMjAyIiBjeT0iMzU1IiByPSI3MCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik00MCAzNTdDMTQyIDI5NiAyMzkgNDE0IDM1NiAzNDNNNDUgMzgwQzE0OCAzMTkgMjQ1IDQzNyAzNjEgMzY2TTM2IDMzNEMxMzggMjczIDIzNSAzOTEgMzUyIDMyMCIvPjwvZz48L3N2Zz4=","neverwhere":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMzAzZTY1Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNiZGQwZWIiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JkZDBlYiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMzAzZTY1Ij48cGF0aCBkPSJNNzIgMzA2SDIzMUwzMjEgMzk2SDE5MUwxMzkgNDQ4TTcyIDM5NkwxNzkgMzA2SDMyME0xOTEgMzk2VjI4N00xMDkgMzY0VjQ0MiIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iMzA2IiByPSI5IiBmaWxsPSJ2YXIoLS1iZykiLz48Y2lyY2xlIGN4PSIxOTEiIGN5PSIzMDYiIHI9IjkiIGZpbGw9InZhcigtLWJnKSIvPjxjaXJjbGUgY3g9IjI3MCIgY3k9IjM0NSIgcj0iOSIgZmlsbD0idmFyKC0tYmcpIi8+PGNpcmNsZSBjeD0iMzIxIiBjeT0iMzk2IiByPSI5IiBmaWxsPSJ2YXIoLS1iZykiLz48Y2lyY2xlIGN4PSIxOTEiIGN5PSIzOTYiIHI9IjkiIGZpbGw9InZhcigtLWJnKSIvPjxjaXJjbGUgY3g9IjEzOSIgY3k9IjQ0OCIgcj0iOSIgZmlsbD0idmFyKC0tYmcpIi8+PGNpcmNsZSBjeD0iMTA5IiBjeT0iMzY0IiByPSI5IiBmaWxsPSJ2YXIoLS1iZykiLz48L2c+PC9zdmc+","night-circus":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNTAzYzUzIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNmNGQ1YjIiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y0ZDViMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNTAzYzUzIj48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzNDIiIHI9IjEwMCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0xMDEgNDMxTDIwMCAyODhMMjk5IDQzMVpNMTM0IDQzMUwyMDAgMjg4TDI2NiA0MzFNMTY3IDQzMUwyMDAgMjg4TDIzNCA0MzFNMTk4IDQzMVYyOTNNMjAwIDI4N1YyNjNMMjI0IDI3MkwyMDAgMjgxIi8+PHBhdGggZD0iTTkwIDI4MUgxMDBNOTUgMjc2VjI4NiIvPjxwYXRoIGQ9Ik0zMDAgMjgxSDMxME0zMDUgMjc2VjI4NiIvPjxwYXRoIGQ9Ik0xOTUgMjQzSDIwNU0yMDAgMjM4VjI0OCIvPjxwYXRoIGQ9Ik05NCAzNTBIMTA0TTk5IDM0NVYzNTUiLz48cGF0aCBkPSJNMzAyIDM1MEgzMTJNMzA3IDM0NVYzNTUiLz48L2c+PC9zdmc+","ocean":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMzU2NTU0Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNkNGRjY2EiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q0ZGNjYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMzU2NTU0Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzMTIiIHI9IjY0IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTM4IDM2M1ExMjAgMzM4IDIwMCAzNjNUMzYyIDM2MyIvPjxwYXRoIGQ9Ik0zOCAzNzhRMTIwIDM1MyAyMDAgMzc4VDM2MiAzNzgiLz48cGF0aCBkPSJNMzggMzkzUTEyMCAzNjggMjAwIDM5M1QzNjIgMzkzIi8+PHBhdGggZD0iTTM4IDQwOFExMjAgMzgzIDIwMCA0MDhUMzYyIDQwOCIvPjxwYXRoIGQ9Ik0zOCA0MjNRMTIwIDM5OCAyMDAgNDIzVDM2MiA0MjMiLz48cGF0aCBkPSJNMzggNDM4UTEyMCA0MTMgMjAwIDQzOFQzNjIgNDM4Ii8+PHBhdGggZD0iTTM4IDQ1M1ExMjAgNDI4IDIwMCA0NTNUMzYyIDQ1MyIvPjxwYXRoIGQ9Ik03MiAzNjZRMTM0IDM0NSAxNzEgMzY4TTIzMCAzNjdRMjc2IDM0NCAzMjkgMzYyTTE4MCAzNjdWMzE1TTIyMiAzNjdWMzI2Ii8+PC9nPjwvc3ZnPg==","orient":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjYTg1NTMyIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNmMmQ3YTIiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyZDdhMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojYTg1NTMyIj48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzMTkiIHI9Ijc1IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTQwIDQ0NEwxNzYgMzI0SDIyNUwzNjAgNDQ0TTExMyA0NDRMMTg1IDMyN00yOTAgNDQ0TDIxNCAzMjdNNzggNDE1SDMyMk0xMjEgMzgzSDI3OU0xNTUgMzU0SDI0NCIvPjxwYXRoIGQ9Ik03OSA0NDRWMzMxTTMyMSA0NDRWMzMxTTczIDMzMUg4NU0zMTUgMzMxSDMyNyIvPjwvZz48L3N2Zz4=","rebecca":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNmIzYzU3Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNmMWM5YWUiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YxYzlhZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNmIzYzU3Ij48Y2lyY2xlIGN4PSIyMDAiIGN5PSIzMjQiIHI9Ijk0IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTg4IDQ0MVYzMzhMMTE0IDMxNUwxNDEgMzM4VjQ0MU0xNDUgNDQxVjM1OUwyMDAgMzE1TDI1NSAzNTlWNDQxTTI2MCA0NDFWMzM4TDI4NiAzMTVMMzEyIDMzOFY0NDFNNzcgNDQxSDMyNCIvPjxwYXRoIGQ9Ik0xODAgNDQxVjM5MVEyMDAgMzY1IDIyMCAzOTFWNDQxTTEwMSAzNTdIMTI1TTI3NCAzNTdIMjk4TTE3NyAzNjBIMjIzIi8+PC9nPjwvc3ZnPg==","rook":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjM2I1MTQ0Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNlZGRhYWIiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VkZGFhYiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojM2I1MTQ0Ij48cGF0aCBkPSJNMTQzIDQ0M0gyNTdMMjQyIDQxNEgxNThaTTE2OSA0MTNMMTc1IDM0OEgyMjVMMjMxIDQxM00xNDggMzQ4SDI1MlYzMTNIMjI4VjMzMkgyMTNWMzEzSDE4N1YzMzJIMTcyVjMxM0gxNDhaIi8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMzU5IiByPSIxMDUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNOTAgNDU3SDMxMCIvPjwvZz48L3N2Zz4=","shadow-wind":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNzk1ZDM5Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNlOWQyYTYiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U5ZDJhNiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNzk1ZDM5Ij48cGF0aCBkPSJNODUgNDUwVjI5MlEyMDAgMjAwIDMxNSAyOTJWNDUwIi8+PHBhdGggZD0iTTEwNCA0NTBWMzEwUTIwMCAyMzIgMjk2IDMxMFY0NTAiLz48cGF0aCBkPSJNMTIzIDQ1MFYzMjhRMjAwIDI2NCAyNzcgMzI4VjQ1MCIvPjxwYXRoIGQ9Ik0yMDAgMzA2VjQ1MU0xNTkgNDQxVjM1MkgxODhWNDQxTTIxMSA0NDFWMzMzSDI0MFY0NDEiLz48cGF0aCBkPSJNMTcyIDM2M1Y0MjZNMjI0IDM0N1Y0MjZNMTAyIDQ1N0gyOTgiLz48L2c+PC9zdmc+","sharp":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjMjQ0OTRkIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNjOGQ5YmEiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4ZDliYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojMjQ0OTRkIj48cGF0aCBkPSJNNzkgNDUxTDMxMCAyNzRNMTEzIDQ2NkwzNDQgMjg5TTc2IDM4MUwxODAgNDUwTTEyNCAzNDFMMjI4IDQxME0xNzIgMzAxTDI3NiAzNzAiLz48cGF0aCBkPSJNMTUxIDQyN1ExMjEgMzY2IDg5IDMzN00yMTggMzcxUTI2MCAzNTcgMjg1IDMxNyIvPjwvZz48L3N2Zz4=","six-crows":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxpZ2h0IiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9Ii4xMiIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9InBhcGVyIiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjQ1IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTMiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTYwIiBmaWxsPSIjNTgzZDQ4Ii8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjbGlnaHQpIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcGFwZXIpIi8+PHBhdGggZD0iTTE2IDBWNTYwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMCAwVjU2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjEyIi8+PHBhdGggZD0iTTM4IDU3SDM2Mk0zOCA1MDZIMzYyIiBzdHJva2U9IiNkOWMyYjIiIG9wYWNpdHk9Ii4zNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q5YzJiMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43IiBzdHlsZT0iLS1iZzojNTgzZDQ4Ij48cGF0aCBkPSJNMjAwIDQyMEM5NCAzODYgNjIgMjg3IDkxIDI2MUwxODIgMzYzQzE4MiAzMzcgMTc4IDMwNCAxODUgMjg5TDIwMCAzMDZMMjE1IDI4OUMyMjIgMzA0IDIxOCAzMzcgMjE4IDM2M0wzMDkgMjYxQzMzOCAyODcgMzA2IDM4NiAyMDAgNDIwWiIvPjxwYXRoIGQ9Ik0xMTIgMjg5TDE3MSAzNzRNOTggMzE5TDE2OSAzOTFNMjg4IDI4OUwyMjkgMzc0TTMwMiAzMTlMMjMxIDM5MU0xODAgNDExTDE2NiA0NDJNMjIwIDQxMUwyMzQgNDQyIi8+PC9nPjwvc3ZnPg=="};
 
-// Source: desk-bookshop.mjs
-__modules["desk-bookshop.mjs"] = (() => {
-// Original, local artwork. Abstract books explain the process, not model results.
-const bookBridgePaths='<path d="M6 31V11c10-3 18 1 18 8v21C20 33 13 30 6 31Z"/><path d="M42 31V11c-10-3-18 1-18 8v21c4-7 11-10 18-9Z"/><path d="M6 31c8-7 28-7 36 0M24 19v21"/>';
-const bookBridgeMark=`<svg class="brand-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${bookBridgePaths}</svg>`;
-const shopBrand=`${bookBridgeMark}<span class="brand-name">TasteBridge</span>`;
-
-function convergenceArt(){
- return `<figure class="convergence-art taste-flow" role="img" aria-labelledby="convergence-title convergence-desc"><figcaption class="sr-only"><span id="convergence-title">Reader 1 plus Reader 2 leads to a shared shortlist</span><span id="convergence-desc">Each reader chooses five favorites. The shared shortlist has five suggestions, with a reason for each reader. This is a process illustration, not a recommendation.</span></figcaption><div class="flow-diagram" aria-hidden="true"><div class="flow-inputs"><div class="flow-reader reader-a">${bookBridgeMark}<div><strong>Reader 1</strong><span>5 favorites</span></div></div><span class="flow-plus">+</span><div class="flow-reader reader-b">${bookBridgeMark}<div><strong>Reader 2</strong><span>5 favorites</span></div></div></div><svg class="flow-connector" viewBox="0 0 400 32" fill="none"><path d="M92 0v8c0 5 4 8 9 8h91" stroke="#466e87"/><path d="M308 0v8c0 5-4 8-9 8h-91" stroke="#82647c"/><path d="M192 16h16m-8 0v14m-4-4 4 4 4-4" stroke="#315d4f" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="flow-shortlist"><div class="flow-output-title">${bookBridgeMark}<strong>Shared shortlist</strong></div><p>5 suggestions.<br>A reason for each reader.</p></div></div></figure>`;
-}
-
-// These are the returned candidates, not an invented illustrative recommendation.
-function returnedShelfHTML(results,paintBook){
- if(!results.length)return '';
- return `<div class="returned-shelf" aria-hidden="true"><span class="returned-shelf-line"></span>${results.slice(0,5).map((result,i)=>`<span class="returned-book" style="--book-order:${i};--arrival-x:${i<2?-24:i>2?24:0}px">${paintBook(result.book,{compact:true})}</span>`).join('')}<span class="shelf-bridge-foot"></span></div>`;
-}
-
-function welcomeHTML({engaged=false,api=false,fixture=false}={}){
- if(engaged)return `<section class="working-intro"><div><h1 id="page-title" tabindex="-1">Make room for both tastes.</h1><p>Five favorites each. Take turns on this device.</p></div><button class="quiet" data-shop-action="how">How it works</button></section>`;
- return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button><button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button></div><p class="hero-footnote">Two readers, one device. ${fixture?'You’re exploring a 52-book sample model.':api?'Search the connected catalogue.':'An illustrative 23-book frontend demo.'}</p></div>${convergenceArt()}</section>`;
-}
-function howItWorksHTML(){return `<details id="how-it-works" class="how-it-works"><summary>How TasteBridge works</summary><ol><li><span class="how-number">1</span><div><h2>Bring your favorites</h2><p>Take turns choosing five books each on this device. It’s fine to pick the same book.</p></div></li><li><span class="how-number">2</span><div><h2>Find common ground</h2><p>Compare five suggestions and the reference book for each reader. Model similarities aren’t promises of enjoyment.</p></div></li><li><span class="how-number">3</span><div><h2>Choose together</h2><p>Mark each reader’s interest, then confirm a shared choice. Anonymous feedback is a separate, optional action.</p></div></li></ol></details>`;}
-
-function startBookshopEffects({window:win=window,document:doc=document}={}){
- let scheduled=false;
- const update=()=>{scheduled=false;const max=Math.max(1,doc.documentElement.scrollHeight-win.innerHeight);doc.documentElement.classList.toggle('shop-scrolled',win.scrollY>12);doc.documentElement.style.setProperty('--reading-progress',String(Math.min(1,Math.max(0,win.scrollY/max))));};
- const onScroll=()=>{if(!scheduled){scheduled=true;win.requestAnimationFrame(update);}};
- win.addEventListener('scroll',onScroll,{passive:true});update();
- return ()=>win.removeEventListener('scroll',onScroll);
-}
-
-return { "bookBridgePaths": bookBridgePaths, "bookBridgeMark": bookBridgeMark, "shopBrand": shopBrand, "convergenceArt": convergenceArt, "returnedShelfHTML": returnedShelfHTML, "welcomeHTML": welcomeHTML, "howItWorksHTML": howItWorksHTML, "startBookshopEffects": startBookshopEffects };
-})();
-
 // Source: shared/catalog.mjs
 __modules["shared/catalog.mjs"] = (() => {
 // A small, hand-curated UI fixture. These tags are not Goodreads data or model output.
@@ -2084,6 +2296,106 @@ function sessionFromURL({api=false}={}){
 function seedQuery(a,b,mode='least-misery',{api=false}={}){return new URLSearchParams({a:api?JSON.stringify(a):a.join(','),b:api?JSON.stringify(b):b.join(','),mode,...(api?{api:'1'}:{})}).toString();}
 
 return { "CATALOG": CATALOG, "byId": byId, "TAGS": TAGS, "DEMO": DEMO, "cosine": cosine, "profile": profile, "validateSeeds": validateSeeds, "recommend": recommend, "evidence": evidence, "topTags": topTags, "project": project, "sessionFromURL": sessionFromURL, "seedQuery": seedQuery };
+})();
+
+// Source: shared/ui.mjs
+__modules["shared/ui.mjs"] = (() => {
+const { byId, TAGS, topTags } = __modules["shared/engine.mjs"];
+
+const $=(s,p=document)=>p.querySelector(s);
+const $$=(s,p=document)=>[...p.querySelectorAll(s)];
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=(type)=>({menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4 10-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',star:'<path d="m12 3 2.8 6 6.2.9-4.5 4.3 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.9l6.2-.9Z"/>',volume:'<path d="M4 9h4l5-4v14l-5-4H4ZM17 8c2 2 2 6 0 8M20 5c4 4 4 10 0 14"/>',moon:'<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/>',map:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',reset:'<path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/>'}[type]||'');
+const svg=(type)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icon(type)}</svg>`;
+const brand=`<span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>TasteBridge</span>`;
+function bookTile(book,{selected=false,compact=false}={}){
+ const coverArt=__covers[book.id];
+ const art=book.source==='api'?book.coverUrl:coverArt;
+ const style=`--book:${book.color};--cover-art:${art?`url(${JSON.stringify(art)})`:'none'}`;
+ return `<span class="book-object ${compact?'compact':''}" data-cover="${escape(book.id)}" style="${escape(style)}"><span class="book-top">${escape(book.year??'')}</span><span class="book-title">${escape(book.title)}</span><span class="book-author">${escape(book.author)}</span>${selected?`<span class="book-check">${svg('check')}</span>`:''}</span>`;
+}
+function seedSlots(ids,reader){
+ return Array.from({length:5},(_,i)=>ids[i]?`<button class="seed-slot filled" data-remove="${ids[i]}" aria-label="Remove ${escape(byId(ids[i]).title)} from Reader ${reader==='a'?'1':'2'}">${bookTile(byId(ids[i]),{compact:true})}<span class="slot-remove">${svg('close')}</span></button>`:`<span class="seed-slot vacant"><span>0${i+1}</span>${svg('plus')}</span>`).join('');
+}
+function reasonHTML(result,reader){const r=result.reasons[reader],number=reader==='a'?'1':'2';return `<div class="reason reader-${reader}"><div class="reason-head"><span class="reader-symbol">${number}</span><span>For Reader ${number}</span></div><p>${escape(r.text)}</p></div>`;}
+function fitText(value){return value>=.7?'More shared themes':value>=.5?'Some shared themes':'Fewer shared themes';}
+function resultHTML(result,index,votes={}){
+ return `<div class="detail-header"><span class="eyebrow">PICK 0${index+1}</span><h2>${escape(result.book.title)}</h2><p>${escape(result.book.author)} · ${result.book.year}</p></div><div class="reasons">${reasonHTML(result,'a')}${reasonHTML(result,'b')}</div><div class="votes-block"><h3>Would you read this together?</h3>${['a','b'].map((r,i)=>`<div class="vote-row" role="group" aria-label="Reader ${i+1}'s interest"><span>Reader ${i+1}</span><button data-vote="${r}:yes" aria-pressed="${votes[r]==='yes'}" class="${votes[r]==='yes'?'chosen':''}">Interested</button><button data-vote="${r}:no" aria-pressed="${votes[r]==='no'}" class="${votes[r]==='no'?'chosen':''}">Pass</button></div>`).join('')}<p class="vote-state" aria-live="polite">${votes.a==='yes'&&votes.b==='yes'?'Both interested. Confirm together when you are ready.':votes.a==='no'||votes.b==='no'?'Keep exploring the other books.':'Share your interest, then decide together.'}</p></div>`;
+}
+function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3500);}
+function bindDialog(dialog,onClose){
+ dialog.addEventListener('click',e=>{if(e.target===dialog){dialog.close();onClose?.();}});
+ dialog.addEventListener('cancel',onClose||(()=>{}));
+ dialog.addEventListener('close',()=>requestAnimationFrame(()=>{
+  const id=dialog.dataset.bookId;
+  if(id)$$('[data-result]').find(node=>node.dataset.result===id)?.focus({preventScroll:true});
+ }));
+}
+function motionPreference(){let m=matchMedia('(prefers-reduced-motion: reduce)').matches;try{m=localStorage.getItem('tastebridge-motion')==='off'||m;}catch{}return m;}
+function setMotion(reduced){document.documentElement.classList.toggle('reduce-motion',reduced);try{localStorage.setItem('tastebridge-motion',reduced?'off':'on');}catch{}}
+function makeRecorder(variant){
+ const start=performance.now();let events=[];
+ return {record(name,details={}){events.push({event:name,time_ms:Math.round(performance.now()-start),...details});},download(){const report={variant,fixture:'manual-tags-v1',only_this_tab:true,events};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`tastebridge-${variant}-session.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}};
+}
+
+return { "$": $, "$$": $$, "escape": escape, "icon": icon, "svg": svg, "brand": brand, "bookTile": bookTile, "seedSlots": seedSlots, "reasonHTML": reasonHTML, "fitText": fitText, "resultHTML": resultHTML, "toast": toast, "bindDialog": bindDialog, "motionPreference": motionPreference, "setMotion": setMotion, "makeRecorder": makeRecorder };
+})();
+
+// Source: desk-bookshop.mjs
+__modules["desk-bookshop.mjs"] = (() => {
+const { DEMO, byId } = __modules["shared/engine.mjs"];
+
+const { bookTile, escape } = __modules["shared/ui.mjs"];
+
+// Original, local artwork. Abstract books explain the process, not model results.
+const bookBridgePaths='<path d="M6 31V11c10-3 18 1 18 8v21C20 33 13 30 6 31Z"/><path d="M42 31V11c-10-3-18 1-18 8v21c4-7 11-10 18-9Z"/><path d="M6 31c8-7 28-7 36 0M24 19v21"/>';
+const bookBridgeMark=`<svg class="brand-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${bookBridgePaths}</svg>`;
+const shopBrand=`${bookBridgeMark}<span class="brand-name">TasteBridge</span>`;
+
+function convergenceArt(){
+ return `<figure class="convergence-art taste-flow" role="img" aria-labelledby="convergence-title convergence-desc"><figcaption class="sr-only"><span id="convergence-title">Reader 1 plus Reader 2 leads to a shared shortlist</span><span id="convergence-desc">Each reader chooses five favorites. The shared shortlist has five suggestions, with a reason for each reader. This is a process illustration, not a recommendation.</span></figcaption><div class="flow-diagram" aria-hidden="true"><div class="flow-inputs"><div class="flow-reader reader-a">${bookBridgeMark}<div><strong>Reader 1</strong><span>5 favorites</span></div></div><span class="flow-plus">+</span><div class="flow-reader reader-b">${bookBridgeMark}<div><strong>Reader 2</strong><span>5 favorites</span></div></div></div><svg class="flow-connector" viewBox="0 0 400 32" fill="none"><path d="M92 0v8c0 5 4 8 9 8h91" stroke="#466e87"/><path d="M308 0v8c0 5-4 8-9 8h-91" stroke="#82647c"/><path d="M192 16h16m-8 0v14m-4-4 4 4 4-4" stroke="#315d4f" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="flow-shortlist"><div class="flow-output-title">${bookBridgeMark}<strong>Shared shortlist</strong></div><p>5 suggestions.<br>A reason for each reader.</p></div></div></figure>`;
+}
+
+// These are the returned candidates, not an invented illustrative recommendation.
+function returnedShelfHTML(results,paintBook){
+ if(!results.length)return '';
+ return `<div class="returned-shelf" aria-hidden="true"><span class="returned-shelf-line"></span>${results.slice(0,5).map((result,i)=>`<span class="returned-book" style="--book-order:${i};--arrival-x:${i<2?-24:i>2?24:0}px">${paintBook(result.book,{compact:true})}</span>`).join('')}<span class="shelf-bridge-foot"></span></div>`;
+}
+
+function exampleShelvesHTML(){
+ const shelves=[['a','Fantasy'],['b','Mystery']];
+ return `<figure class="example-spread"><figcaption>From the example shelves</figcaption><div class="example-jackets">${shelves.map(([reader,genre],i)=>{
+  const book=byId(DEMO[reader][0]);
+  return `<div class="example-favorite reader-${reader}"><span class="jacket-art" aria-hidden="true">${bookTile(book,{compact:true})}</span><span class="example-reader">Reader ${i+1} · ${genre}</span><strong>${escape(book.title)}</strong></div>`;
+ }).join('')}</div></figure>`;
+}
+
+function welcomeHTML({engaged=false,api=false,fixture=false,showcase=false,loadingExample=false,exampleFailed=false,connecting=false,disconnected=false}={}){
+ if(engaged)return `<section class="working-intro"><div><h1 id="page-title" tabindex="-1">Make room for both tastes.</h1><p>Five favorites each. Take turns on this device.</p></div><button class="quiet" data-shop-action="how">How it works</button></section>`;
+ if(!api&&!showcase&&!connecting&&!disconnected)return `<section class="shop-hero sample-entry" aria-labelledby="page-title"><div class="hero-copy"><p class="sample-edition">Offline sample · 23 books</p><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>See where a fantasy shelf meets a mystery shelf, or take turns picking five favorites each.</p><div class="hero-actions"><button id="offline-example" class="primary">Try the example pair</button><button id="shop-start" class="secondary">Choose your own books</button></div></div>${exampleShelvesHTML()}</section>`;
+ let context='Two readers, one device. An illustrative 23-book frontend demo.';
+ if(api) context='Two readers, one device. Search the connected catalogue.';
+ if(fixture) context='Two readers, one device. You’re exploring a 52-book sample model.';
+ if(connecting) context='Connecting to the book catalogue…';
+ if(disconnected) context='The book catalogue is unavailable. Use Retry connection below.';
+ if(showcase){
+  context='Five Christie mysteries for one reader. Five Tolkien adventures for the other. Find their shared reads in the 5,000-book Goodreads catalogue.';
+  if(loadingExample) context='Loading both example shelves…';
+  if(exampleFailed) context='The example shelves could not be loaded. Try again or choose your own books.';
+ }
+ return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button>${showcase?'<button id="showcase-pair" class="secondary" aria-describedby="example-context">Try Christie + Tolkien</button>':'<button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button>'}</div><p class="hero-footnote" id="example-context" role="status">${context}</p></div>${convergenceArt()}</section>`;
+}
+function howItWorksHTML(){return `<details id="how-it-works" class="how-it-works"><summary>How TasteBridge works</summary><ol><li><span class="how-number">1</span><div><h2>Bring your favorites</h2><p>Take turns choosing five books each on this device. It’s fine to pick the same book.</p></div></li><li><span class="how-number">2</span><div><h2>Find common ground</h2><p>Compare five suggestions and the reference book for each reader. Model similarities aren’t promises of enjoyment.</p></div></li><li><span class="how-number">3</span><div><h2>Choose together</h2><p>Mark each reader’s interest, then confirm a shared choice. Anonymous feedback is a separate, optional action.</p></div></li></ol></details>`;}
+
+function startBookshopEffects({window:win=window,document:doc=document}={}){
+ let scheduled=false;
+ const update=()=>{scheduled=false;const max=Math.max(1,doc.documentElement.scrollHeight-win.innerHeight);doc.documentElement.classList.toggle('shop-scrolled',win.scrollY>12);doc.documentElement.style.setProperty('--reading-progress',String(Math.min(1,Math.max(0,win.scrollY/max))));};
+ const onScroll=()=>{if(!scheduled){scheduled=true;win.requestAnimationFrame(update);}};
+ win.addEventListener('scroll',onScroll,{passive:true});update();
+ return ()=>win.removeEventListener('scroll',onScroll);
+}
+
+return { "bookBridgePaths": bookBridgePaths, "bookBridgeMark": bookBridgeMark, "shopBrand": shopBrand, "convergenceArt": convergenceArt, "returnedShelfHTML": returnedShelfHTML, "welcomeHTML": welcomeHTML, "howItWorksHTML": howItWorksHTML, "startBookshopEffects": startBookshopEffects };
 })();
 
 // Source: ../api/client.mjs
@@ -2344,6 +2656,17 @@ class LatestRequests{
 }
 
 const API_SAMPLE={a:['w_1001','w_1002','w_1003','w_1004','w_1005'],b:['w_2001','w_2002','w_2003','w_2004','w_2005']};
+// Only the two shelves are preset. The connected backend supplies every result.
+const showcasePair = {
+ a: ['3038872', '2285570', '3366260', '1073110', '3038762'],
+ b: ['1540236', '3204327', '2963845', '2964424', '4733799']
+};
+function connectedExample(health) {
+ if (health?.modelVersion === 'sample-shelf-toy-v1') return API_SAMPLE;
+ if (health?.modelVersion === 'b2-als-gr-317756d1a1ad' && health.numBooks === 5000 &&
+     health.artifactFingerprint === 'cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164') return showcasePair;
+ return null;
+}
 class ApiDesk{
  constructor(baseUrl,{client}={}){this.client=client||new TasteBridgeClient({baseUrl});this.requests=new LatestRequests();}
  health(){return this.requests.run('health',signal=>this.client.health({signal}));}
@@ -2367,66 +2690,26 @@ class ApiDesk{
  feedback(action){return this.client.feedback(action);}
 }
 
-return { "LatestRequests": LatestRequests, "API_SAMPLE": API_SAMPLE, "ApiDesk": ApiDesk };
-})();
-
-// Source: shared/ui.mjs
-__modules["shared/ui.mjs"] = (() => {
-const { byId, TAGS, topTags } = __modules["shared/engine.mjs"];
-
-const $=(s,p=document)=>p.querySelector(s);
-const $$=(s,p=document)=>[...p.querySelectorAll(s)];
-const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const icon=(type)=>({menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4 10-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',star:'<path d="m12 3 2.8 6 6.2.9-4.5 4.3 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.9l6.2-.9Z"/>',volume:'<path d="M4 9h4l5-4v14l-5-4H4ZM17 8c2 2 2 6 0 8M20 5c4 4 4 10 0 14"/>',moon:'<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/>',map:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',reset:'<path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/>'}[type]||'');
-const svg=(type)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icon(type)}</svg>`;
-const brand=`<span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>TasteBridge</span>`;
-function bookTile(book,{selected=false,compact=false}={}){
- const coverArt=__covers[book.id];
- const art=book.source==='api'?book.coverUrl:coverArt;
- const style=`--book:${book.color};--cover-art:${art?`url(${JSON.stringify(art)})`:'none'}`;
- return `<span class="book-object ${compact?'compact':''}" data-cover="${escape(book.id)}" style="${escape(style)}"><span class="book-top">${escape(book.year??'')}</span><span class="book-title">${escape(book.title)}</span><span class="book-author">${escape(book.author)}</span>${selected?`<span class="book-check">${svg('check')}</span>`:''}</span>`;
-}
-function seedSlots(ids,reader){
- return Array.from({length:5},(_,i)=>ids[i]?`<button class="seed-slot filled" data-remove="${ids[i]}" aria-label="Remove ${escape(byId(ids[i]).title)} from Reader ${reader==='a'?'1':'2'}">${bookTile(byId(ids[i]),{compact:true})}<span class="slot-remove">${svg('close')}</span></button>`:`<span class="seed-slot vacant"><span>0${i+1}</span>${svg('plus')}</span>`).join('');
-}
-function reasonHTML(result,reader){const r=result.reasons[reader],number=reader==='a'?'1':'2';return `<div class="reason reader-${reader}"><div class="reason-head"><span class="reader-symbol">${number}</span><span>For Reader ${number}</span></div><p>${escape(r.text)}</p></div>`;}
-function fitText(value){return value>=.7?'More shared themes':value>=.5?'Some shared themes':'Fewer shared themes';}
-function resultHTML(result,index,votes={}){
- return `<div class="detail-header"><span class="eyebrow">PICK 0${index+1}</span><h2>${escape(result.book.title)}</h2><p>${escape(result.book.author)} · ${result.book.year}</p></div><div class="reasons">${reasonHTML(result,'a')}${reasonHTML(result,'b')}</div><div class="votes-block"><h3>Would you read this together?</h3>${['a','b'].map((r,i)=>`<div class="vote-row" role="group" aria-label="Reader ${i+1}'s interest"><span>Reader ${i+1}</span><button data-vote="${r}:yes" aria-pressed="${votes[r]==='yes'}" class="${votes[r]==='yes'?'chosen':''}">Interested</button><button data-vote="${r}:no" aria-pressed="${votes[r]==='no'}" class="${votes[r]==='no'?'chosen':''}">Pass</button></div>`).join('')}<p class="vote-state" aria-live="polite">${votes.a==='yes'&&votes.b==='yes'?'Both interested. Confirm together when you are ready.':votes.a==='no'||votes.b==='no'?'Keep exploring the other books.':'Share your interest, then decide together.'}</p></div>`;
-}
-function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3500);}
-function bindDialog(dialog,onClose){
- dialog.addEventListener('click',e=>{if(e.target===dialog){dialog.close();onClose?.();}});
- dialog.addEventListener('cancel',onClose||(()=>{}));
- dialog.addEventListener('close',()=>requestAnimationFrame(()=>{
-  const id=dialog.dataset.bookId;
-  if(id)$$('[data-result]').find(node=>node.dataset.result===id)?.focus({preventScroll:true});
- }));
-}
-function motionPreference(){let m=matchMedia('(prefers-reduced-motion: reduce)').matches;try{m=localStorage.getItem('tastebridge-motion')==='off'||m;}catch{}return m;}
-function setMotion(reduced){document.documentElement.classList.toggle('reduce-motion',reduced);try{localStorage.setItem('tastebridge-motion',reduced?'off':'on');}catch{}}
-function makeRecorder(variant){
- const start=performance.now();let events=[];
- return {record(name,details={}){events.push({event:name,time_ms:Math.round(performance.now()-start),...details});},download(){const report={variant,fixture:'manual-tags-v1',only_this_tab:true,events};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`tastebridge-${variant}-session.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}};
-}
-
-return { "$": $, "$$": $$, "escape": escape, "icon": icon, "svg": svg, "brand": brand, "bookTile": bookTile, "seedSlots": seedSlots, "reasonHTML": reasonHTML, "fitText": fitText, "resultHTML": resultHTML, "toast": toast, "bindDialog": bindDialog, "motionPreference": motionPreference, "setMotion": setMotion, "makeRecorder": makeRecorder };
+return { "LatestRequests": LatestRequests, "API_SAMPLE": API_SAMPLE, "connectedExample": connectedExample, "ApiDesk": ApiDesk };
 })();
 
 // Source: desk-decision.mjs
 __modules["desk-decision.mjs"] = (() => {
 // A keeps opinions and the explicit joint decision in the current tab only.
-const VOTE_OPTIONS=[['yes','Interested'],['no','Pass'],['unsure','Not sure']];
+const VOTE_OPTIONS=[['yes','Interested'],['no','Not interested'],['unsure','Not sure']];
 const voteLabel=value=>VOTE_OPTIONS.find(([key])=>key===value)?.[1]||'No response yet';
 const bothWilling=(votes={})=>votes.a==='yes'&&votes.b==='yes';
 
 function clearDecision(state){
- state.votes={};state.choice=null;state.deferred=false;
+ state.votes={};state.choice=null;state.deferred=false;state.voteUndo=null;
 }
 function voteFor(state,id,reader,value){
  if(!['a','b'].includes(reader)||!VOTE_OPTIONS.some(([key])=>key===value))throw new Error('Invalid reader or interest.');
  if(!state.results.some(result=>result.book.id===id))throw new Error('Choose from the current five recommendations.');
  if(!Object.hasOwn(state.votes,id))Object.defineProperty(state.votes,id,{value:{},writable:true,enumerable:true,configurable:true});
+ const before=state.votes[id][reader]??null;
+ if(before===value)return false;
+ state.voteUndo={id,reader,before,after:value,wasChosen:state.choice===id,wasDeferred:state.deferred===true};
  state.votes[id][reader]=value;state.deferred=false;
  const revoked=state.choice===id&&!bothWilling(state.votes[id]);
  if(revoked)state.choice=null;
@@ -2434,11 +2717,58 @@ function voteFor(state,id,reader,value){
 }
 function confirmChoice(state,id){
  if(!state.results.some(result=>result.book.id===id)||!bothWilling(state.votes[id]))return false;
- state.choice=id;state.deferred=false;return true;
+ state.choice=id;state.deferred=false;state.voteUndo=null;return true;
 }
-function deferChoice(state){state.choice=null;state.deferred=true;}
+function deferChoice(state){state.choice=null;state.deferred=true;state.voteUndo=null;}
 
-return { "VOTE_OPTIONS": VOTE_OPTIONS, "voteLabel": voteLabel, "bothWilling": bothWilling, "clearDecision": clearDecision, "voteFor": voteFor, "confirmChoice": confirmChoice, "deferChoice": deferChoice };
+// The receipt stores only one changed reader and enough state to reverse that
+// action. A later explicit joint decision supersedes it.
+function validVoteUndo(change, ids, votes, choice) {
+ if (!change || !ids.includes(change.id) || !['a','b'].includes(change.reader)) return null;
+ const {id, reader, before, after, wasChosen, wasDeferred} = change;
+ const valid = value => VOTE_OPTIONS.some(([key]) => key === value);
+ if ((before !== null && !valid(before)) || !valid(after) || before === after ||
+     typeof wasChosen !== 'boolean' || typeof wasDeferred !== 'boolean' ||
+     !Object.hasOwn(votes,id) || votes[id][reader] !== after || choice === id) return null;
+ if (wasChosen && (choice != null || wasDeferred || !bothWilling({...votes[id], [reader]:before}))) return null;
+ if (wasDeferred && choice != null) return null;
+ return {id, reader, before, after, wasChosen, wasDeferred};
+}
+
+function undoReaderVote(state) {
+ const change = validVoteUndo(state.voteUndo, state.results.map(result => result.book.id), state.votes, state.choice);
+ state.voteUndo = null;
+ if (!change) return null;
+ const {id,reader,before} = change;
+ if (before === null) delete state.votes[id][reader];
+ else state.votes[id][reader] = before;
+ if (!Object.keys(state.votes[id]).length) delete state.votes[id];
+ if (change.wasChosen) state.choice = id;
+ state.deferred = change.wasDeferred;
+ state.selected = id;
+ return change;
+}
+
+function nextReader(votes = {}) {
+ return votes.a && !votes.b ? 'b' : 'a';
+}
+
+// A pass advances through the remaining books in rank order, never silently
+// wrapping from the last page back to a title the readers have already seen.
+function turnOutcome(state, id) {
+ const pair = state.votes[id] || {};
+ if (!pair.a || !pair.b) return {kind:'handoff', reader:nextReader(pair)};
+ if (bothWilling(pair)) return {kind:'confirm'};
+ if (pair.a !== 'no' && pair.b !== 'no') return {kind:'hold'};
+ const index = state.results.findIndex(result => result.book.id === id);
+ const next = state.results.slice(index+1).find(({book}) => {
+  const votes = Object.hasOwn(state.votes, book.id) ? state.votes[book.id] : {};
+  return !votes.a || !votes.b;
+ });
+ return next ? {kind:'advance', id:next.book.id} : {kind:'shortlist'};
+}
+
+return { "VOTE_OPTIONS": VOTE_OPTIONS, "voteLabel": voteLabel, "bothWilling": bothWilling, "clearDecision": clearDecision, "voteFor": voteFor, "confirmChoice": confirmChoice, "deferChoice": deferChoice, "validVoteUndo": validVoteUndo, "undoReaderVote": undoReaderVote, "nextReader": nextReader, "turnOutcome": turnOutcome };
 })();
 
 // Source: desk-galaxy.mjs
@@ -2905,7 +3235,7 @@ function readingShelf(ids,reader){
 function catalogueSelection(book,a,b,reader){
  const current=reader==='a'?a:b,other=reader==='a'?b:a,selected=current.includes(book.id),otherSelected=other.includes(book.id);
  const otherReader=reader==='a'?'b':'a';
- return {selected,label:selected?'Selected':otherSelected?`${readerName(otherReader)} picked this`:book.source==='api'?'Pick this book':book.kind==='mystery'?'Mystery':book.kind==='fantasy'?'Fantasy':'Fantasy / Mystery',ariaLabel:`${selected?'Remove':'Add'} ${book.title} ${selected?'from':'to'} ${readerName(reader)} favorites${otherSelected?`; also picked by ${readerName(otherReader)}`:''}`};
+ return {selected,label:selected?`On ${readerName(reader)}’s shelf`:otherSelected?`${readerName(otherReader)} picked this`:book.source==='api'?'Pick this book':book.kind==='mystery'?'Mystery':book.kind==='fantasy'?'Fantasy':'Fantasy / Mystery',ariaLabel:`${selected?'Remove':'Add'} ${book.title} ${selected?'from':'to'} ${readerName(reader)} favorites${otherSelected?`; also picked by ${readerName(otherReader)}`:''}`};
 }
 function shortlistCardHTML(result,index,{votes={},selected=false,chosen=false,api=false}={}){
  const responses=['a','b'].filter(reader=>votes[reader]);
@@ -2922,8 +3252,149 @@ function readerEvidenceHTML(result,reader,favorites,exploration,{includeReason=t
 return { "readerName": readerName, "readingShelf": readingShelf, "catalogueSelection": catalogueSelection, "shortlistCardHTML": shortlistCardHTML, "readerEvidenceHTML": readerEvidenceHTML };
 })();
 
+// Source: desk-turn-card.mjs
+__modules["desk-turn-card.mjs"] = (() => {
+const { bookTile, escape, motionPreference, svg } = __modules["shared/ui.mjs"];
+
+const { readerConnection } = __modules["desk-interactions.mjs"];
+
+const { readerName } = __modules["desk-presentation.mjs"];
+
+const { bothWilling, voteLabel } = __modules["desk-decision.mjs"];
+
+function shelfEvidence(result, reader, favorites) {
+ const {seed, sharedTags} = readerConnection(result, reader, favorites);
+ const sameAuthor = result.reasons[reader].sameAuthor === true;
+ const tags = sharedTags.map(label=>`<span>${escape(label)}</span>`).join('');
+ return `<section class="turn-source reader-${reader}" aria-label="${readerName(reader)} connection">
+  <p class="turn-source-label"><span class="reader-line" aria-hidden="true"></span>${readerName(reader)}’s shelf</p>
+  <h3>${escape(seed.title)}</h3><p class="turn-source-author">${escape(seed.author)}</p>
+  ${sameAuthor ? `<p class="turn-source-author">${escape(result.book.author)} wrote one of these favorites.</p>` : ''}
+  <p class="turn-tags"><small>Shared shelves</small>${tags || 'None in this explanation'}</p>
+ </section>`;
+}
+
+function voteReceiptHTML(state) {
+ const change = state.voteUndo;
+ const result = change && state.results.find(({book})=>book.id===change.id);
+ if (!result) return '';
+ const who = readerName(change.reader), title = escape(result.book.title);
+ return `<div class="vote-receipt"><span><strong>${who}: ${voteLabel(change.after)}</strong> · ${title}${change.wasChosen?' · Shared choice cleared':''}</span>
+  <button type="button" data-undo-vote aria-label="Undo ${who}’s response to ${title}">${svg('reset')}Undo</button></div>`;
+}
+
+function turnCardHTML(state, result, active) {
+ const {book} = result;
+ const pair = Object.hasOwn(state.votes,book.id) ? state.votes[book.id] : {};
+ const chosen = state.choice === book.id, mutual = bothWilling(pair), answered = Boolean(pair.a && pair.b);
+ const who = readerName(active);
+ const prompt = chosen ? 'Chosen together' : mutual ? 'You both want to read this.' : who + (answered ? '’s response' : '’s turn');
+ const readerButtons = ['a','b'].map(reader=>{
+  const response = pair[reader] ? voteLabel(pair[reader]) : active===reader ? 'Your turn' : 'Up next';
+  return `<button type="button" class="turn-reader reader-${reader}" data-turn-reader="${reader}"
+   aria-label="Edit ${readerName(reader)}’s response: ${response}" aria-pressed="${reader===active}">
+   <i aria-hidden="true"></i>${readerName(reader)} <span>${response}</span></button>`;
+ }).join('');
+ const options = [['no','←','Not interested'],['unsure','','Not sure'],['yes','→','Interested']];
+ const buttons = options.map(([value,arrow,label])=>
+  `<button type="button" class="turn-vote v-${value}" data-vote="${active}:${value}" aria-label="${who}: ${label}"
+   aria-pressed="${pair[active]===value}">${value==='no'?`<i aria-hidden="true">${arrow}</i>`:''}${label}${value==='yes'?`<i aria-hidden="true">${arrow}</i>`:''}</button>`
+ ).join('');
+ return `<div class="turn-stage">
+  <article id="turn-card" class="turn-card" aria-labelledby="detail-title">
+   <div class="turn-diagram" role="group" aria-label="Why this book connects both readers">
+    ${shelfEvidence(result,'a',state.a)}
+    <span class="turn-link from-a" aria-hidden="true"></span>
+    <header class="turn-book"><div class="turn-jacket" aria-hidden="true">${bookTile(book,{compact:true})}</div>
+     <h2 id="detail-title" tabindex="-1">${escape(book.title)}</h2>
+     <p>${escape(book.author)}${book.year==null?'':` · ${escape(book.year)}`}</p></header>
+    <span class="turn-link from-b" aria-hidden="true"></span>
+    ${shelfEvidence(result,'b',state.b)}
+   </div>
+   <div class="turn-response"><div class="turn-caption">
+    <h3 id="turn-prompt" tabindex="-1">${prompt}</h3>
+    <div class="turn-readers" role="group" aria-label="Reader responding">${readerButtons}</div>
+   </div><div class="turn-actions" role="group" aria-label="${who}’s response">${buttons}</div>
+   <div class="turn-choice" ${mutual?'':'hidden'}>${chosen
+    ? '<button id="return-to-shortlist" class="primary">Back to shortlist</button>'
+    : '<button id="confirm-choice" class="primary">Choose this book together</button>'}</div></div>
+   <span class="drag-cue drag-no" aria-hidden="true">← Not interested</span>
+   <span class="drag-cue drag-yes" aria-hidden="true">Interested →</span>
+  </article>
+  <span class="turn-wisps" aria-hidden="true"><i></i><i></i><i></i></span>
+ </div>`;
+}
+
+const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+const pose = (x,angle=0,y=0) => `translate(${x}px,${y}px) rotate(${angle}deg)`;
+
+// Buttons and disclosures retain native activation, text inputs and vertical
+// scrolling never cast votes. Pointer and button decisions use the same handler.
+function bindTurnDrag(card, onVote, busy) {
+ let start = null, dx = 0;
+ const threshold = () => clamp(card.clientWidth * .11,58,96);
+ function reset() {
+  const pointer = start?.pointer;
+  start = null; dx = 0;
+  delete card.dataset.drag;
+  card.style.removeProperty('transform');
+  if (pointer != null && card.hasPointerCapture(pointer)) card.releasePointerCapture(pointer);
+ }
+ card.onpointerdown = event => {
+  if (busy() || start || !event.isPrimary || event.button !== 0 ||
+      event.target.closest('button,a,summary,input,select') || !matchMedia('(min-width: 761px)').matches) return;
+  start = {x:event.clientX,y:event.clientY,pointer:event.pointerId};
+  card.setPointerCapture(event.pointerId);
+ };
+ card.onpointermove = event => {
+  if (event.pointerId !== start?.pointer) return;
+  dx = event.clientX - start.x;
+  if (Math.abs(event.clientY-start.y)>Math.abs(dx)+8) { reset(); return; }
+  if (Math.abs(dx)<5) { delete card.dataset.drag; card.style.removeProperty('transform'); return; }
+  card.dataset.drag = dx>0?'yes':'no';
+  if (!motionPreference()) card.style.transform = pose(clamp(dx*.40,-58,58),clamp(dx*.018,-4,4));
+ };
+ card.onpointerup = event => {
+  if (event.pointerId !== start?.pointer) return;
+  const distance = event.clientX-start.x, previousPose = card.style.transform;
+  const horizontal = Math.abs(distance)>Math.abs(event.clientY-start.y);
+  const accepted = horizontal && Math.abs(distance)>=threshold();
+  reset();
+  if (accepted) onVote(distance>0?'yes':'no',previousPose);
+  else if (previousPose && card.animate && !motionPreference()) card.animate([{transform:previousPose},{transform:pose(0)}],{duration:135});
+ };
+ card.onpointercancel = reset;
+ card.onlostpointercapture = () => { if (start) reset(); };
+}
+
+async function animateCardVote(card, vote, leaving, fromPose='') {
+ if (motionPreference() || !card.animate) return;
+ const sign = vote==='yes'?1:-1;
+ const frames = leaving ? [
+  {transform:fromPose || pose(0),opacity:1,offset:0},
+  {transform:pose(sign*24,sign*1.5),opacity:1,offset:.36},
+  {transform:pose(sign*Math.min(card.clientWidth*.45,250),sign*5,8),opacity:0,offset:1}
+ ] : [
+  {transform:fromPose || pose(0)},
+  {transform:vote==='unsure'?pose(0,0,3):pose(sign*19,sign*1.2),offset:.40},
+  {transform:pose(0)}
+ ];
+ const stage = card.parentElement;
+ if (leaving) stage.dataset.trail = sign<0?'left':'right';
+ try {
+  await card.animate(frames,{duration:leaving?330:190,easing:'cubic-bezier(.22,.64,.32,1)',fill:'forwards'}).finished;
+ } finally {
+  delete stage.dataset.trail;
+ }
+}
+
+return { "animateCardVote": animateCardVote, "voteReceiptHTML": voteReceiptHTML, "turnCardHTML": turnCardHTML, "bindTurnDrag": bindTurnDrag };
+})();
+
 // Source: desk-session.mjs
 __modules["desk-session.mjs"] = (() => {
+const { validVoteUndo } = __modules["desk-decision.mjs"];
+
 // A Reading Desk session belongs to this origin and tab, never to an account.
 // Browser-restored tabs may retain sessionStorage, so expire after 24 idle hours.
 // Only allowlisted IDs and decision state are stored; no queries or book data.
@@ -2965,6 +3436,7 @@ function parseDeskSession(raw,{api=false,now=Date.now(),knownId=()=>true}={}){
  const snapshot={a:[...a],b:[...b],mode:saved.mode,reader:saved.reader,stage:saved.stage,view:saved.view,
   modelVersion:saved.modelVersion,artifactFingerprint:api?saved.artifactFingerprint??null:null,candidates:[...saved.candidates],votes:changed?{}:safeVotes,
   choice:changed?null:saved.choice,selected:saved.selected,deferred:changed?false:saved.deferred,samplePair:saved.samplePair,delivery:api&&!changed?delivery.map(({id,status})=>({id,status})):[]};
+ snapshot.voteUndo = changed ? null : validVoteUndo(saved.voteUndo, snapshot.candidates, snapshot.votes, snapshot.choice);
  return {snapshot,reason:changed?'missing':'restored'};
 }
 
@@ -2977,20 +3449,22 @@ function deskSessionSnapshot(state,{api=false,modelVersion=null,artifactFingerpr
  const votes=Object.fromEntries(Object.entries(state.votes).filter(([id])=>candidates.includes(id))
   .map(([id,answers])=>[id,Object.fromEntries(['a','b'].filter(reader=>['yes','no','unsure'].includes(answers[reader])).map(reader=>[reader,answers[reader]]))]));
  const choice=candidates.includes(state.choice)&&votes[state.choice]?.a==='yes'&&votes[state.choice]?.b==='yes'?state.choice:null;
+ const voteUndo=validVoteUndo(state.voteUndo,candidates,votes,choice);
  return {schema:SESSION_SCHEMA,scope:api?'api':'static',savedAt:now,a:[...state.a],b:[...state.b],
   mode:state.mode,reader:state.reader,stage:state.stage,view:state.view,modelVersion:api?modelVersion:null,artifactFingerprint:api&&verifiedFingerprint(artifactFingerprint)?artifactFingerprint:null,
-  candidates,votes,choice,selected:candidates.includes(state.selected)?state.selected:null,deferred:state.deferred===true,samplePair:state.samplePair===true,...(delivery.length?{delivery}:{})};
+  candidates,votes,choice,selected:candidates.includes(state.selected)?state.selected:null,deferred:state.deferred===true,samplePair:state.samplePair===true,...(voteUndo?{voteUndo}:{}),...(delivery.length?{delivery}:{})};
 }
 
 function restoreDeskDecision(state,snapshot,{api=false,modelVersion=null,artifactFingerprint=null}={}){
  const verifiedModel=snapshot.modelVersion!==null&&snapshot.modelVersion===modelVersion&&verifiedFingerprint(snapshot.artifactFingerprint)&&verifiedFingerprint(artifactFingerprint)&&snapshot.artifactFingerprint===artifactFingerprint;
  const compatible=samePicks(state,snapshot)&&state.mode===snapshot.mode&&(!api||verifiedModel);
- if(!compatible){state.votes={};state.choice=null;state.deferred=false;state.feedback={};return {restored:false,changed:true};}
+ if(!compatible){state.votes={};state.choice=null;state.deferred=false;state.feedback={};state.voteUndo=null;return {restored:false,changed:true};}
  const ids=new Set(state.results.map(result=>result.book.id));
  if(api)state.feedback=Object.fromEntries((snapshot.delivery??[]).filter(item=>ids.has(item.id)).map(({id,status})=>[JSON.stringify([modelVersion,artifactFingerprint,id]),status]));
  state.votes=Object.fromEntries(Object.entries(snapshot.votes).filter(([id])=>ids.has(id)).map(([id,answers])=>[id,{...answers}]));
  state.choice=ids.has(snapshot.choice)&&state.votes[snapshot.choice]?.a==='yes'&&state.votes[snapshot.choice]?.b==='yes'?snapshot.choice:null;
  state.deferred=state.choice===null&&snapshot.deferred;
+ state.voteUndo=validVoteUndo(snapshot.voteUndo,[...ids],state.votes,state.choice);
  if(ids.has(snapshot.selected))state.selected=snapshot.selected;
  return {restored:true,changed:snapshot.choice!==state.choice||Object.keys(snapshot.votes).some(id=>!ids.has(id))};
 }
@@ -3043,17 +3517,76 @@ function matchesBookSearch(book,query){
 return { "normalizedBookSearch": normalizedBookSearch, "matchesBookSearch": matchesBookSearch };
 })();
 
+// Source: desk-pair-review.mjs
+__modules["desk-pair-review.mjs"] = (() => {
+const { escape, bookTile, reasonHTML } = __modules["shared/ui.mjs"];
+
+const { VOTE_OPTIONS, bothWilling } = __modules["desk-decision.mjs"];
+
+const { readerName } = __modules["desk-presentation.mjs"];
+
+const responses=new Set(VOTE_OPTIONS.map(([value])=>value));
+const opinions=(votes,id)=>Object.hasOwn(votes,id)?votes[id]:{};
+function reviewProgress(results,votes={}){
+ const progress={a:0,b:0,mutual:[],needs:[]};
+ for(const {book} of results){
+  const pair=opinions(votes,book.id);
+  for(const reader of ['a','b'])if(responses.has(pair[reader]))progress[reader]++;
+  if(bothWilling(pair))progress.mutual.push(book.id);
+  if(!responses.has(pair.a)||!responses.has(pair.b))progress.needs.push(book.id);
+ }
+ return progress;
+}
+function reconcileComparison(ids,results){
+ const available=new Set(results.map(result=>result.book.id));
+ return [...new Set(ids)].filter(id=>available.has(id)).slice(0,2);
+}
+function toggleComparison(ids,id,results){
+ const current=reconcileComparison(ids,results);
+ if(!results.some(result=>result.book.id===id))return {ids:current,status:'unavailable'};
+ if(current.includes(id))return {ids:current.filter(value=>value!==id),status:'removed'};
+ if(current.length===2)return {ids:current,status:'full'};
+ return {ids:[...current,id],status:'added'};
+}
+function visibleReviews(results,votes,filter='all'){
+ const progress=reviewProgress(results,votes);
+ const ids=filter==='mutual'?progress.mutual:filter==='needs'?progress.needs:null;
+ return ids?results.filter(result=>ids.includes(result.book.id)):results;
+}
+function pairReviewHTML(results,votes,filter='all',receipt=''){
+ const progress=reviewProgress(results,votes),count=results.length;
+ return `<section class="pair-review" aria-label="Review together"><div class="pair-review-intro"><div><h2>Find a book you both want</h2><p>Open a book to respond, or add two to compare.</p></div><button id="review-next" class="primary">${progress.needs.length?'Review next book':'Revisit a book'}</button></div><div class="pair-review-progress" aria-label="Reader responses">${['a','b'].map(reader=>`<span class="reader-${reader}">${readerName(reader)} <strong>${progress[reader]}/${count}</strong> responded</span>`).join('')}</div><div class="pair-review-filters" role="group" aria-label="Filter your shortlist">${[['all',`All ${count}`],['mutual',`Both interested ${progress.mutual.length}`],['needs',`Needs responses ${progress.needs.length}`]].map(([value,label])=>`<button data-review-filter="${value}" aria-pressed="${filter===value}">${label}</button>`).join('')}</div>${receipt}</section>`;
+}
+function comparisonTrayHTML(ids,results){
+ const selected=reconcileComparison(ids,results).map(id=>results.find(result=>result.book.id===id));
+ if(!selected.length)return results.length>=2?'<div class="comparison-start"><button id="compare-leading" class="secondary">Compare the top two books</button><p class="comparison-hint">Or add any two from the list.</p></div>':'';
+ return `<section class="comparison-tray" aria-label="Your comparison"><div><strong>${selected.length}/2 books to compare</strong><div class="comparison-picks">${selected.map(result=>`<button data-compare-remove="${escape(result.book.id)}" aria-label="Remove ${escape(result.book.title)} from comparison">${escape(result.book.title)} <span aria-hidden="true">×</span></button>`).join('')}</div></div><div class="comparison-tray-actions"><button id="open-comparison" class="primary" ${selected.length===2?'':'disabled'}>${selected.length===2?'Compare these books':'Add one more book'}</button><button id="clear-comparison" class="quiet">Clear</button></div></section>`;
+}
+function comparisonHTML(ids,results,votes={},choice=null,activeBook=null){
+ const selected=reconcileComparison(ids,results).map(id=>results.find(result=>result.book.id===id));
+ if(selected.length!==2)return '<p>These books are no longer both in your shortlist. Close this comparison and choose two current books.</p>';
+ const active=selected.find(result=>result.book.id===activeBook)||selected[0];
+ const switcher=`<div class="comparison-switcher" role="group" aria-label="Book to read in detail">${selected.map(({book},i)=>`<button data-compare-switch="${escape(book.id)}" aria-controls="comparison-book-${i}" aria-pressed="${book.id===active.book.id}">${escape(book.title)}</button>`).join('')}</div>`;
+ return switcher+`<div class="pair-comparison-grid">${selected.map((result,i)=>{
+  const id=result.book.id,pair=opinions(votes,id),chosen=choice===id;
+  return `<article id="comparison-book-${i}" class="pair-comparison-book" data-active="${id===active.book.id}" aria-label="Compare ${escape(result.book.title)}"><header class="comparison-book-header"><span class="comparison-cover" aria-hidden="true">${bookTile(result.book,{compact:true})}</span><div><h3>${escape(result.book.title)}</h3><p>${escape(result.book.author)}</p></div></header>${['a','b'].map(reader=>`<section class="comparison-reader reader-${reader}">${reasonHTML(result,reader)}<label><span>${readerName(reader)}’s response</span><select data-compare-vote="${escape(id)}" data-review-reader="${reader}" aria-label="${readerName(reader)} interest in ${escape(result.book.title)}"><option value="" disabled ${pair[reader]?'':'selected'}>Choose a response</option>${VOTE_OPTIONS.map(([value,label])=>`<option value="${value}" ${pair[reader]===value?'selected':''}>${label}</option>`).join('')}</select></label></section>`).join('')}<div class="comparison-choice"><p role="status">${chosen?'Chosen together.':bothWilling(pair)?'Both readers are interested. Ready to choose?':pair.a==='yes'&&!pair.b?'Reader 2, would you read this too?':pair.b==='yes'&&!pair.a?'Reader 1, would you read this too?':'Each reader can respond above.'}</p><button class="primary" data-compare-choose="${escape(id)}" aria-label="Choose ${escape(result.book.title)} together" ${chosen||!bothWilling(pair)?'disabled':''}>${chosen?'Chosen together':'Choose this book together'}</button>${chosen?'<button id="see-saved-choice" class="secondary">See our shared pick</button>':''}</div></article>`;
+ }).join('')}</div>`;
+}
+
+return { "reviewProgress": reviewProgress, "reconcileComparison": reconcileComparison, "toggleComparison": toggleComparison, "visibleReviews": visibleReviews, "pairReviewHTML": pairReviewHTML, "comparisonTrayHTML": comparisonTrayHTML, "comparisonHTML": comparisonHTML };
+})();
+
 // Source: app.mjs
 __modules["app.mjs"] = (() => {
-const { shopBrand, bookBridgeMark, welcomeHTML, howItWorksHTML, startBookshopEffects, returnedShelfHTML } = __modules["desk-bookshop.mjs"];
+const { shopBrand, welcomeHTML, howItWorksHTML, startBookshopEffects, returnedShelfHTML } = __modules["desk-bookshop.mjs"];
 
 const { CATALOG, DEMO, byId, recommend, sessionFromURL, seedQuery } = __modules["shared/engine.mjs"];
 
 const { enableApiCatalogue } = __modules["shared/catalog.mjs"];
 
-const { ApiDesk, API_SAMPLE } = __modules["desk-api.mjs"];
+const { ApiDesk, API_SAMPLE, connectedExample } = __modules["desk-api.mjs"];
 
-const { $, $$, escape, svg, bookTile, reasonHTML, bindDialog, toast, makeRecorder, motionPreference, setMotion } = __modules["shared/ui.mjs"];
+const { $, $$, escape, svg, bookTile, bindDialog, toast, makeRecorder, motionPreference, setMotion } = __modules["shared/ui.mjs"];
 
 const { DeskGalaxy } = __modules["desk-galaxy.mjs"];
 
@@ -3061,7 +3594,9 @@ const { reconcileRanking } = __modules["desk-ranking.mjs"];
 
 const { installBridge } = __modules["shared/bridge.mjs"];
 
-const { VOTE_OPTIONS, voteLabel, bothWilling, clearDecision, voteFor, confirmChoice, deferChoice } = __modules["desk-decision.mjs"];
+const { bothWilling, clearDecision, voteFor, confirmChoice, deferChoice, nextReader, turnOutcome, undoReaderVote } = __modules["desk-decision.mjs"];
+
+const { turnCardHTML, voteReceiptHTML, bindTurnDrag, animateCardVote } = __modules["desk-turn-card.mjs"];
 
 const { readingShelf, readerName, catalogueSelection, readerEvidenceHTML, shortlistCardHTML } = __modules["desk-presentation.mjs"];
 
@@ -3070,6 +3605,8 @@ const { themeFavorites, favoriteReferences, shortlistText, copyShortlistText, sa
 const { createDeskSessionStore, restoreDeskDecision } = __modules["desk-session.mjs"];
 
 const { matchesBookSearch } = __modules["desk-search.mjs"];
+
+const { reviewProgress, visibleReviews, toggleComparison, reconcileComparison, pairReviewHTML, comparisonTrayHTML, comparisonHTML } = __modules["desk-pair-review.mjs"];
 
 document.documentElement.dataset.embedded=String(window.parent!==window);
 const apiMode=new URLSearchParams(location.search).get('api')==='1';
@@ -3082,8 +3619,8 @@ let pendingRecovery=recovery.snapshot;
 let sessionNotice={invalid:'The saved session could not be restored. Choose favorites to begin.',expired:'Your saved session expired after 24 hours. Start a new pair.',missing:'Some saved books are unavailable. Your other favorites are kept.'}[recovery.reason]||'';
 const input=pendingRecovery||sessionFromURL({api:apiMode});
 const findData=(attribute,value,root=document)=>$$(`[${attribute}]`,root).find(node=>node.getAttribute(attribute)===value)||null;
-let searchTimer,connectionEpoch=0;
-const state={...input,reader:'a',stage:'select',view:new URLSearchParams(location.search).get('view')==='map'?'map':'shortlist',query:'',filter:'all',mode:input.mode,results:[],selected:null,votes:{},choice:null,deferred:false,undo:null,handoff:'',exploration:null,samplePair:false,shopStarted:false,pending:false,picking:false,searchBusy:false,searchError:'',searchResults:[],requestError:'',requestedMode:input.mode,galaxy:null,topShelves:null,modelVersion:null,artifactFingerprint:null,feedback:{}};
+let searchTimer,connectionEpoch=0,exampleFailed=false;
+const state={comparison:[],comparisonStamp:null,reviewFilter:'all',...input,reader:'a',stage:'select',view:new URLSearchParams(location.search).get('view')==='map'?'map':'shortlist',query:'',filter:'all',mode:input.mode,results:[],selected:null,votes:{},choice:null,deferred:false,undo:null,handoff:'',exploration:null,samplePair:false,shopStarted:false,pending:false,picking:false,searchBusy:false,searchError:'',searchResults:[],requestError:'',requestedMode:input.mode,galaxy:null,topShelves:null,modelVersion:null,artifactFingerprint:null,feedback:{}};
 if(pendingRecovery){state.reader=input.reader;state.view=input.view;state.samplePair=input.samplePair;}
 if(recovery.reason==='url'){
  // Consume incoming shelf parameters once; later refreshes recover this tab's
@@ -3097,6 +3634,8 @@ const motionTimers=new WeakMap();
 let shelvesOpen=!compactViewport.matches;
 let resultMap,pageObserver,detailObserver,lastDetailTrigger,explorerTrigger,shelfObserver,sampleTrigger;
 let detailMode='recommendation';
+let turnReader='a', turnInFlight=null;
+let comparisonBook=null,focusSharedPick=false;
 compactViewport.addEventListener('change',event=>{shelvesOpen=!event.matches;const shelves=$('#selected-shelves');if(shelves)shelves.open=shelvesOpen;});
 if(!apiMode){
  if(state.a.length===5&&state.b.length===5){state.stage=pendingRecovery?.stage||'results';state.results=recommend(state.a,state.b,state.mode);state.selected=state.results[0]?.book.id??null;}
@@ -3127,9 +3666,10 @@ function finishSessionRecovery(){
  else if(!sessionNotice)sessionNotice=state.choice?'Your favorites and shared choice were restored.':'Your saved favorites were restored.';
 }
 function startOver(){
+ exampleFailed=false;
  for(const lane of ['health','recommend','search','favorites','pick'])api?.requests.cancel(lane);
  ++connectionEpoch;clearTimeout(searchTimer);pendingRecovery=null;sessionStore.clear();
- Object.assign(state,{a:[],b:[],reader:'a',stage:'select',view:'shortlist',query:'',filter:'all',mode:'least-misery',requestedMode:'least-misery',results:[],selected:null,votes:{},choice:null,deferred:false,undo:null,handoff:'',exploration:null,samplePair:false,shopStarted:false,pending:false,picking:false,searchBusy:false,searchError:'',searchResults:[],requestError:'',galaxy:null,topShelves:null,modelVersion:null,artifactFingerprint:null,feedback:{}});
+ Object.assign(state,{comparison:[],comparisonStamp:null,reviewFilter:'all',voteUndo:null,a:[],b:[],reader:'a',stage:'select',view:'shortlist',query:'',filter:'all',mode:'least-misery',requestedMode:'least-misery',results:[],selected:null,votes:{},choice:null,deferred:false,undo:null,handoff:'',exploration:null,samplePair:false,shopStarted:false,pending:false,picking:false,searchBusy:false,searchError:'',searchResults:[],requestError:'',galaxy:null,topShelves:null,modelVersion:null,artifactFingerprint:null,feedback:{}});
  sessionNotice='Your saved books and shared choice were cleared.';apiConnection.pending=false;apiConnection.error='';
  try{const url=new URL(location.href);for(const key of ['a','b','mode','view'])url.searchParams.delete(key);history.replaceState(history.state,'',url);}catch{sessionNotice+=' Clear the book selections from the link before reopening it.';}
  render();window.scrollTo({top:0,behavior:'instant'});titleFocus();
@@ -3138,9 +3678,9 @@ function startOver(){
 
 function header(){
  const ready=state.a.length===5&&state.b.length===5;
- return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="/a/?v=20261122.1&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
+ return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="/a/?v=20261201.1&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
 }
-function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="/b/?v=20261122.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="/a/?api=0">Use offline demo</a>':''}</div></footer>`;}
+function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="/b/?v=20261201.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="/a/?api=0">Use offline demo</a>':''}</div></footer>`;}
 function connectionHTML(){
  if(!apiMode)return '';
  if(apiConnection.pending)return '<div class="api-status" role="status"><span class="loading-dot" aria-hidden="true"></span>Connecting to the book catalogue…</div>';
@@ -3153,7 +3693,7 @@ function requestStatusHTML(){
 }
 function applyBusyState(){
  const busy=apiConnection.pending||state.pending||state.picking;
- $$('[data-book],[data-remove],[data-add-reader],[data-clear-reader],[data-reader],[data-step],[data-filter],[data-search-author],#retry-search,#clear-search,#shop-start,#nav-results,#undo-selection,#demo,#sample-inline,#pair-next').forEach(button=>{if(busy)button.disabled=true;});
+ $$('[data-book],[data-remove],[data-add-reader],[data-clear-reader],[data-reader],[data-step],[data-filter],[data-search-author],#retry-search,#clear-search,#shop-start,#offline-example,#showcase-pair,#nav-results,#undo-selection,#demo,#sample-inline,#pair-next,#mobile-continue,#mobile-review-shelves').forEach(button=>{if(busy)button.disabled=true;});
  $('#search')?.toggleAttribute('disabled',busy);
  if($('#nav-results'))$('#nav-results').disabled=busy||state.a.length!==5||state.b.length!==5;
  $$('[data-shop-action="results"]').forEach(button=>button.disabled=busy||state.a.length!==5||state.b.length!==5);
@@ -3186,17 +3726,31 @@ function revealItems(nodes,context,root=null){
  return observer;
 }
 function render(){
+ turnInFlight=null;
  persistSession();
  pageObserver?.disconnect();detailObserver?.disconnect();shelfObserver?.disconnect();resultMap?.destroy();resultMap=null;
  document.documentElement.dataset.shopStage=state.stage;
- $('#app').innerHTML=header()+`<main id="main-content" class="desk-main" tabindex="-1">${state.stage==='select'?welcomeHTML({engaged:state.shopStarted||state.a.length>0||state.b.length>0,api:apiMode,fixture:apiConnection.health?.modelVersion==='sample-shelf-toy-v1'})+howItWorksHTML():''}<nav class="journey-progress" aria-label="Your shared reading journey">${journeyProgressHTML()}</nav><div class="session-recovery"><p id="session-status" role="status">${escape(sessionStatus())}</p><button id="start-over" class="quiet" ${state.a.length||state.b.length?'':'hidden'}>Start over</button></div>${connectionHTML()}${requestStatusHTML()}${state.stage==='select'?selectHTML():resultsHTML()}${footer()}</main><dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><button class="close-dialog" aria-label="Close book details">${svg('close')}</button><div id="detail-body"></div></dialog><dialog id="sample-dialog" class="flow-dialog" aria-labelledby="sample-title"><h2 id="sample-title">Try a sample pair?</h2><p>This replaces the favorites you have chosen with an example pair for exploring the demo.</p><div class="flow-actions"><button id="keep-favorites" class="secondary">Keep my books</button><button id="use-sample-pair" class="primary">Use sample pair</button></div></dialog><dialog id="start-over-dialog" class="flow-dialog" aria-labelledby="start-over-title"><h2 id="start-over-title">Start a new pair?</h2><p>This clears both readers’ favorites, interests and shared choice saved in this tab.</p><div class="flow-actions"><button id="keep-session" class="secondary">Keep my books</button><button id="clear-session" class="primary">Clear and start over</button></div></dialog>`;
+ $('#app').innerHTML=header()+`<main id="main-content" class="desk-main" tabindex="-1">${state.stage==='select'?welcomeHTML({engaged:state.shopStarted||state.a.length>0||state.b.length>0,api:apiMode,fixture:apiConnection.health?.modelVersion==='sample-shelf-toy-v1',showcase:showcaseAvailable(),loadingExample:state.picking,exampleFailed,connecting:apiConnection.pending,disconnected:Boolean(apiConnection.error)})+howItWorksHTML():''}<nav class="journey-progress" aria-label="Your shared reading journey">${journeyProgressHTML()}</nav><div class="session-recovery"><p id="session-status" role="status">${escape(sessionStatus())}</p><button id="start-over" class="quiet" ${state.a.length||state.b.length?'':'hidden'}>Start over</button></div>${connectionHTML()}${requestStatusHTML()}${state.stage==='select'?selectHTML():resultsHTML()}${footer()}</main><dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><button class="close-dialog" aria-label="Close book details">${svg('close')}</button><div id="detail-body"></div></dialog><dialog id="comparison-dialog" class="pair-comparison-dialog" aria-labelledby="comparison-title"><header class="comparison-dialog-heading"><div><h2 id="comparison-title" tabindex="-1">Weigh two shared reads</h2><p>Read both reasons. Mark each reader’s interest, then choose a book together.</p></div><button id="close-comparison" aria-label="Close comparison">${svg('close')}</button></header><div id="comparison-body"></div></dialog><dialog id="sample-dialog" class="flow-dialog" aria-labelledby="sample-title"><h2 id="sample-title">Try a sample pair?</h2><p>This replaces the favorites you have chosen with an example pair for exploring the demo.</p><div class="flow-actions"><button id="keep-favorites" class="secondary">Keep my books</button><button id="use-sample-pair" class="primary">Use sample pair</button></div></dialog><dialog id="start-over-dialog" class="flow-dialog" aria-labelledby="start-over-title"><h2 id="start-over-title">Start a new pair?</h2><p>This clears both readers’ favorites, interests and shared choice saved in this tab.</p><div class="flow-actions"><button id="keep-session" class="secondary">Keep my books</button><button id="clear-session" class="primary">Clear and start over</button></div></dialog>`;
  $$('a.project-link').forEach(link=>link.addEventListener('click',()=>{link.href=`/project/?${seedQuery(state.a,state.b,state.mode,{api:apiMode})}`;}));
  $('#nav-select').onclick=()=>{state.shopStarted=true;editPicks();focusCatalogueSearch();};
  $('#nav-results').onclick=()=>{if(state.stage==='results'){window.scrollTo({top:0,behavior:'instant'});titleFocus();return;}if(state.a.length!==5||state.b.length!==5)return;showResults();};
  const dialog=$('#detail-dialog');bindDialog(dialog);$('.close-dialog').onclick=()=>dialog.close();
- dialog.addEventListener('close',()=>{const trigger=lastDetailTrigger;state.exploration=null;requestAnimationFrame(()=>restoreDetailFocus(trigger));});
+ dialog.addEventListener('close',()=>{turnInFlight=null;const trigger=lastDetailTrigger;state.exploration=null;requestAnimationFrame(()=>restoreDetailFocus(trigger));});
  dialog.addEventListener('cancel',event=>{if(detailMode==='recommendation'&&state.exploration){event.preventDefault();closeExplorer();}});
  dialog.addEventListener('keydown',event=>{if(detailMode!=='recommendation'||state.exploration||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('input,textarea,select,button,a,summary,[contenteditable]'))return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();navigateCandidate(event.key==='ArrowLeft'?-1:1);}});
+ const comparisonDialog=$('#comparison-dialog');bindDialog(comparisonDialog);
+ comparisonDialog.addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return;
+  const controls=$$('button:not(:disabled),select:not(:disabled),a[href],[tabindex="0"]',comparisonDialog).filter(node=>!node.hidden&&node.getClientRects().length);
+  const first=controls[0],last=controls.at(-1),active=document.activeElement;
+  if(event.shiftKey&&(active===first||active===$('#comparison-title'))){event.preventDefault();last?.focus();}
+  else if(!event.shiftKey&&active===last){event.preventDefault();first?.focus();}
+ });
+ $('#close-comparison').onclick=()=>comparisonDialog.close();comparisonDialog.addEventListener('close',()=>requestAnimationFrame(()=>{
+  const target=focusSharedPick?$('#decision-heading'):$('#open-comparison')||$('#page-title');
+  if(focusSharedPick)target?.scrollIntoView({block:'center',behavior:'instant'});
+  target?.focus({preventScroll:true});focusSharedPick=false;
+ }));
  bindJourneyProgress();
  const sampleDialog=$('#sample-dialog');bindDialog(sampleDialog);$('#keep-favorites').onclick=()=>sampleDialog.close();$('#use-sample-pair').onclick=loadSamplePair;sampleDialog.addEventListener('close',()=>{if(sampleTrigger?.isConnected)sampleTrigger.focus({preventScroll:true});});
  const resetDialog=$('#start-over-dialog');bindDialog(resetDialog);$('#start-over').onclick=()=>{resetDialog.showModal();$('#keep-session').focus();};$('#keep-session').onclick=()=>resetDialog.close();$('#clear-session').onclick=startOver;resetDialog.addEventListener('close',()=>$('#start-over')?.focus({preventScroll:true}));
@@ -3209,6 +3763,8 @@ function syncMotionControl(){
  if(button){button.disabled=system;button.setAttribute('aria-pressed',String(reduced));button.textContent=system?'Reduced motion: system':`Reduce motion: ${reduced?'on':'off'}`;button.title=system?'Your system requests reduced motion':'';}
 }
 function bindBookshop(){
+ $('#offline-example')?.addEventListener('click',event=>requestSamplePair(event.currentTarget));
+ $('#showcase-pair')?.addEventListener('click',event=>requestSamplePair(event.currentTarget));
  $('#shop-start')?.addEventListener('click',()=>{state.shopStarted=true;render();focusCatalogueSearch({handoff:true});});
  $$('[data-shop-action]').forEach(button=>button.onclick=()=>{
   const action=button.dataset.shopAction;
@@ -3235,20 +3791,29 @@ function trackShelfHeight(){
  const measure=()=>document.documentElement.style.setProperty('--shelf-height',`${compactViewport.matches&&!$('.shop-hero')?Math.ceil(panel.getBoundingClientRect().height):0}px`);
  measure();if(typeof ResizeObserver==='function'){shelfObserver=new ResizeObserver(measure);shelfObserver.observe(panel);}
 }
+function showcaseAvailable(){
+ const pair=connectedExample(apiConnection.health);
+ return Boolean(apiMode && !apiConnection.pending && !apiConnection.error && pair && pair!==API_SAMPLE);
+}
 function requestSamplePair(trigger){
  if(state.a.length||state.b.length){sampleTrigger=trigger;$('#sample-dialog').showModal();$('#keep-favorites').focus();return;}
  loadSamplePair();
 }
 async function loadSamplePair(){
+ const sample=apiMode?connectedExample(apiConnection.health):DEMO;
+ if(!sample || state.picking || apiConnection.pending || apiConnection.error)return;
  pendingRecovery=null;
  if(apiMode){
-  if(apiConnection.health?.modelVersion!=='sample-shelf-toy-v1')return;
-  state.picking=true;state.searchError='';render();
-  try{await api.favorites(API_SAMPLE.a,API_SAMPLE.b);}
-  catch(error){if(error.name==='AbortError')return;state.picking=false;state.searchError=error.message;render();return;}
+  exampleFailed=false;state.picking=true;state.searchError='';render();
+  try{await api.favorites(sample.a,sample.b);}
+  catch(error){
+   if(error.name==='AbortError')return;
+   state.picking=false;
+   if(sample===API_SAMPLE)state.searchError=error.message;else exampleFailed=true;
+   render();$('#showcase-pair')?.focus({preventScroll:true});return;
+  }
   state.picking=false;
  }
- const sample=apiMode?API_SAMPLE:DEMO;
  state.a=[...sample.a];state.b=[...sample.b];state.samplePair=true;state.undo=null;state.exploration=null;state.handoff='';clearDecision(state);recorder.record('use_demo');await showResults();
 }
 
@@ -3267,8 +3832,10 @@ function selectHTML(){
  <div class="search-shell"><label class="search-field">${svg('search')}<span class="sr-only">Search by book title or author</span><input id="search" aria-describedby="selection-status" maxlength="100" type="search" placeholder="Search titles or authors" autocomplete="off" value="${escape(state.query)}"><kbd class="search-shortcut" aria-hidden="true">/</kbd></label><button id="clear-query" class="search-clear" aria-label="Clear search" ${state.query?'':'hidden'}>${svg('close')}</button></div>
  <div class="catalogue-toolbar"><div class="filter-list" role="group" aria-label="Book category" ${apiMode?'hidden':''}>${[['all','All books'],['fantasy','Fantasy'],['mystery','Mystery'],['bridge','Fantasy & mystery']].map(([id,name])=>`<button data-filter="${id}" class="${state.filter===id?'active':''}" aria-pressed="${state.filter===id}">${name}</button>`).join('')}</div><span id="catalogue-count" class="catalogue-count"></span><button id="demo" class="sample-button" ${apiMode&&apiConnection.health?.modelVersion!=='sample-shelf-toy-v1'?'hidden':''}>Try a sample pair ${svg('reset')}</button></div>
  <p id="catalogue-feedback" role="status"></p><div id="book-grid" class="book-grid"></div><p class="catalogue-footnote">${apiMode?'':'23-book sample catalogue. '}Both readers can choose the same book.</p>
- </section><aside class="pair-panel" aria-label="Selected favorites"><details id="selected-shelves" class="shelf-disclosure" ${shelvesOpen?'open':''}><summary><span>Your books</span><span class="shelf-counts">${shelfCountsHTML()}</span></summary><div class="shelf-content">${['a','b'].map(readerShelfHTML).join('')}<button id="undo-selection" class="quiet" ${state.undo?'':'hidden'}>Undo last change</button></div></details><button id="pair-next" class="pair-next" ${state[state.reader].length<5?'disabled':''}>${continueLabel()} <span aria-hidden="true">→</span></button></aside></div>`;
+ </section><aside class="pair-panel" aria-label="Selected favorites"><details id="selected-shelves" class="shelf-disclosure" ${shelvesOpen?'open':''}><summary><span>Your books</span><span class="shelf-counts">${shelfCountsHTML()}</span></summary><div class="shelf-content">${['a','b'].map(readerShelfHTML).join('')}<button id="undo-selection" class="quiet" ${state.undo?'':'hidden'}>Undo last change</button></div></details><button id="pair-next" class="pair-next" ${state[state.reader].length<5?'disabled':''}>${continueLabel()} <span aria-hidden="true">→</span></button></aside>${mobilePairActionsHTML()}</div>`;
 }
+function mobilePairActionsHTML(){return `<div class="mobile-pair-actions" aria-label="Pair selection actions"><button id="mobile-review-shelves"><span>Review your books</span><small>Reader 1 ${state.a.length}/5 · Reader 2 ${state.b.length}/5</small></button><button id="mobile-continue" class="primary" ${state[state.reader].length<5?'disabled':''}>${continueLabel()}</button></div>`;}
+function continuePair(){if(state.picking||state.pending||apiConnection.pending||state[state.reader].length<5)return;if(state.a.length===5&&state.b.length===5)showResults();else switchReader(state.reader==='a'?'b':'a',{handoff:true});}
 function shelfCountsHTML(){return ['a','b'].map((reader,index)=>`<span aria-label="${readerName(reader)} ${state[reader].length} of 5 books"><i aria-hidden="true">${index+1}</i>${state[reader].length}/5</span>`).join('');}
 function bookPickHTML(book){const view=catalogueSelection(book,state.a,state.b,state.reader);return `<button class="book-pick ${view.selected?'is-picked':''}" data-book="${escape(book.id)}" aria-label="${escape(view.ariaLabel)}" aria-pressed="${view.selected}">${bookTile(book,{selected:view.selected})}<span class="pick-metadata"><strong>${escape(book.title)}</strong><small>${escape(book.author)}${book.year==null?'':` · ${escape(book.year)}`}</small></span><span class="book-pick-note">${escape(view.label)}</span></button>`;}
 function renderBooks(){
@@ -3287,7 +3854,7 @@ function renderBooks(){
 function renderApiBooks(){
  const grid=$('#book-grid');if(!grid)return;
  const books=state.searchResults;
- $('#catalogue-count').textContent=state.query.trim()?`${books.length} ${books.length===1?'match':'matches'}${books.length===25?' shown':''}`:'';
+ $('#catalogue-count').textContent=state.searchBusy?'Searching…':state.searchError?'Search unavailable':state.query.trim()?`${books.length} ${books.length===1?'match':'matches'}${books.length===25?' shown':''}`:'';
  $('#catalogue-feedback').textContent=state.picking?'Adding your favorite…':'';
  grid.setAttribute('aria-busy',String(state.searchBusy));
  grid.innerHTML=state.searchBusy?'<div class="empty-message" role="status"><span class="loading-dot" aria-hidden="true"></span> Searching the catalogue…</div>':state.searchError?`<div class="empty-message api-error" role="status"><p>${escape(state.searchError)}</p><button id="retry-search" class="secondary">Retry search</button></div>`:books.length?books.map(bookPickHTML).join(''):state.query.trim()?'<div class="empty-message"><p>No books match that title or author.</p><button id="clear-search" class="secondary">Clear search</button></div>':`<div class="catalogue-start">${svg('search')}<h3>${state[state.reader].length?'Find another favorite':'Start with a favorite'}</h3><p>Search a title or author to add to your shelf.</p>${apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?`<div class="search-suggestions"><span>Try an author</span>${['Tolkien','Agatha Christie','Neil Gaiman'].map(author=>`<button data-search-author="${escape(author)}">${escape(author)}</button>`).join('')}</div>`:''}</div>`;
@@ -3327,14 +3894,33 @@ function syncSelectionChrome(){
  $('.shelf-counts').innerHTML=shelfCountsHTML();$('#selection-status').textContent=selectionStatus();$('#handoff-note').textContent=state.handoff;
  $('#nav-results').disabled=state.a.length!==5||state.b.length!==5;
  $('#pair-next').disabled=state[state.reader].length<5;$('#pair-next').innerHTML=`${continueLabel()} <span aria-hidden="true">→</span>`;$('#undo-selection').hidden=!state.undo;
- $('#other-version').href=`/b/?v=20261122.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`;
+ const mobile=$('#mobile-continue');if(mobile){mobile.disabled=state[state.reader].length<5;mobile.textContent=continueLabel();$('#mobile-review-shelves small').textContent=`Reader 1 ${state.a.length}/5 · Reader 2 ${state.b.length}/5`;}
+ $('#other-version').href=`/b/?v=20261201.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`;
  persistSession();
 }
 function updateShelf(reader){const summary=$(`.reader-summary.reader-${reader}`);$('.seed-slots',summary).innerHTML=readingShelf(state[reader],reader);bindShelf(summary);}
 function motionHook(node,name,duration=450){
  if(!node||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion'))return;
- clearTimeout(motionTimers.get(node));node.classList.remove('just-added','just-removed','detail-browse-next','detail-browse-prev','choice-arrived');
+ clearTimeout(motionTimers.get(node));node.classList.remove('just-added','just-removed','detail-browse-next','detail-browse-prev','choice-arrived','comparison-reveal','count-changed');
  void node.offsetWidth;node.classList.add(name);motionTimers.set(node,setTimeout(()=>{if(node.isConnected)node.classList.remove(name);motionTimers.delete(node);},duration));
+}
+function shelfArrival(reader,id,origin){
+ const shelf=$(`.reader-summary.reader-${reader}`),target=findData('data-remove',id,shelf)?.closest('.seed-slot');
+ motionHook(target,'just-added');
+ if(!origin||!target||compactViewport.matches||motionPreference())return;
+ const cover=$('.shelf-cover',target),end=cover?.getBoundingClientRect();
+ if(!end?.width||end.top<0||end.bottom>innerHeight||origin.bottom<0||origin.top>innerHeight)return;
+ const spine=document.createElement('span');
+ spine.className='shelf-transfer';spine.setAttribute('aria-hidden','true');
+ const x=end.left+end.width/2-9,y=end.top+end.height/2-15;
+ Object.assign(spine.style,{left:x+'px',top:y+'px',backgroundColor:byId(id).color});
+ document.body.append(spine);
+ const dx=origin.left+origin.width/2-x,dy=origin.top+origin.height/2-y;
+ const flight=spine.animate([
+  {transform:`translate(${dx}px,${dy}px) rotate(-7deg)`,opacity:.82},
+  {transform:'translate(0,0) rotate(0)',opacity:1}
+ ],{duration:270,easing:'cubic-bezier(.34,.1,.2,1)'});
+ flight.finished.then(()=>spine.remove(),()=>spine.remove());
 }
 function switchReader(reader,{handoff=false}={}){
  if(state.pending||state.picking||apiConnection.pending)return;
@@ -3370,16 +3956,18 @@ function bindSelect(){
  $$('[data-reader]').forEach(button=>button.onclick=()=>switchReader(button.dataset.reader));
  $$('[data-filter]').forEach(button=>button.onclick=()=>{state.filter=button.dataset.filter;syncFilters();renderBooks();});
  $$('.reader-summary').forEach(bindShelf);
- $('#undo-selection').onclick=()=>{const change=state.undo;if(!change)return;state[change.reader]=[...change.before];state.undo=null;invalidateInput();updateShelf(change.reader);syncSelectionChrome();syncCatalogueSelection();$('#selected-shelves summary').focus({preventScroll:true});toast('Last selection change undone.');};
- $('#pair-next').onclick=()=>{if(state.a.length===5&&state.b.length===5)showResults();else switchReader(state.reader==='a'?'b':'a',{handoff:true});};
+ $('#undo-selection').onclick=()=>{const change=state.undo;if(!change)return;const restored=change.before.find(id=>!state[change.reader].includes(id));state[change.reader]=[...change.before];state.undo=null;invalidateInput();updateShelf(change.reader);syncSelectionChrome();syncCatalogueSelection();if(restored)shelfArrival(change.reader,restored);motionHook($(`.reader-summary.reader-${change.reader} .summary-head strong span`),'count-changed',320);$('#selected-shelves summary').focus({preventScroll:true});toast('Last selection change undone.');};
+ $('#pair-next').onclick=continuePair;
+ $('#mobile-continue').onclick=continuePair;$('#mobile-review-shelves').onclick=()=>{shelvesOpen=true;$('#selected-shelves').open=true;const summary=$('#selected-shelves summary');summary.focus({preventScroll:true});summary.scrollIntoView({block:'center',behavior:'instant'});};
  $('#demo').onclick=event=>requestSamplePair(event.currentTarget);
  $('#clear-query').onclick=()=>clearCatalogueSearch();
 }
 function invalidateInput(){pendingRecovery=null;sessionNotice='';api?.requests.cancel('recommend');state.pending=false;state.requestError='';state.samplePair=false;clearDecision(state);state.results=[];state.selected=null;state.exploration=null;state.galaxy=null;state.topShelves=null;state.modelVersion=null;state.artifactFingerprint=null;}
-function changeFavorites(reader,ids){state.shopStarted=true;state.undo={reader,before:[...state[reader]]};state[reader]=[...ids];state.handoff='';invalidateInput();updateShelf(reader);syncSelectionChrome();syncCatalogueSelection();}
+function changeFavorites(reader,ids){state.shopStarted=true;state.undo={reader,before:[...state[reader]]};state[reader]=[...ids];state.handoff='';invalidateInput();updateShelf(reader);syncSelectionChrome();syncCatalogueSelection();motionHook($(`.reader-summary.reader-${reader} .summary-head strong span`),'count-changed',320);}
 async function toggleBook(id){
  if(state.picking)return;
  const ids=state[state.reader],wasSelected=ids.includes(id);
+ const origin=findData('data-book',id)?.querySelector('.book-object')?.getBoundingClientRect();
  if(apiMode&&!wasSelected){
   if(ids.length>=5){toast('You picked 5 books. Remove one to choose another.');return;}
   const reader=state.reader;state.picking=true;renderApiBooks();applyBusyState();
@@ -3390,13 +3978,14 @@ async function toggleBook(id){
  changeFavorites(state.reader,wasSelected?ids.filter(bookId=>bookId!==id):[...ids,id]);
  toast(`${wasSelected?'Removed':'Added'} ${byId(id).title}. ${readerName(state.reader)}: ${state[state.reader].length} of 5 favorites.`);
  motionHook(findData('data-book',id),wasSelected?'just-removed':'just-added');
- if(!wasSelected)motionHook(findData('data-remove',id,$(`.reader-summary.reader-${state.reader}`)),'just-added');
+ if(!wasSelected)shelfArrival(state.reader,id,origin);
  if(apiMode)findData('data-book',id)?.focus({preventScroll:true});
  recorder.record(wasSelected?'remove_seed':'add_seed',{reader:state.reader,count:state[state.reader].length});
 }
 async function showResults({mode=state.mode,rerank=false}={}){
  if(state.picking||apiConnection.pending)return;
  if(state.a.length!==5||state.b.length!==5){toast('Each reader needs 5 books.');return;}
+ if(rerank)state.voteUndo=null;
  const previous=new Map($$('.result-card[data-result]').map(card=>[card.dataset.result,card.getBoundingClientRect()]));
  if(!apiMode){
   const next=recommend(state.a,state.b,mode);
@@ -3423,10 +4012,11 @@ async function showResults({mode=state.mode,rerank=false}={}){
 
 function resultsHTML(){
  return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p></div><div class="result-options" id="result-options">${!state.pending?returnedShelfHTML(state.results,bookTile):''}<div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
- ${state.samplePair?'<p class="sample-pair-note">You’re exploring an example pair.</p>':''}<p id="copy-status" class="sr-only" role="status"></p><section id="copy-fallback" class="copy-fallback" hidden aria-label="Manual shortlist copy"><p id="copy-help">Select this text and copy it.</p><textarea id="shortlist-text" readonly rows="8" aria-label="Shortlist text to copy"></textarea><div><button id="select-copy-text" class="secondary">Select text</button><button id="close-copy-fallback" class="quiet">Close</button></div></section>
+ ${!apiMode?'<p class="sample-pair-note">Offline sample · 23 books. '+(state.samplePair?'These are the example shelves. Edit favorites to make them yours.':'These suggestions use your two shelves.')+'</p>':state.samplePair?'<p class="sample-pair-note">You’re exploring an example pair. Choose Edit favorites to make these shelves your own.</p>':''}<p id="copy-status" class="sr-only" role="status"></p><section id="copy-fallback" class="copy-fallback" hidden aria-label="Manual shortlist copy"><p id="copy-help">Select this text and copy it.</p><textarea id="shortlist-text" readonly rows="8" aria-label="Shortlist text to copy"></textarea><div><button id="select-copy-text" class="secondary">Select text</button><button id="close-copy-fallback" class="quiet">Close</button></div></section>
  <div id="decision-panel"></div>
  <section class="results-layout" aria-label="Recommendations" aria-busy="${state.pending}"><div class="results-toolbar"><div class="results-views" role="tablist" aria-label="Explore recommendations"><button id="view-shortlist" role="tab" data-results-view="shortlist" aria-controls="result-list" aria-selected="${state.view==='shortlist'}" tabindex="${state.view==='shortlist'?0:-1}">Shortlist <span>${state.results.length}</span></button><button id="view-map" role="tab" data-results-view="map" aria-controls="taste-map-panel" aria-selected="${state.view==='map'}" tabindex="${state.view==='map'?0:-1}" ${state.pending||!state.results.length?'disabled':''}><span aria-hidden="true">↔</span>Book connections</button></div>
  <div class="mode-control"><label for="aggregation">Rank by</label><select id="aggregation" aria-describedby="ranking-note" ${state.pending?'disabled':''}><option value="least-misery" ${state.mode==='least-misery'?'selected':''}>Balance both readers</option><option value="average" ${state.mode==='average'?'selected':''}>Highest average match</option></select><details class="ranking-help"><summary aria-label="How ranking works">?</summary><p>${rankingExplanation()}</p></details></div></div><p class="ranking-note" id="ranking-note" role="status">${rankingNote()}</p>
+ <div id="pair-review" ${state.view==='shortlist'?'':'hidden'}></div><div id="comparison-tray" ${state.view==='shortlist'?'':'hidden'}></div>
  <div id="result-list" class="result-list" role="tabpanel" aria-labelledby="view-shortlist" ${state.view==='shortlist'?'':'hidden'}></div><section id="taste-map-panel" class="taste-map-panel" role="tabpanel" aria-labelledby="view-map" ${state.view==='map'&&!state.pending&&state.results.length?'':'hidden'}><div id="large-map" class="large-map"></div>${state.topShelves?`<details class="reader-theme-details"><summary>Your readers’ themes</summary><div class="reader-taste-summary">${['a','b'].map(reader=>`<p class="reader-${reader}"><strong>${readerName(reader)}</strong><span>${state.topShelves[reader].map(escape).join(' · ')}</span></p>`).join('')}</div></details>`:''}</section></section>`;
 }
 function setResultsView(view,{focus=false}={}){
@@ -3435,6 +4025,7 @@ function setResultsView(view,{focus=false}={}){
  persistSession();
  $$('[data-results-view]').forEach(button=>{const active=button.dataset.resultsView===view;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;if(active&&focus)button.focus({preventScroll:true});});
  $('#result-list').hidden=view!=='shortlist';$('#taste-map-panel').hidden=view!=='map';
+ $('#pair-review').hidden=view!=='shortlist';$('#comparison-tray').hidden=view!=='shortlist';
  if(view==='map')resultMap.update(state.a,state.b,state.results,state.selected,state.galaxy,{votes:state.votes,choice:state.choice});
  recorder.record('change_results_view',{view});
 }
@@ -3477,7 +4068,7 @@ function showShortlistText(failed=false){
 }
 function decisionHTML(){
  const choice=state.results.find(result=>result.book.id===state.choice),count=state.results.filter(result=>bothWilling(state.votes[result.book.id])).length;
- if(choice)return `<section class="decision-strip confirmed" aria-labelledby="decision-heading"><div class="finish-mark" aria-hidden="true">${bookBridgeMark}</div><div class="decision-copy"><h2 id="decision-heading" tabindex="-1">Your next read</h2><p><strong>${escape(choice.book.title)}</strong><span>${escape(choice.book.author)}</span></p></div><div class="decision-actions"><button id="review-choice" class="primary">View reasons</button><button id="revoke-choice" class="secondary">Undo choice</button></div>${apiMode?feedbackHTML(choice.book.id):''}</section>`;
+ if(choice)return `<section class="decision-strip confirmed" aria-labelledby="decision-heading"><div class="saved-jacket" aria-hidden="true">${bookTile(choice.book,{compact:true})}</div><div class="decision-copy"><h2 id="decision-heading" tabindex="-1">Your next read</h2><p><strong>${escape(choice.book.title)}</strong><span>${escape(choice.book.author)}</span></p><small class="saved-choice-status">Chosen together${sessionStore.available?' · Saved in this tab':''}</small></div><div class="decision-actions"><button id="review-choice" class="primary">View reasons</button><button id="revoke-choice" class="secondary">Undo choice</button></div>${apiMode?feedbackHTML(choice.book.id):''}</section>`;
  if(state.deferred)return `<section class="decision-strip deferred" aria-labelledby="decision-heading"><div class="decision-copy"><h2 id="decision-heading" tabindex="-1">No book chosen yet</h2><p>Your shortlist is still here.</p></div><button id="reopen-choice" class="secondary">Keep looking</button></section>`;
  if(!count)return '';
  return `<section class="decision-strip open" aria-labelledby="decision-heading"><div class="decision-copy"><h2 id="decision-heading" tabindex="-1">Choose one together</h2>${count?`<p>${count} ${count===1?'book you both want':'books you both want'} to read.</p>`:''}</div><button id="defer-choice" class="quiet">Decide later</button></section>`;
@@ -3498,30 +4089,89 @@ async function sendFeedback(){
 function bindDecision(){
  $('#send-feedback')?.addEventListener('click',sendFeedback);
  $('#review-choice')?.addEventListener('click',()=>openDetail(state.choice));
- $('#revoke-choice')?.addEventListener('click',()=>{recorder.record('revoke_choice',{rank:state.results.findIndex(result=>result.book.id===state.choice)+1});state.choice=null;renderResultsContent();$('#decision-heading').focus({preventScroll:true});toast('Choice undone. Your interests are kept.');});
+ $('#revoke-choice')?.addEventListener('click',()=>{recorder.record('revoke_choice',{rank:state.results.findIndex(result=>result.book.id===state.choice)+1});state.choice=null;state.voteUndo=null;renderResultsContent();$('#decision-heading').focus({preventScroll:true});toast('Choice undone. Your interests are kept.');});
  $('#defer-choice')?.addEventListener('click',()=>{deferChoice(state);renderResultsContent();$('#decision-heading').focus({preventScroll:true});recorder.record('defer_choice');});
- $('#reopen-choice')?.addEventListener('click',()=>{state.deferred=false;renderResultsContent();const target=state.view==='map'?mapNode(state.selected):findData('data-result',state.selected,$('#result-list'));(target||$('#view-map'))?.focus({preventScroll:true});});
+ $('#reopen-choice')?.addEventListener('click',()=>{state.deferred=false;state.voteUndo=null;renderResultsContent();const target=state.view==='map'?mapNode(state.selected):findData('data-result',state.selected,$('#result-list'));(target||$('#review-next')||$('#view-map'))?.focus({preventScroll:true});});
 }
-function renderResultsContent(){
+function renderResultsContent(comparisonFocus=null){
  persistSession();
- if(state.pending){$('#result-list').innerHTML='<div class="empty-message">Updating your shortlist…</div>';$('#decision-panel').innerHTML='';return;}
- if(!state.results.length){setResultsView('shortlist');$('#result-list').innerHTML='<div class="empty-message"><p>No new books are available for this pair.</p><p>Your favorites are kept. Change one or more to try again.</p><button id="empty-edit-picks" class="secondary">Change favorites</button></div>';$('#decision-panel').innerHTML='';$('#taste-map-panel').hidden=true;$('#empty-edit-picks').onclick=editPicks;return;}
+ if(state.pending){$('#pair-review').hidden=true;$('#comparison-tray').hidden=true;$('#result-list').innerHTML='<div class="empty-message">Updating your shortlist…</div>';$('#decision-panel').innerHTML='';return;}
+ if(!state.results.length){setResultsView('shortlist');$('#pair-review').hidden=true;$('#comparison-tray').hidden=true;$('#result-list').innerHTML='<div class="empty-message"><p>No new books are available for this pair.</p><p>Your favorites are kept. Change one or more to try again.</p><button id="empty-edit-picks" class="secondary">Change favorites</button></div>';$('#decision-panel').innerHTML='';$('#taste-map-panel').hidden=true;$('#empty-edit-picks').onclick=editPicks;return;}
  pageObserver?.disconnect();$('#decision-panel').innerHTML=decisionHTML();bindDecision();
- $('#result-list').innerHTML=state.results.map((result,index)=>shortlistCardHTML(result,index,{votes:state.votes[result.book.id]||{},selected:state.selected===result.book.id,chosen:state.choice===result.book.id,api:apiMode})).join('');
+ renderPairReview();
+ const visible=visibleReviews(state.results,state.votes,state.reviewFilter);
+ $('#result-list').innerHTML=visible.length?visible.map(result=>{const index=state.results.indexOf(result),id=result.book.id,compared=state.comparison.includes(id);return `<article class="shortlist-entry">${shortlistCardHTML(result,index,{votes:state.votes[id]||{},selected:state.selected===id,chosen:state.choice===id,api:apiMode})}<div class="shortlist-entry-actions"><button data-compare="${escape(id)}" aria-label="${compared?'Remove':'Add'} ${escape(result.book.title)} ${compared?'from':'to'} comparison" aria-pressed="${compared}" ${state.comparison.length===2&&!compared?'disabled':''}>${compared?'In your comparison':'Add to comparison'}</button></div></article>`;}).join(''):`<div class="empty-message"><p>${state.reviewFilter==='mutual'?'No books have two Interested responses yet.':'Every book has a response from both readers.'}</p><p>Your full shortlist and saved interests are kept.</p><button id="show-all-reviews" class="secondary">Show all books</button></div>`;
+ $$('[data-compare]',$('#result-list')).forEach(button=>button.onclick=()=>changeComparison(button.dataset.compare));
+ $('#show-all-reviews')?.addEventListener('click',()=>{state.reviewFilter='all';renderResultsContent();findData('data-review-filter','all')?.focus({preventScroll:true});});
  $$('.result-card[data-result]',$('#result-list')).forEach(button=>button.onclick=()=>openDetail(button.dataset.result));
- $$('a[href^="/b/"]').forEach(link=>link.href=`/b/?v=20261122.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`);
+ $$('a[href^="/b/"]').forEach(link=>link.href=`/b/?v=20261201.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}`);
  resultMap.update(state.a,state.b,state.results,state.selected,state.galaxy,{votes:state.votes,choice:state.choice});pageObserver=revealItems($$('.result-card[data-result]',$('#result-list')),'recommendation');
  if(!$('#copy-fallback').hidden)$('#shortlist-text').value=shortlistText(state.results,state.choice);
+ if($('#comparison-dialog')?.open)refreshComparison(comparisonFocus);
+}
+function renderPairReview(){
+ const stamp=JSON.stringify([state.a,state.b,state.mode,state.modelVersion,state.artifactFingerprint]);
+ if(state.comparisonStamp!==stamp){state.comparison=[];state.reviewFilter='all';state.comparisonStamp=stamp;}
+ state.comparison=reconcileComparison(state.comparison,state.results);
+ $('#pair-review').hidden=state.view!=='shortlist';$('#pair-review').innerHTML=pairReviewHTML(state.results,state.votes,state.reviewFilter,voteReceiptHTML(state));
+ $('#pair-review [data-undo-vote]')?.addEventListener('click',restoreVote);
+ $$('[data-review-filter]').forEach(button=>button.onclick=()=>{state.reviewFilter=button.dataset.reviewFilter;renderResultsContent();findData('data-review-filter',state.reviewFilter)?.focus({preventScroll:true});});
+ $('#review-next').onclick=()=>{const progress=reviewProgress(state.results,state.votes),id=progress.needs[0]||progress.mutual[0]||state.results[0]?.book.id;if(id)openDetail(id);};
+ $('#comparison-tray').hidden=state.view!=='shortlist';$('#comparison-tray').innerHTML=comparisonTrayHTML(state.comparison,state.results);
+ $$('[data-compare-remove]').forEach(button=>button.onclick=()=>changeComparison(button.dataset.compareRemove));
+ $('#clear-comparison')?.addEventListener('click',()=>{state.comparison=[];renderResultsContent();$('#review-next')?.focus({preventScroll:true});});
+ $('#compare-leading')?.addEventListener('click',()=>{
+  state.comparison=state.results.slice(0,2).map(result=>result.book.id);
+  renderResultsContent();openComparison();
+ });
+ $('#open-comparison')?.addEventListener('click',openComparison);
+}
+function openComparison(){
+ if(state.pending||state.comparison.length!==2)return;
+ comparisonBook=state.comparison[0];focusSharedPick=false;refreshComparison();
+ const dialog=$('#comparison-dialog');dialog.showModal();dialog.scrollTop=0;
+ $('#comparison-title').focus({preventScroll:true});motionHook($('#comparison-body'),'comparison-reveal');
+}
+function changeComparison(id){
+ const update=toggleComparison(state.comparison,id,state.results);state.comparison=update.ids;renderResultsContent();
+ (findData('data-compare',id)||$('#review-next'))?.focus({preventScroll:true});
+ toast(update.status==='full'?'Remove one book before adding another.':update.status==='unavailable'?'Choose a book from the current shortlist.':`${state.comparison.length} of 2 books in your comparison.`);
+}
+function refreshComparison(focus=null){
+ const body=$('#comparison-body');body.innerHTML=comparisonHTML(state.comparison,state.results,state.votes,state.choice,comparisonBook);
+ $$('[data-compare-switch]',body).forEach(button=>button.onclick=()=>{
+  comparisonBook=button.dataset.compareSwitch;refreshComparison();
+  findData('data-compare-switch',comparisonBook,body)?.focus({preventScroll:true});
+  $('#comparison-dialog').scrollTop=0;motionHook($('.pair-comparison-book[data-active="true"]',body),'comparison-reveal');
+ });
+ $('#see-saved-choice')?.addEventListener('click',()=>{focusSharedPick=true;$('#comparison-dialog').close();});
+ $$('[data-compare-vote]',body).forEach(select=>select.onchange=()=>{const id=select.dataset.compareVote,reader=select.dataset.reviewReader,value=select.value;const revoked=voteFor(state,id,reader,value);comparisonBook=id;renderResultsContent({id,reader});if(revoked)toast('Interest changed. The shared choice was undone.');});
+ $$('[data-compare-choose]',body).forEach(button=>button.onclick=()=>{const id=button.dataset.compareChoose;if(!confirmChoice(state,id))return;comparisonBook=id;renderResultsContent({id,chosen:true});motionHook($('#see-saved-choice')?.parentElement,'choice-arrived');toast('Chosen together.');});
+ if(focus?.chosen)$('#see-saved-choice')?.focus({preventScroll:true});
+ else if(focus){
+  const select=$$('[data-compare-vote]',body).find(node=>node.dataset.compareVote===focus.id&&node.dataset.reviewReader===focus.reader);
+  select?.focus({preventScroll:true});
+ }
 }
 function mapNode(id){const container=$('#large-map');return container?(findData('data-map-inspect',id,container)||findData('data-map-pick',id,container)||findData('data-id',id,container)):null;}
 function restoreDetailFocus(trigger){
- let target;if(trigger?.kind==='favorite-map'||trigger?.kind==='map'||state.view==='map')target=mapNode(trigger?.id||state.selected);else target=findData('data-result',trigger?.id||state.selected);
- (target||$('#view-map')||$('#page-title'))?.focus({preventScroll:true});
+ if(trigger?.kind==='receipt'){const undo=$('#pair-review [data-undo-vote]');if(undo){undo.focus();return;}}
+ let target;if(trigger?.kind==='favorite-map'||trigger?.kind==='map'||state.view==='map')target=mapNode(trigger?.id||state.selected);else if($('#result-list'))target=findData('data-result',trigger?.id||state.selected,$('#result-list'));
+ (target||$('#review-next')||$('#view-map')||$('#page-title'))?.focus({preventScroll:true});
 }
-function opinionNote(votes={}){if(bothWilling(votes))return 'Both interested. Confirm to choose it together.';if(votes.a==='no'||votes.b==='no')return 'Keep exploring the other books.';if(votes.a==='unsure'||votes.b==='unsure')return 'Not sure yet? You can come back to this one.';if(votes.a||votes.b)return 'Waiting for the other reader.';return 'Mark Interested for each reader to enable a shared choice.';}
 function detailHTML(result,index){
- const id=result.book.id,votes=state.votes[id]||{},chosen=state.choice===id,previous=state.results[(index+state.results.length-1)%state.results.length],next=state.results[(index+1)%state.results.length];
- return `<div class="detail-header detail-header-cover"><div class="detail-cover" aria-hidden="true">${bookTile(result.book,{compact:true})}</div><div class="detail-header-copy"><span class="book-position">Book ${index+1} of ${state.results.length}</span><h2 id="detail-title" tabindex="-1">${escape(result.book.title)}</h2><p>${escape(result.book.author)}${result.book.year==null?'':` · ${result.book.year}`}</p></div></div><nav class="detail-pagination" aria-label="Browse recommendations"><button id="prev-candidate" class="secondary" aria-label="Previous book: ${escape(previous.book.title)}">← Previous</button><span class="candidate-position">${index+1} / ${state.results.length}</span><button id="next-candidate" class="secondary" aria-label="Next book: ${escape(next.book.title)}">Next →</button></nav><div class="reasons">${['a','b'].map(reader=>reasonHTML(result,reader)).join('')}</div><div class="votes-block"><h3>Would you each read this?</h3><div class="desk-vote-columns">${['a','b'].map(reader=>`<section class="desk-vote-reader reader-${reader}" aria-label="${readerName(reader)} interest"><strong>${readerName(reader)}</strong><div class="desk-vote-options">${VOTE_OPTIONS.map(([value,label])=>`<button data-vote="${reader}:${value}" aria-label="${readerName(reader)}: ${label}" aria-pressed="${votes[reader]===value}" class="${votes[reader]===value?'chosen':''}">${label}</button>`).join('')}</div></section>`).join('')}</div><p id="opinion-note" class="vote-state" role="status">${chosen?'Chosen together. You can change your mind.':opinionNote(votes)}</p></div><div class="detail-choice-actions"><button id="confirm-choice" class="primary" ${!bothWilling(votes)||chosen?'disabled':''} ${chosen?'hidden':''}>${chosen?'Chosen together':'Choose this book together'}</button>${chosen?`<p class="choice-confirmation" role="status">${svg('check')}Chosen together</p><button id="return-to-shortlist" class="primary">Back to shortlist</button>`:''}</div><details class="detail-evidence" id="detail-evidence-panel" ${state.exploration?'open':''}><summary>Explore the connections</summary><div class="reasons">${['a','b'].map(reader=>readerEvidenceHTML(result,reader,state[reader],state.exploration,{includeReason:false})).join('')}</div><section id="evidence-explorer" class="evidence-explorer" hidden></section></details>`;
+ const count=state.results.length;
+ const adjacent=offset=>escape(state.results[(index+offset+count)%count].book.title);
+ return `<div class="turn-toolbar"><span>Book ${index+1} of ${count}</span>
+  <nav aria-label="Browse recommendations"><button id="prev-candidate" aria-label="Previous book: ${adjacent(-1)}">← Previous</button>
+  <button id="next-candidate" aria-label="Next book: ${adjacent(1)}">Next →</button></nav></div>
+  <div class="turn-work">${turnCardHTML(state,result,turnReader)}
+  <p class="turn-help">Drag the card or choose a response.</p></div>
+  <div class="turn-footer">${voteReceiptHTML(state)}
+   <details class="detail-evidence" id="detail-evidence-panel" ${state.exploration?'open':''}><summary>Explore the connections</summary>
+   <div class="reasons">${['a','b'].map(reader=>readerEvidenceHTML(result,reader,state[reader],state.exploration)).join('')}</div>
+   <section id="evidence-explorer" class="evidence-explorer" hidden></section></details>
+  </div>`;
 }
 
 function refreshDetail(id,focus){
@@ -3529,16 +4179,78 @@ function refreshDetail(id,focus){
  const sameBook=dialog.dataset.bookId===id;dialog.dataset.bookId=id;$('#detail-body').innerHTML=detailHTML(state.results[index],index);if(sameBook&&evidenceOpen)$('#detail-evidence-panel').open=true;if(!sameBook)dialog.scrollTop=0;bindDetail(id);renderExplorer();if(focus)$(focus)?.focus({preventScroll:true});
  if(dialog.open)detailObserver=revealItems($$('.reason'),`reason-${id}`,dialog);
 }
-function openDetail(id,trigger={kind:'result',id}){
+function openDetail(id,trigger={kind:'result',id},reader=nextReader(state.votes[id])){
  if(!state.results.some(result=>result.book.id===id))return;
- const dialog=$('#detail-dialog');if(!dialog.open)lastDetailTrigger=trigger;
+ const dialog=$('#detail-dialog');turnReader=reader;if(!dialog.open)lastDetailTrigger=trigger;
  state.selected=id;state.exploration=null;renderResultsContent();refreshDetail(id);recorder.record('open_explanation',{rank:state.results.findIndex(result=>result.book.id===id)+1});
- if(!dialog.open)dialog.showModal();$('#detail-title').focus({preventScroll:true});detailObserver=revealItems($$('.reason'),`reason-${id}`,dialog);
+ if(!dialog.open)dialog.showModal();$('.turn-stage').classList.add('deal-in');$('#detail-title').focus({preventScroll:true});detailObserver=revealItems($$('.reason'),`reason-${id}`,dialog);
 }
-function navigateCandidate(direction){const index=state.results.findIndex(result=>result.book.id===state.selected),next=(index+direction+state.results.length)%state.results.length;state.selected=state.results[next].book.id;state.exploration=null;if(lastDetailTrigger&&['result','map','map-action'].includes(lastDetailTrigger.kind))lastDetailTrigger.id=state.selected;renderResultsContent();refreshDetail(state.selected,'#detail-title');motionHook($('#detail-body'),direction>0?'detail-browse-next':'detail-browse-prev',420);recorder.record('open_explanation',{rank:next+1});}
+function navigateCandidate(direction){
+ if(turnInFlight)return;
+ const count=state.results.length,index=state.results.findIndex(result=>result.book.id===state.selected);
+ showCandidate(state.results[(index+direction+count)%count].book.id);
+}
+function showCandidate(id,reader=nextReader(state.votes[id])){
+ state.selected=id;state.exploration=null;turnReader=reader;
+ if(lastDetailTrigger&&['result','map','map-action'].includes(lastDetailTrigger.kind))lastDetailTrigger.id=id;
+ renderResultsContent();refreshDetail(id,'#detail-title');
+ $('.turn-stage').classList.add('deal-in');
+ recorder.record('open_explanation',{rank:state.results.findIndex(result=>result.book.id===id)+1});
+}
+function restoreVote(){
+ if(turnInFlight)return;
+ const change=undoReaderVote(state);
+ if(!change)return;
+ if($('#detail-dialog').open)showCandidate(change.id,change.reader);
+ else openDetail(change.id,undefined,change.reader);
+ $('#turn-prompt').focus({preventScroll:true});
+ toast(`${readerName(change.reader)}’s last response was undone.`);
+}
+async function castReaderVote(id,reader,value,fromPose=''){
+ const dialog=$('#detail-dialog'),card=$('#turn-card');
+ if(turnInFlight||!dialog.open||dialog.dataset.bookId!==id||turnReader!==reader||state.votes[id]?.[reader]===value)return;
+ turnInFlight=card;
+ voteFor(state,id,reader,value);
+ // Update the shortlist and persist even if the user closes the card mid-flight.
+ renderResultsContent();
+ const outcome=turnOutcome(state,id);
+ recorder.record('vote',{rank:state.results.findIndex(result=>result.book.id===id)+1,reader,vote:value});
+ card.setAttribute('aria-busy','true');
+ try {
+  await animateCardVote(card,value,outcome.kind==='advance'||outcome.kind==='shortlist',fromPose);
+ } catch {
+  // Cancelling presentation (for example by closing the dialog) never cancels a vote.
+ } finally {
+  if(turnInFlight===card)turnInFlight=null;
+ }
+ if(!card.isConnected||!dialog.open||dialog.dataset.bookId!==id)return;
+ if(outcome.kind==='advance'){showCandidate(outcome.id);return;}
+ if(outcome.kind==='shortlist'){
+  setResultsView('shortlist');renderResultsContent();lastDetailTrigger={kind:'receipt'};
+  dialog.close();toast('Back at your shortlist. Both responses saved.');return;
+ }
+ if(outcome.kind==='handoff')turnReader=outcome.reader;
+ refreshDetail(id,outcome.kind==='confirm'?'#confirm-choice':'#turn-prompt');
+}
 function bindDetail(id){
- $$('[data-vote]').forEach(button=>button.onclick=()=>{const [reader,vote]=button.dataset.vote.split(':'),revoked=voteFor(state,id,reader,vote);recorder.record('vote',{rank:state.results.findIndex(result=>result.book.id===id)+1,reader,vote});refreshDetail(id,`[data-vote="${reader}:${vote}"]`);renderResultsContent();if(revoked)toast('Interest changed. The shared choice was undone.');});
- $('#confirm-choice').onclick=()=>{if(!confirmChoice(state,id))return;refreshDetail(id,'#return-to-shortlist');renderResultsContent();motionHook($('.decision-strip.confirmed'),'choice-arrived',520);motionHook($('.detail-choice-actions'),'choice-arrived',520);recorder.record('confirm_choice',{rank:state.results.findIndex(result=>result.book.id===id)+1});toast('Chosen together.');};
+ const card=$('#turn-card');
+ bindTurnDrag(card,(value,pose)=>castReaderVote(id,turnReader,value,pose),()=>Boolean(turnInFlight));
+ $$('[data-turn-reader]',card).forEach(button=>button.onclick=()=>{
+  if(turnInFlight||turnReader===button.dataset.turnReader)return;
+  turnReader=button.dataset.turnReader;refreshDetail(id,'#turn-prompt');
+ });
+ $$('[data-vote]',card).forEach(button=>button.onclick=event=>{
+  if(event.detail>1)return;
+  const [reader,value]=button.dataset.vote.split(':');castReaderVote(id,reader,value);
+ });
+ card.onkeydown=event=>{if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();};
+ $('#detail-body [data-undo-vote]')?.addEventListener('click',restoreVote);
+ $('#confirm-choice')?.addEventListener('click',()=>{
+  if(turnInFlight||!confirmChoice(state,id))return;
+  refreshDetail(id,'#return-to-shortlist');renderResultsContent();
+  motionHook($('.turn-choice'),'choice-arrived',520);
+  recorder.record('confirm_choice',{rank:state.results.findIndex(result=>result.book.id===id)+1});toast('Chosen together.');
+ });
  $('#return-to-shortlist')?.addEventListener('click',()=>$('#detail-dialog').close());
  $('#prev-candidate').onclick=()=>navigateCandidate(-1);$('#next-candidate').onclick=()=>navigateCandidate(1);bindEvidence();
 }

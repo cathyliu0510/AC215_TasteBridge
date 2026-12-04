@@ -14,7 +14,7 @@ export function readingShelf(ids,reader){
 export function catalogueSelection(book,a,b,reader){
  const current=reader==='a'?a:b,other=reader==='a'?b:a,selected=current.includes(book.id),otherSelected=other.includes(book.id);
  const otherReader=reader==='a'?'b':'a';
- return {selected,label:selected?'Selected':otherSelected?`${readerName(otherReader)} picked this`:book.source==='api'?'Pick this book':book.kind==='mystery'?'Mystery':book.kind==='fantasy'?'Fantasy':'Fantasy / Mystery',ariaLabel:`${selected?'Remove':'Add'} ${book.title} ${selected?'from':'to'} ${readerName(reader)} favorites${otherSelected?`; also picked by ${readerName(otherReader)}`:''}`};
+ return {selected,label:selected?`On ${readerName(reader)}’s shelf`:otherSelected?`${readerName(otherReader)} picked this`:book.source==='api'?'Pick this book':book.kind==='mystery'?'Mystery':book.kind==='fantasy'?'Fantasy':'Fantasy / Mystery',ariaLabel:`${selected?'Remove':'Add'} ${book.title} ${selected?'from':'to'} ${readerName(reader)} favorites${otherSelected?`; also picked by ${readerName(otherReader)}`:''}`};
 }
 export function shortlistCardHTML(result,index,{votes={},selected=false,chosen=false,api=false}={}){
  const responses=['a','b'].filter(reader=>votes[reader]);
