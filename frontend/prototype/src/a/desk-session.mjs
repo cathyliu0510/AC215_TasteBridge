@@ -1,3 +1,5 @@
+import {validVoteUndo} from './desk-decision.mjs';
+
 // A Reading Desk session belongs to this origin and tab, never to an account.
 // Browser-restored tabs may retain sessionStorage, so expire after 24 idle hours.
 // Only allowlisted IDs and decision state are stored; no queries or book data.
@@ -39,6 +41,7 @@ export function parseDeskSession(raw,{api=false,now=Date.now(),knownId=()=>true}
  const snapshot={a:[...a],b:[...b],mode:saved.mode,reader:saved.reader,stage:saved.stage,view:saved.view,
   modelVersion:saved.modelVersion,artifactFingerprint:api?saved.artifactFingerprint??null:null,candidates:[...saved.candidates],votes:changed?{}:safeVotes,
   choice:changed?null:saved.choice,selected:saved.selected,deferred:changed?false:saved.deferred,samplePair:saved.samplePair,delivery:api&&!changed?delivery.map(({id,status})=>({id,status})):[]};
+ snapshot.voteUndo = changed ? null : validVoteUndo(saved.voteUndo, snapshot.candidates, snapshot.votes, snapshot.choice);
  return {snapshot,reason:changed?'missing':'restored'};
 }
 
@@ -51,20 +54,22 @@ export function deskSessionSnapshot(state,{api=false,modelVersion=null,artifactF
  const votes=Object.fromEntries(Object.entries(state.votes).filter(([id])=>candidates.includes(id))
   .map(([id,answers])=>[id,Object.fromEntries(['a','b'].filter(reader=>['yes','no','unsure'].includes(answers[reader])).map(reader=>[reader,answers[reader]]))]));
  const choice=candidates.includes(state.choice)&&votes[state.choice]?.a==='yes'&&votes[state.choice]?.b==='yes'?state.choice:null;
+ const voteUndo=validVoteUndo(state.voteUndo,candidates,votes,choice);
  return {schema:SESSION_SCHEMA,scope:api?'api':'static',savedAt:now,a:[...state.a],b:[...state.b],
   mode:state.mode,reader:state.reader,stage:state.stage,view:state.view,modelVersion:api?modelVersion:null,artifactFingerprint:api&&verifiedFingerprint(artifactFingerprint)?artifactFingerprint:null,
-  candidates,votes,choice,selected:candidates.includes(state.selected)?state.selected:null,deferred:state.deferred===true,samplePair:state.samplePair===true,...(delivery.length?{delivery}:{})};
+  candidates,votes,choice,selected:candidates.includes(state.selected)?state.selected:null,deferred:state.deferred===true,samplePair:state.samplePair===true,...(voteUndo?{voteUndo}:{}),...(delivery.length?{delivery}:{})};
 }
 
 export function restoreDeskDecision(state,snapshot,{api=false,modelVersion=null,artifactFingerprint=null}={}){
  const verifiedModel=snapshot.modelVersion!==null&&snapshot.modelVersion===modelVersion&&verifiedFingerprint(snapshot.artifactFingerprint)&&verifiedFingerprint(artifactFingerprint)&&snapshot.artifactFingerprint===artifactFingerprint;
  const compatible=samePicks(state,snapshot)&&state.mode===snapshot.mode&&(!api||verifiedModel);
- if(!compatible){state.votes={};state.choice=null;state.deferred=false;state.feedback={};return {restored:false,changed:true};}
+ if(!compatible){state.votes={};state.choice=null;state.deferred=false;state.feedback={};state.voteUndo=null;return {restored:false,changed:true};}
  const ids=new Set(state.results.map(result=>result.book.id));
  if(api)state.feedback=Object.fromEntries((snapshot.delivery??[]).filter(item=>ids.has(item.id)).map(({id,status})=>[JSON.stringify([modelVersion,artifactFingerprint,id]),status]));
  state.votes=Object.fromEntries(Object.entries(snapshot.votes).filter(([id])=>ids.has(id)).map(([id,answers])=>[id,{...answers}]));
  state.choice=ids.has(snapshot.choice)&&state.votes[snapshot.choice]?.a==='yes'&&state.votes[snapshot.choice]?.b==='yes'?snapshot.choice:null;
  state.deferred=state.choice===null&&snapshot.deferred;
+ state.voteUndo=validVoteUndo(snapshot.voteUndo,[...ids],state.votes,state.choice);
  if(ids.has(snapshot.selected))state.selected=snapshot.selected;
  return {restored:true,changed:snapshot.choice!==state.choice||Object.keys(snapshot.votes).some(id=>!ids.has(id))};
 }
