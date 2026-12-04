@@ -30,10 +30,10 @@ pending and is not established by the native check.
 - Added a tested frontend API adapter, stale-response protection, same-tab recovery and fingerprint checks so saved responses cannot silently attach to a different model.
 - Added startup validation and exact four-file model identity, plus a catalogue search index that preserves the backend's result order and scoring.
 - Added Cloud Run frontend/backend packaging, startup probes, access-preserving publication, artifact checks and rollback records. Fresh local container and live cloud smoke passed with the existing 5,000-book ALS export. [Deployment verification](docs/ms3/evidence/deployed-serving-20261111/deployment-summary.json).
-- Added M1 two-tower training on Vertex AI (T4 GPU) with W&B experiment tracking ([PR #13](https://github.com/cathyliu0510/AC215_TasteBridge/pull/13), [training record](deploy/twotower/README.md#reproduce-a-training-run)).
-- Added a shared Vertex AI pipeline (check data → train → evaluate → gate → publish) with an M1 branch and an ALS branch ([PR #13](https://github.com/cathyliu0510/AC215_TasteBridge/pull/13), [PR #14](https://github.com/cathyliu0510/AC215_TasteBridge/pull/14), [pipeline runs](deploy/twotower/README.md#completed-runs-evidence)). M1 passed the 0.042 least-misery gate and was published as a candidate; ALS scored 0.0236 and publication was intentionally skipped.
+- Added M1-TT two-tower training on Vertex AI (T4 GPU) with W&B experiment tracking ([PR #13](https://github.com/cathyliu0510/AC215_TasteBridge/pull/13), [training record](deploy/twotower/README.md#reproduce-a-training-run)).
+- Added a shared Vertex AI pipeline (check data → train → evaluate → gate → publish) with an M1-TT branch and an ALS branch ([PR #13](https://github.com/cathyliu0510/AC215_TasteBridge/pull/13), [PR #14](https://github.com/cathyliu0510/AC215_TasteBridge/pull/14), [pipeline runs](deploy/twotower/README.md#completed-runs-evidence)). M1-TT passed the 0.042 least-misery gate and was published as a candidate; ALS scored 0.0236 and publication was intentionally skipped.
 - Added an item-kNN + ALS hybrid with ALS fold-in, tuned on the tune split and evaluated offline ([PR #15](https://github.com/cathyliu0510/AC215_TasteBridge/pull/15), [hybrid notes](docs/ms3/hybrid/README.md)).
-- The app still serves B2 ALS. Serving M1 needs reader-tower inference, and serving the hybrid needs two extra artifact files; both are next steps.
+- The app still serves B2 ALS. Serving M1-TT needs reader-tower inference, and serving the hybrid needs two extra artifact files; both are next steps.
 
 ### Runbook entry points
 

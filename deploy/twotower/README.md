@@ -1,10 +1,10 @@
-# M1 two-tower: serverless training on Vertex AI (MS3)
+# M1-TT two-tower: serverless training on Vertex AI (MS3)
 
 *Owner: Yitong Li. Model code: [`src/models/twotower/`](../../src/models/twotower/README.md). Pipeline: section "ML pipeline" below. Evidence screenshots: [`docs/ms3/two-tower/`](../../docs/ms3/two-tower/) (training) and [`docs/ms3/pipeline/`](../../docs/ms3/pipeline/) (pipeline).*
 
 ## In plain words
 
-This folder holds what's needed to train TasteBridge's new learned recommender, **M1**, on Google's computers instead of a laptop:
+This folder holds what's needed to train TasteBridge's new learned recommender, **M1-TT**, on Google's computers instead of a laptop:
 - The program is packed into one sealed container image, the same one used locally.
 - Google rents a machine with a graphics card (an NVIDIA T4), runs the program, and switches the machine off when it finishes. We pay only for those minutes.
 - The program reads the book data from a private Google storage bucket. It writes the trained model and its test scores back there.
@@ -74,8 +74,8 @@ All commands run from the repo root in Git Bash (Windows) or bash (macOS/Linux).
 | `config.json` | every setting, data lineage (`data_version`, embedding model), git commit, torch/CUDA/GPU, Vertex job id |
 | `tracking.jsonl`, `summary.json` | per-epoch log and final summary (the same values as W&B) |
 | `checkpoints/last.pt` | resumable state (`--resume`) |
-| `model/` | the shared **4-file contract** (`books.json`, `item_embeddings.npy`, `coords_2d.npy` with a UMAP map, `meta.json` with `model_version`, `data_version`, `wandb_run_id`) plus M1's `two_tower.pt`, `items.json`, `params.json`. Check it with `python -m twotower.export check <dir>`. |
-| `test-eval/`, `headline.csv`, `metrics.json` | TEST scores from the team evaluator (`src/evaluation`), M1 next to B0/B1/B2 |
+| `model/` | the shared **4-file contract** (`books.json`, `item_embeddings.npy`, `coords_2d.npy` with a UMAP map, `meta.json` with `model_version`, `data_version`, `wandb_run_id`) plus M1-TT's `two_tower.pt`, `items.json`, `params.json`. Check it with `python -m twotower.export check <dir>`. |
+| `test-eval/`, `headline.csv`, `metrics.json` | TEST scores from the team evaluator (`src/evaluation`), M1-TT next to B0/B1/B2 |
 
 `test-eval/per_pair.csv` contains reader IDs. It stays in the private bucket and is never committed or uploaded elsewhere.
 
@@ -99,7 +99,7 @@ TEST Min-Recall@10 (300 pairs, team evaluator, ± = 95% CI):
 
 | Model | Average | Least misery |
 |---|---|---|
-| **M1 two-tower (this run)** | **0.0642** ± 0.0067 | **0.0476** ± 0.0060 |
+| **M1-TT two-tower (this run)** | **0.0642** ± 0.0067 | **0.0476** ± 0.0060 |
 | B1 item-kNN | 0.0706 ± 0.0078 | 0.0421 ± 0.0062 |
 | B2 ALS (served by the app) | 0.0432 ± 0.0070 | 0.0236 ± 0.0051 |
 | B0 popularity | 0.0378 ± 0.0062 | 0.0378 ± 0.0062 |
@@ -117,7 +117,7 @@ TEST Min-Recall@10 (300 pairs, team evaluator, ± = 95% CI):
 ## Why one GPU, not several
 
 - *Plain words:* the model is so small that a second graphics card would mostly spend its time talking to the first.
-- *Technical:* M1 has 1.04 M parameters (about 4 MB of weights, about 12 MB of Adam state), and one optimiser step takes milliseconds on a T4. Lecture 13 measured 2×T4 slower than 1×T4 (41.5 s vs 25.5 s) for a small model, because gradient all-reduce dominates. Multi-GPU (DDP via `torchrun`) is therefore not applicable.
+- *Technical:* M1-TT has 1.04 M parameters (about 4 MB of weights, about 12 MB of Adam state), and one optimiser step takes milliseconds on a T4. Lecture 13 measured 2×T4 slower than 1×T4 (41.5 s vs 25.5 s) for a small model, because gradient all-reduce dominates. Multi-GPU (DDP via `torchrun`) is therefore not applicable.
 
 ## Troubleshooting
 
@@ -131,15 +131,15 @@ TEST Min-Recall@10 (300 pairs, team evaluator, ± = 95% CI):
 
 ## ML pipeline (Vertex AI Pipelines)
 
-*Owners: Yitong (pipeline, shared steps, M1 branch), Cathy (ALS branch). Code: [`pipeline.py`](pipeline.py) (KFP v2, the lecture-15 workflow), the shared steps in [`src/models/twotower/twotower/steps.py`](../../src/models/twotower/twotower/steps.py), and the ALS train step in `src/evaluation/evaluation/pipeline_train.py`.*
+*Owners: Yitong (pipeline, shared steps, M1-TT branch), Cathy (ALS branch). Code: [`pipeline.py`](pipeline.py) (KFP v2, the lecture-15 workflow), the shared steps in [`src/models/twotower/twotower/steps.py`](../../src/models/twotower/twotower/steps.py), and the ALS train step in `src/evaluation/evaluation/pipeline_train.py`.*
 
 ### In plain words
 
 Training a model by hand means doing five chores in order: check the data, train, score the model, decide whether it is good enough, and file it away. The pipeline is a written recipe for those chores. We hand the recipe to Google (Vertex AI Pipelines), which runs each chore on a rented machine as soon as the one before it finishes, records what every chore produced, and draws the whole run as a graph with a green tick per finished step.
 
-The recipe has one interchangeable station: the training step can cook either of two models, our new **M1 two-tower** or the app's current **ALS** model. Every other station is shared, so both models are checked, scored and filed by exactly the same rules.
+The recipe has one interchangeable station: the training step can cook either of two models, our new **M1-TT two-tower** or the app's current **ALS** model. Every other station is shared, so both models are checked, scored and filed by exactly the same rules.
 
-There is one safety rule: **a model is only filed for use if it scores at least as well as a bar we set in advance.** The bar is the score of our strongest simple baseline (item-kNN). M1 clears it and gets filed. ALS doesn't clear it, so its run stops before filing. That's the safety rule doing its job, and it's the expected outcome.
+There is one safety rule: **a model is only filed for use if it scores at least as well as a bar we set in advance.** The bar is the score of our strongest simple baseline (item-kNN). M1-TT clears it and gets filed. ALS doesn't clear it, so its run stops before filing. That's the safety rule doing its job, and it's the expected outcome.
 
 ### Technical
 
@@ -152,14 +152,14 @@ check_data ──► train[model] ──► evaluate ──► gate: TEST least-
 | Step | Runs in | What it does | Outputs |
 |---|---|---|---|
 | `check_data` | twotower image | checks every input file exists, reads `data_version` from `processed/manifest.json`, and checks every book has a description vector. It also turns the pipeline job name into an ordinary output, `run_id` (see the note below). | `data_version`, `run_id` |
-| `train` | the branch's image, as a Vertex **CustomJob** (`create_custom_training_job_from_component`), as `twotower-trainer` | `train --data-dir --out --run-id --wandb-entity --wandb-secret` writes `runs/<run_id>/model/` in the shared 4-file format. M1 also logs its training curves to W&B; `--no-evaluate` leaves scoring to the next step. | files in `gs://tastebridge-twotower/runs/<run_id>/` |
-| `evaluate` | twotower image (4 CPU, 16 GB) | the **team evaluator** (`src/evaluation`), unchanged, on the TEST split: 300 pairs, K = 10, 5 favourites, seed 42. TEST metrics go into the training W&B run (M1) or a new W&B run (ALS). | `min_recall_lm`, `min_recall_avg` |
+| `train` | the branch's image, as a Vertex **CustomJob** (`create_custom_training_job_from_component`), as `twotower-trainer` | `train --data-dir --out --run-id --wandb-entity --wandb-secret` writes `runs/<run_id>/model/` in the shared 4-file format. M1-TT also logs its training curves to W&B; `--no-evaluate` leaves scoring to the next step. | files in `gs://tastebridge-twotower/runs/<run_id>/` |
+| `evaluate` | twotower image (4 CPU, 16 GB) | the **team evaluator** (`src/evaluation`), unchanged, on the TEST split: 300 pairs, K = 10, 5 favourites, seed 42. TEST metrics go into the training W&B run (M1-TT) or a new W&B run (ALS). | `min_recall_lm`, `min_recall_avg` |
 | gate `gate-least-misery` | KFP `dsl.If` | runs `publish` only if `min_recall_lm ≥ threshold` | — |
 | `publish` | twotower image | checks the 4-file format and copies it to `gs://tastebridge-twotower/models/<model_version>/`, `meta.json` last. A published version is never overwritten. | `model_version` |
 
 - **Threshold 0.042** is B1 item-kNN's TEST least-misery Min-Recall@10 (0.0421), fixed before any pipeline run: "never publish something worse than the strongest baseline". We gate on least misery because it is the rule that protects the less-served reader of a pair.
 - **The ALS branch stopping at the gate is intended.** ALS scores 0.024 least misery, below 0.042, so its run shows 4/5 steps and a skipped gate. That demonstrates the gate blocking a weaker model. The app still serves that ALS export; publishing here is a separate, quality-gated channel.
-- **What evaluate scores for `model=als`.** For M1, evaluate loads the trained model from `runs/<run_id>/model/` and scores exactly that file. For ALS, the team evaluator **refits** ALS (with the same tuned settings) on the TRAIN readers and scores that, together with B0 and B1. This is how B2 was scored in MS2, and it keeps test readers out of training. The train step, by contrast, exports ALS fitted on all readers, the version the app serves. So for ALS the gate judges a train-split refit with identical settings, not the exact exported file. Both use the same deterministic settings, which is why the scores match MS2 to the last digit.
+- **What evaluate scores for `model=als`.** For M1-TT, evaluate loads the trained model from `runs/<run_id>/model/` and scores exactly that file. For ALS, the team evaluator **refits** ALS (with the same tuned settings) on the TRAIN readers and scores that, together with B0 and B1. This is how B2 was scored in MS2, and it keeps test readers out of training. The train step, by contrast, exports ALS fitted on all readers, the version the app serves. So for ALS the gate judges a train-split refit with identical settings, not the exact exported file. Both use the same deterministic settings, which is why the scores match MS2 to the last digit.
 - **Run id.** The run id is the pipeline job's own name, so every run writes to fresh folders. The GPU train step is wrapped as a CustomJob, which does not resolve KFP's `{{$.pipeline_job_name}}` placeholder. The first run, `tastebridge-train-twotower-20261109112116`, failed at evaluate for that reason. Since commit `d05a6be`, `check_data` resolves the name once and every later step takes `run_id` from it.
 - **Images are pinned by digest** (`pipeline.py` refuses a tag), so a run can always be traced to the exact code.
 
@@ -172,7 +172,7 @@ cd deploy/twotower
 uv sync
 uv run pytest -q                                   # compile-only tests: no cloud, no Docker
 
-# M1 two-tower branch (T4). The twotower image digest is TWOTOWER_IMAGE in pipeline.py.
+# M1-TT two-tower branch (T4). The twotower image digest is TWOTOWER_IMAGE in pipeline.py.
 uv run python pipeline.py                          # compile only -> train_pipeline_twotower.yaml
 uv run python pipeline.py --run                    # compile + submit to Vertex AI Pipelines
 uv run python pipeline.py --gpu none --run         # same branch on CPU (no GPU quota needed)
@@ -193,7 +193,7 @@ Watch the run under Console → Vertex AI → Pipelines → Runs. Click a node t
 
 ### Completed runs (evidence)
 
-| | M1 two-tower | ALS |
+| | M1-TT two-tower | ALS |
 |---|---|---|
 | Pipeline run | `tastebridge-train-twotower-20261109172259` | `tastebridge-train-als-20261110212016` |
 | Result | **5/5 steps**: gate passed, model published | **4/5 steps**: gate not triggered (intended) |
@@ -204,7 +204,7 @@ Watch the run under Console → Vertex AI → Pipelines → Runs. Click a node t
 | Published | `models/m1-tt-gr-317756d1a1ad-tastebridge-train-twotower-20261109172259/` | — (blocked by the gate) |
 | Screenshots | [run graph](../../docs/ms3/pipeline/twotower-pipeline-run.png) · [evaluate outputs](../../docs/ms3/pipeline/twotower-pipeline-evaluate.png) · [publish output](../../docs/ms3/pipeline/twotower-pipeline-publish.png) · W&B [loss](../../docs/ms3/pipeline/twotower-pipeline-wandb-train-loss.png), [TUNE metric](../../docs/ms3/pipeline/twotower-pipeline-wandb-tune-min-recall.png) | [run graph](../../docs/ms3/pipeline/als-pipeline-run.png) · [evaluate outputs](../../docs/ms3/pipeline/als-pipeline-evaluate.png) (PR #14) |
 
-In both runs the baselines (B0 0.0378, B1 0.0706 / 0.0421, B2 0.0432 / 0.0236) are identical to the standalone runs, so the evaluator is deterministic across machines and runs. M1's pipeline score is within the 95% CI of the three standalone runs in "Reproducibility record" above. All runs use the same `data_version`, `gr-317756d1a1ad`.
+In both runs the baselines (B0 0.0378, B1 0.0706 / 0.0421, B2 0.0432 / 0.0236) are identical to the standalone runs, so the evaluator is deterministic across machines and runs. M1-TT's pipeline score is within the 95% CI of the three standalone runs in "Reproducibility record" above. All runs use the same `data_version`, `gr-317756d1a1ad`.
 
 **Standalone training evidence** (section "Reproducibility record"): [Vertex custom jobs](../../docs/ms3/two-tower/vertex-custom-jobs.png) · [T4 job details](../../docs/ms3/two-tower/vertex-t4-job-details.png) · W&B [loss](../../docs/ms3/two-tower/wandb-t4-train-loss.png), [TUNE metric](../../docs/ms3/two-tower/wandb-t4-tune-min-recall.png).
 

@@ -1,8 +1,8 @@
-# M1 hybrid: item-kNN + ALS
+# M1-hybrid: item-kNN + ALS
 
 Owner: **Anhad**. Code: [`src/evaluation/evaluation/hybrid.py`](../../../src/evaluation/evaluation/hybrid.py) (model) and [`tune_hybrid.py`](../../../src/evaluation/evaluation/tune_hybrid.py) (tune, then test).
 
-**Status:** built, tested (34 new tests), validated on synthetic data and **run on Goodreads (November 30, 2026; [results below](#goodreads-run))**. On real data, M1 ties B1 within noise, so B1 stays the offline best. ALS fold-in clearly beats the served B2 ALS.
+**Status:** built, tested (34 new tests), validated on synthetic data and **run on Goodreads (November 30, 2026; [results below](#goodreads-run))**. On real data, M1-hybrid ties B1 within noise, so B1 stays the offline best. ALS fold-in clearly beats the served B2 ALS.
 
 ## Why
 
@@ -16,13 +16,13 @@ MS2 test results on Goodreads (300 pairs, average ranking; [docs/ms2/models](../
 
 B1 is the best model, but the app can't serve it: the backend needs one vector per book. B2 is servable but scores well below B1. The MS2 analysis traced much of that gap to B2's scoring rule: work vectors are scaled to length 1 and compared by cosine. That discards vector length, which in ALS largely encodes popularity, and popularity alone scores 0.038.
 
-M1 makes two changes and lets the tune split decide how much of each to use.
+M1-hybrid makes two changes and lets the tune split decide how much of each to use.
 
 ## How it works
 
 ### 1. ALS fold-in (registered as `als_foldin`)
 
-Instead of averaging the favorites' unit vectors, M1 solves the reader's ALS vector exactly as ALS training solves a training reader's vector, treating the five favorites as that reader's likes:
+Instead of averaging the favorites' unit vectors, M1-hybrid solves the reader's ALS vector exactly as ALS training solves a training reader's vector, treating the five favorites as that reader's likes:
 
 ```latex
 x_r = \left(Y^\top Y + \alpha\, Y_F^\top Y_F + \lambda I\right)^{-1} (1+\alpha) \sum_{f \in F_r} y_f
@@ -69,7 +69,7 @@ This writes two folders under `src/evaluation/results/`:
 - `hybrid-<time>-tune/`: `best.json` (chosen setting), `tuning.md` (the grid as a table), `tuning.csv`, `run.log`
 - `hybrid-<time>-test/`: the standard evaluation folder (`summary.md`, `config.json`, …)
 
-To report M1 with the 1–5 favorites robustness runs, reuse the chosen setting:
+To report M1-hybrid with the 1–5 favorites robustness runs, reuse the chosen setting:
 
 ```bash
 make evaluate HYBRID_PARAMS=/app/results/hybrid-<time>-tune/best.json
@@ -98,16 +98,16 @@ Invented Goodreads-shaped data near the real scale: 10,000 readers, 3,000 books,
 | **B1 item-kNN** | **0.0284 ± 0.0035** | **0.0229** | 0.175 | 0.033 |
 | B2 ALS (cosine, as served) | 0.0100 ± 0.0022 | 0.0068 | 0.087 | 0.361 |
 | ALS fold-in | 0.0157 ± 0.0028 | 0.0098 | 0.116 | 0.152 |
-| **M1 hybrid** | **0.0279 ± 0.0034** | 0.0145 | 0.170 | 0.058 |
+| **M1-hybrid** | **0.0279 ± 0.0034** | 0.0145 | 0.170 | 0.058 |
 
 What this shows, and doesn't:
 
 - **Fold-in fixes much of B2's scoring problem.** It reached 0.0157 vs 0.0100 (+57%), and the 95% intervals don't overlap.
-- **On this synthetic data, M1 ties B1.** 0.0279 vs 0.0284 is well inside the noise. The data's cluster structure is already captured by item-kNN, so ALS adds little here. That says nothing yet about Goodreads, where B2 sits much closer to B1 (0.043 vs 0.071) than it does here (0.010 vs 0.028).
-- **M1 is weaker under least misery** (0.0145 vs 0.0229). If the API keeps least misery as its default, tune M1 for that aggregation too.
+- **On this synthetic data, M1-hybrid ties B1.** 0.0279 vs 0.0284 is well inside the noise. The data's cluster structure is already captured by item-kNN, so ALS adds little here. That says nothing yet about Goodreads, where B2 sits much closer to B1 (0.043 vs 0.071) than it does here (0.010 vs 0.028).
+- **M1-hybrid is weaker under least misery** (0.0145 vs 0.0229). If the API keeps least misery as its default, tune M1-hybrid for that aggregation too.
 - **Absolute values are lower than on Goodreads** because this catalogue has 3,000 books with flatter popularity.
 
-The same command also ran end to end on Cathy's invented raw files through her real preprocessing (`synthetic_raw.py` → `preprocess.py` → `tune_hybrid`). M1 scored 0.206 vs B1's 0.200 there, on 100 pairs (± about 0.018, so within noise).
+The same command also ran end to end on Cathy's invented raw files through her real preprocessing (`synthetic_raw.py` → `preprocess.py` → `tune_hybrid`). M1-hybrid scored 0.206 vs B1's 0.200 there, on 100 pairs (± about 0.018, so within noise).
 
 ## Goodreads run
 
@@ -127,22 +127,22 @@ Fold-in beat cosine ALS at every weight and neighbour count in the grid.
 | B1 item-kNN | 0.0706 ± 0.0078 | **0.0421** | 0.404 | 0.082 |
 | B2 ALS (cosine, as served) | 0.0432 ± 0.0070 | 0.0236 | 0.355 | **0.157** |
 | ALS fold-in | 0.0592 ± 0.0070 | 0.0271 | 0.396 | 0.016 |
-| **M1 hybrid** | **0.0738 ± 0.0076** | 0.0379 | **0.426** | 0.059 |
+| **M1-hybrid** | **0.0738 ± 0.0076** | 0.0379 | **0.426** | 0.059 |
 
 All models score the same 300 pairs, so the differences below are **paired** bootstrap 95% intervals
 (10,000 resamples of pairs; [`paired_bootstrap.py`](goodreads-run/paired_bootstrap.py)):
 
 | Comparison (Min-Recall@10) | Difference | Paired 95% interval | Pairs won / tied / lost |
 |---|---|---|---|
-| M1 hybrid − B1, average | +0.0032 | [−0.0005, +0.0070] | 88 / 136 / 76 |
-| M1 hybrid − B1, least misery | −0.0043 | [−0.0086, −0.0001] | 60 / 160 / 80 |
+| M1-hybrid − B1, average | +0.0032 | [−0.0005, +0.0070] | 88 / 136 / 76 |
+| M1-hybrid − B1, least misery | −0.0043 | [−0.0086, −0.0001] | 60 / 160 / 80 |
 | ALS fold-in − B2 ALS, average | **+0.0160** | **[+0.0103, +0.0218]** | 139 / 92 / 69 |
 | ALS fold-in − B2 ALS, least misery | +0.0035 | [+0.0002, +0.0066] | 89 / 170 / 41 |
 | B2 ALS: average − least misery | **+0.0196** | **[+0.0143, +0.0251]** | 127 / 130 / 43 |
 
 What this shows:
 
-- **Decision, by the pre-set rule: do not adopt M1.** It beats B1 by 0.0032 under average ranking, well inside
+- **Decision, by the pre-set rule: do not adopt M1-hybrid.** It beats B1 by 0.0032 under average ranking, well inside
   the 95% interval, and the paired interval also includes zero. Under least misery it is slightly *worse* than B1.
   B1 stays the offline best. The test split was used once and nothing was re-tuned.
 - **Fold-in is a real upgrade for the served ALS model.** 0.0592 vs 0.0432 (+37%) under average ranking. The
@@ -164,17 +164,17 @@ What this shows:
    optional fifth file, and score with the per-reader solve. It needs no kNN index, one 128 × 128 solve per
    reader, and a SPEC §5 change agreed with Nikhil first.
 2. **Decide the default ranking mode** with the team, using the average vs least misery evidence above.
-3. **Tune M1 for least misery** if the team keeps it as the default; this run tuned for average only.
+3. **Tune M1-hybrid for least misery** if the team keeps it as the default; this run tuned for average only.
 
 ## How to read the Goodreads run
 
-- **Adopt M1** if it beats B1 on the test split by more than the 95% interval.
+- **Adopt M1-hybrid** if it beats B1 on the test split by more than the 95% interval.
 - **Otherwise keep B1 as the offline best.** Fold-in is still a cheap upgrade for the served ALS model.
 - **Report as-is in both cases.** The test split is used once; don't re-tune after seeing it.
 
 ## Serving plan (MS3, not built)
 
-The current backend serves one unit vector per book (SPEC §5). Serving M1 needs two optional files added to the artifact folder, alongside today's four:
+The current backend serves one unit vector per book (SPEC §5). Serving M1-hybrid needs two optional files added to the artifact folder, alongside today's four:
 
 | File | Contents | Size at 5,000 books |
 |---|---|---|

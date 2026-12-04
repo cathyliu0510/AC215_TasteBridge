@@ -1,6 +1,6 @@
-# M1 two-tower recommender (MS3)
+# M1-TT two-tower recommender (MS3)
 
-*In plain words.* This folder holds TasteBridge's new learned recommender, called M1:
+*In plain words.* This folder holds TasteBridge's new learned recommender, called M1-TT:
 - it reads a reader's five favourite books and scores every other book in the catalogue;
 - it trains on past Goodreads readers, stops when a held-out group of readers stops improving, and is then scored by the team's evaluator next to the existing baselines;
 - the whole thing ships as one container image, so the same program runs on a laptop, as a Google Vertex AI training job, and as a pipeline step.
@@ -69,7 +69,7 @@ bash src/models/twotower/docker-shell.sh evaluate --data-dir /data --model-dir /
 - `summary.json`;
 - `checkpoints/last.pt`;
 - `model/`:
-  - M1's own files: `two_tower.pt`, `items.json` (network row order), `params.json`;
+  - M1-TT's own files: `two_tower.pt`, `items.json` (network row order), `params.json`;
   - the backend contract: `books.json`, `item_embeddings.npy` (catalogue order, row *i* ↔ `books.json[i]`), `coords_2d.npy`, `meta.json` (`model_version`, `data_version`, `wandb_run_id`);
   - check it with `python -m twotower.export check runs/<run-id>/model`;
 - `test-eval/`: the evaluator's own output;
@@ -123,7 +123,7 @@ PyTorch stopped publishing CUDA 12.8 wheels after torch 2.11, hence that version
 | `ARG TORCH=cu128` | build-time choice of torch build | see "Which torch build" |
 | `COPY ...pyproject.toml ...uv.lock ...python-version ./` | copies only the dependency lists | Docker caches each step; code edits then don't re-download the multi-GB torch layer |
 | `RUN uv sync --frozen --no-dev --no-install-project --extra ${TORCH}` | installs exactly the versions in `uv.lock` | `--frozen`: fail rather than silently change versions (reproducibility); `--no-dev`: no pytest/ruff/mypy in the image; `--no-install-project`: only libraries, not the code (it is copied next); `--extra`: the chosen torch build |
-| `COPY evaluation/evaluation ./evaluation/evaluation` | the team evaluator, unchanged | M1 is scored by exactly the same code as B0/B1/B2 |
+| `COPY evaluation/evaluation ./evaluation/evaluation` | the team evaluator, unchanged | M1-TT is scored by exactly the same code as B0/B1/B2 |
 | `COPY models/twotower/twotower ./twotower` | our package | last, because it changes most often |
 | `COPY --chmod=755 ...docker-entrypoint.sh /docker-entrypoint.sh` | the start-up script, made executable | `--chmod` avoids a Windows checkout losing the executable bit |
 | `ARG GIT_COMMIT=unknown` / `ENV GIT_COMMIT=... TORCH_BUILD=...` | stamps the commit and torch build into the image | `train.py` writes them into every run's `config.json` and W&B config, so a result can be traced to code |
