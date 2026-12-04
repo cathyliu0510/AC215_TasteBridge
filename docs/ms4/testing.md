@@ -68,6 +68,35 @@ This is a network-level system test. It does **not** drive a browser or assert
 visual layout. The frontend tests also execute page logic in a test harness;
 fresh browser interaction and screenshots remain a separate verification step.
 
+## Model package CI
+
+Two more workflows test the ML code that App CI does not cover. Both run on pushes
+and pull requests that touch their folders:
+
+- [Evaluation CI](../../.github/workflows/evaluation.yml) covers the offline
+  evaluator, `src/evaluation`.
+- [Two-tower CI](../../.github/workflows/twotower.yml) covers the M1 two-tower
+  package, `src/models/twotower`. That package trains on Vertex AI and runs every
+  step of the Vertex pipeline. The workflow has two jobs:
+  - **test**: ruff lint and format check, mypy, then 48 pytest tests with a
+    coverage gate of **70%** (the MS5 level; 92% at the time of writing). The tests
+    are unit tests of the model invariants, integration tests (the team evaluator
+    with M1 registered, and resume from checkpoints) and CLI end-to-end runs on
+    synthetic data. They need no DVC data, GPU, W&B or Google login.
+  - **image**: builds the package's Dockerfile with CPU torch (no push), then
+    smoke-tests the callable entrypoint: imports, `train --help`,
+    `steps --help`, `export --help`, and the stamped `GIT_COMMIT`.
+
+Reproduce the test job from `src/models/twotower/`:
+
+```sh
+uv tool run --from ruff==0.14.5 ruff check .
+uv tool run --from ruff==0.14.5 ruff format --check .
+uv sync --locked --extra cpu
+uv run --extra cpu mypy
+uv run --extra cpu pytest --cov --cov-fail-under=70
+```
+
 ## Reports and limits
 
 Backend coverage is printed in the job log. Coverage XML and JUnit results are

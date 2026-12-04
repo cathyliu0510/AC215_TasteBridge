@@ -16,8 +16,8 @@ relay. The automatic [App CI workflow](.github/workflows/app-ci.yml) and
 [testing guide](docs/ms4/testing.md) use the committed **52-book toy fixture**;
 they do not retrieve or verify the 5,000-book trained export. A separate native
 API/relay and Chrome journey verified the locked 5,000-book B2 export; see the
-handoff for its exact source and model identity. Fresh Docker startup remains
-pending and is not established by the native check.
+handoff for its exact source and model identity. YiTong also verified real-export
+Compose startup on a fresh clone of `7f0cc45`. Follow the [mount-point setup](docs/ms4/submission-handoff.md#existing-real-b2-export-without-retraining) before starting the override.
 
 ## Milestone 3
 
