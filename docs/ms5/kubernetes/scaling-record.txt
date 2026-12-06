@@ -64,3 +64,12 @@ NAME                       READY   STATUS    RESTARTS   AGE
 backend-7d5fbd9d98-d7ddd   1/1     Running   0          2m56s
 backend-7d5fbd9d98-s98ch   1/1     Running   0          26s
 
+## After the autoscaler's 5-minute stabilization window (23:07:08Z)
+$ kubectl -n tastebridge get hpa backend
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+backend   Deployment/backend   cpu: 1%/70%   1         3         2          18m
+
+$ kubectl -n tastebridge get pods -l app.kubernetes.io/name=backend
+NAME                       READY   STATUS        RESTARTS   AGE
+backend-7d5fbd9d98-d7ddd   1/1     Terminating   0          7m31s
+backend-7d5fbd9d98-s98ch   1/1     Running       0          5m1s
