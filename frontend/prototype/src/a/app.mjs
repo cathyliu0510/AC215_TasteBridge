@@ -27,7 +27,7 @@ const input=pendingRecovery||sessionFromURL({api:apiMode});
 const findData=(attribute,value,root=document)=>$$(`[${attribute}]`,root).find(node=>node.getAttribute(attribute)===value)||null;
 let searchTimer,connectionEpoch=0,exampleFailed=false;
 const state={comparison:[],comparisonStamp:null,reviewFilter:'all',...input,reader:'a',stage:'select',view:new URLSearchParams(location.search).get('view')==='map'?'map':'shortlist',query:'',filter:'all',mode:input.mode,results:[],selected:null,votes:{},choice:null,deferred:false,undo:null,handoff:'',exploration:null,samplePair:false,shopStarted:false,pending:false,picking:false,searchBusy:false,searchError:'',searchResults:[],requestError:'',requestedMode:input.mode,galaxy:null,topShelves:null,modelVersion:null,artifactFingerprint:null,feedback:{}};
-if(pendingRecovery){state.reader=input.reader;state.view=input.view;state.samplePair=input.samplePair;}
+if(pendingRecovery){state.reader=input.reader;state.view=new URLSearchParams(location.search).get('view')==='map'?'map':input.view;state.samplePair=input.samplePair;}
 if(recovery.reason==='url'){
  // Consume incoming shelf parameters once; later refreshes recover this tab's
  // current picks rather than replaying the original link after they were edited.
@@ -136,10 +136,11 @@ function render(){
  persistSession();
  pageObserver?.disconnect();detailObserver?.disconnect();shelfObserver?.disconnect();resultMap?.destroy();resultMap=null;
  document.documentElement.dataset.shopStage=state.stage;
+ document.documentElement.dataset.resultsView=state.stage==='results'&&state.view==='map'&&state.results.length?'map':'shortlist';
  $('#app').innerHTML=header()+`<main id="main-content" class="desk-main" tabindex="-1">${state.stage==='select'?welcomeHTML({engaged:state.shopStarted||state.a.length>0||state.b.length>0,api:apiMode,fixture:apiConnection.health?.modelVersion==='sample-shelf-toy-v1',showcase:showcaseAvailable(),loadingExample:state.picking,exampleFailed,connecting:apiConnection.pending,disconnected:Boolean(apiConnection.error)})+howItWorksHTML():''}<nav class="journey-progress" aria-label="Your shared reading journey">${journeyProgressHTML()}</nav><div class="session-recovery"><p id="session-status" role="status">${escape(sessionStatus())}</p><button id="start-over" class="quiet" ${state.a.length||state.b.length?'':'hidden'}>Start over</button></div>${connectionHTML()}${requestStatusHTML()}${state.stage==='select'?selectHTML():resultsHTML()}${footer()}</main><dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><button class="close-dialog" aria-label="Close book details">${svg('close')}</button><div id="detail-body"></div></dialog><dialog id="comparison-dialog" class="pair-comparison-dialog" aria-labelledby="comparison-title"><header class="comparison-dialog-heading"><div><h2 id="comparison-title" tabindex="-1">Weigh two shared reads</h2><p>Read both reasons. Mark each reader’s interest, then choose a book together.</p></div><button id="close-comparison" aria-label="Close comparison">${svg('close')}</button></header><div id="comparison-body"></div></dialog><dialog id="sample-dialog" class="flow-dialog" aria-labelledby="sample-title"><h2 id="sample-title">Try a sample pair?</h2><p>This replaces the favorites you have chosen with an example pair for exploring the demo.</p><div class="flow-actions"><button id="keep-favorites" class="secondary">Keep my books</button><button id="use-sample-pair" class="primary">Use sample pair</button></div></dialog><dialog id="start-over-dialog" class="flow-dialog" aria-labelledby="start-over-title"><h2 id="start-over-title">Start a new pair?</h2><p>This clears both readers’ favorites, interests and shared choice saved in this tab.</p><div class="flow-actions"><button id="keep-session" class="secondary">Keep my books</button><button id="clear-session" class="primary">Clear and start over</button></div></dialog>`;
  $$('a.project-link').forEach(link=>link.addEventListener('click',()=>{link.href=`/project/?${seedQuery(state.a,state.b,state.mode,{api:apiMode})}`;}));
  $('#nav-select').onclick=()=>{state.shopStarted=true;editPicks();focusCatalogueSearch();};
- $('#nav-results').onclick=()=>{if(state.stage==='results'){window.scrollTo({top:0,behavior:'instant'});titleFocus();return;}if(state.a.length!==5||state.b.length!==5)return;showResults();};
+ $('#nav-results').onclick=()=>{if(state.stage==='results'){if(state.view==='map')setResultsView('shortlist',{reveal:true});window.scrollTo({top:0,behavior:'instant'});titleFocus();return;}if(state.a.length!==5||state.b.length!==5)return;showResults();};
  const dialog=$('#detail-dialog');bindDialog(dialog);$('.close-dialog').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{turnInFlight=null;const trigger=lastDetailTrigger;state.exploration=null;requestAnimationFrame(()=>restoreDetailFocus(trigger));});
  dialog.addEventListener('cancel',event=>{if(detailMode==='recommendation'&&state.exploration){event.preventDefault();closeExplorer();}});
@@ -223,7 +224,7 @@ async function loadSamplePair(){
  state.a=[...sample.a];state.b=[...sample.b];state.samplePair=true;state.undo=null;state.exploration=null;state.handoff='';clearDecision(state);recorder.record('use_demo');await showResults();
 }
 
-function titleFocus(){$('#page-title')?.focus({preventScroll:true});}
+function titleFocus(){(state.view==='map'&&state.results.length?$('#galaxy-title'):$('#page-title'))?.focus({preventScroll:true});}
 function editPicks(){state.shopStarted=true;pendingRecovery=null;const changedStage=state.stage!=='select';api?.requests.cancel('recommend');api?.requests.cancel('search');api?.requests.cancel('favorites');api?.requests.cancel('pick');state.picking=false;clearTimeout(searchTimer);state.pending=false;state.requestError='';state.stage='select';state.query='';state.searchResults=[];state.searchBusy=false;state.searchError='';state.filter='all';state.exploration=null;render();if(changedStage)window.scrollTo({top:0,behavior:'instant'});titleFocus();}
 function selectionStatus(){if(state.a.length===5&&state.b.length===5)return 'Both shelves are ready. Find your shared reads.';const count=state[state.reader].length;return count===5?`${readerName(state.reader)}’s shelf is ready.`:`Choose ${5-count} more ${count===4?'favorite':'favorites'} for ${readerName(state.reader)}.`;}
 
@@ -420,19 +421,29 @@ function resultsHTML(){
  return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p></div><div class="result-options" id="result-options">${!state.pending?returnedShelfHTML(state.results,bookTile):''}<div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
  ${!apiMode?'<p class="sample-pair-note">Offline sample · 23 books. '+(state.samplePair?'These are the example shelves. Edit favorites to make them yours.':'These suggestions use your two shelves.')+'</p>':state.samplePair?'<p class="sample-pair-note">You’re exploring an example pair. Choose Edit favorites to make these shelves your own.</p>':''}<p id="copy-status" class="sr-only" role="status"></p><section id="copy-fallback" class="copy-fallback" hidden aria-label="Manual shortlist copy"><p id="copy-help">Select this text and copy it.</p><textarea id="shortlist-text" readonly rows="8" aria-label="Shortlist text to copy"></textarea><div><button id="select-copy-text" class="secondary">Select text</button><button id="close-copy-fallback" class="quiet">Close</button></div></section>
  <div id="decision-panel"></div>
- <section class="results-layout" aria-label="Recommendations" aria-busy="${state.pending}"><div class="results-toolbar"><div class="results-views" role="tablist" aria-label="Explore recommendations"><button id="view-shortlist" role="tab" data-results-view="shortlist" aria-controls="result-list" aria-selected="${state.view==='shortlist'}" tabindex="${state.view==='shortlist'?0:-1}">Shortlist <span>${state.results.length}</span></button><button id="view-map" role="tab" data-results-view="map" aria-controls="taste-map-panel" aria-selected="${state.view==='map'}" tabindex="${state.view==='map'?0:-1}" ${state.pending||!state.results.length?'disabled':''}><span aria-hidden="true">↔</span>Book connections</button></div>
+ <section class="results-layout" aria-label="Recommendations" aria-busy="${state.pending}"><div class="results-toolbar"><div class="results-views" role="tablist" aria-label="Explore recommendations"><button id="view-shortlist" role="tab" data-results-view="shortlist" aria-controls="result-list" aria-selected="${state.view==='shortlist'}" tabindex="${state.view==='shortlist'?0:-1}">Shortlist <span>${state.results.length}</span></button><button id="view-map" role="tab" data-results-view="map" aria-controls="taste-map-panel" aria-selected="${state.view==='map'}" tabindex="${state.view==='map'?0:-1}" ${state.pending||!state.results.length?'disabled':''}><span aria-hidden="true">✦</span>Taste galaxy</button></div>
  <div class="mode-control"><label for="aggregation">Rank by</label><select id="aggregation" aria-describedby="ranking-note" ${state.pending?'disabled':''}><option value="least-misery" ${state.mode==='least-misery'?'selected':''}>Balance both readers</option><option value="average" ${state.mode==='average'?'selected':''}>Highest average match</option></select><details class="ranking-help"><summary aria-label="How ranking works">?</summary><p>${rankingExplanation()}</p></details></div></div><p class="ranking-note" id="ranking-note" role="status">${rankingNote()}</p>
  <div id="pair-review" ${state.view==='shortlist'?'':'hidden'}></div><div id="comparison-tray" ${state.view==='shortlist'?'':'hidden'}></div>
  <div id="result-list" class="result-list" role="tabpanel" aria-labelledby="view-shortlist" ${state.view==='shortlist'?'':'hidden'}></div><section id="taste-map-panel" class="taste-map-panel" role="tabpanel" aria-labelledby="view-map" ${state.view==='map'&&!state.pending&&state.results.length?'':'hidden'}><div id="large-map" class="large-map"></div>${state.topShelves?`<details class="reader-theme-details"><summary>Your readers’ themes</summary><div class="reader-taste-summary">${['a','b'].map(reader=>`<p class="reader-${reader}"><strong>${readerName(reader)}</strong><span>${state.topShelves[reader].map(escape).join(' · ')}</span></p>`).join('')}</div></details>`:''}</section></section>`;
 }
-function setResultsView(view,{focus=false}={}){
+function setResultsView(view,{focus=false,reveal=false}={}){
  if(!['shortlist','map'].includes(view)||state.pending||view==='map'&&!state.results.length)return;
+ const changed=state.view!==view;
  state.view=view;
+ document.documentElement.dataset.resultsView=view;
+ if(changed&&reveal){
+  try{
+   const url=new URL(location.href);
+   if(view==='map')url.searchParams.set('view','map');else url.searchParams.delete('view');
+   history.replaceState(history.state,'',url);
+  }catch{/* Both views remain available when history is unavailable. */}
+ }
  persistSession();
  $$('[data-results-view]').forEach(button=>{const active=button.dataset.resultsView===view;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;if(active&&focus)button.focus({preventScroll:true});});
  $('#result-list').hidden=view!=='shortlist';$('#taste-map-panel').hidden=view!=='map';
  $('#pair-review').hidden=view!=='shortlist';$('#comparison-tray').hidden=view!=='shortlist';
  if(view==='map')resultMap.update(state.a,state.b,state.results,state.selected,state.galaxy,{votes:state.votes,choice:state.choice});
+ if(changed&&reveal)window.scrollTo({top:0,behavior:'instant'});
  recorder.record('change_results_view',{view});
 }
 function rankingNote(){return state.mode==='average'?'Sorts by the average of your two matches.':'Sorts by the weaker of your two matches.';}
@@ -450,8 +461,8 @@ function bindResults(){
   onInspect:id=>openDetail(id,{kind:'map',id}),onFavorite:id=>openFavorite(id,{kind:'favorite-map',id})
  });
  $$('[data-results-view]').forEach(button=>{
-  button.onclick=()=>setResultsView(button.dataset.resultsView);
-  button.onkeydown=event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();setResultsView(event.key==='Home'?'shortlist':event.key==='End'?'map':state.view==='map'?'shortlist':'map',{focus:true});};
+  button.onclick=()=>setResultsView(button.dataset.resultsView,{reveal:true});
+  button.onkeydown=event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();setResultsView(event.key==='Home'?'shortlist':event.key==='End'?'map':state.view==='map'?'shortlist':'map',{focus:true,reveal:true});};
  });
  $('#copy-shortlist').onclick=async()=>{
   const status=$('#copy-status'),text=shortlistText(state.results,state.choice),copied=await copyShortlistText(text);
@@ -687,7 +698,7 @@ function closeExplorer(){
 function openFavorite(id,trigger){
  const book=byId(id);if(!book||!state.a.includes(id)&&!state.b.includes(id))return;
  const dialog=$('#detail-dialog'),readers=['a','b'].filter(reader=>state[reader].includes(id)),links=favoriteReferences(state.results,id);lastDetailTrigger=trigger;detailMode='favorite';state.exploration=null;detailObserver?.disconnect();delete dialog.dataset.bookId;
- $('#detail-body').innerHTML=`<section class="favorite-inspector"><div class="favorite-cover" aria-hidden="true">${bookTile(book)}</div><div class="favorite-info"><p>${readers.map(readerName).join(' and ')} favorite</p><h2 id="detail-title" tabindex="-1">${escape(book.title)}</h2><p>${escape(book.author)}${book.year==null?'':` · ${book.year}`}</p><div class="evidence-tags">${book.tags.map(theme=>`<span>${escape(theme)}</span>`).join('')}</div><h3>Connected recommendations</h3><div class="favorite-links">${links.length?links.map(item=>`<button class="evidence-seed" data-candidate="${escape(item.result.book.id)}"><strong>${escape(item.result.book.title)}</strong><span>Reference for ${item.readers.map(readerName).join(' and ')}</span></button>`).join(''):'<p>No current explanation uses this favorite as its direct reference.</p>'}</div><button id="close-favorite" class="secondary">Back to book connections</button></div></section>`;
+ $('#detail-body').innerHTML=`<section class="favorite-inspector"><div class="favorite-cover" aria-hidden="true">${bookTile(book)}</div><div class="favorite-info"><p>${readers.map(readerName).join(' and ')} favorite</p><h2 id="detail-title" tabindex="-1">${escape(book.title)}</h2><p>${escape(book.author)}${book.year==null?'':` · ${book.year}`}</p><div class="evidence-tags">${book.tags.map(theme=>`<span>${escape(theme)}</span>`).join('')}</div><h3>Connected recommendations</h3><div class="favorite-links">${links.length?links.map(item=>`<button class="evidence-seed" data-candidate="${escape(item.result.book.id)}"><strong>${escape(item.result.book.title)}</strong><span>Reference for ${item.readers.map(readerName).join(' and ')}</span></button>`).join(''):'<p>No current explanation uses this favorite as its direct reference.</p>'}</div><button id="close-favorite" class="secondary">Back to taste galaxy</button></div></section>`;
  $$('[data-candidate]',$('#detail-body')).forEach(button=>button.onclick=()=>openDetail(button.dataset.candidate));$('#close-favorite').onclick=()=>dialog.close();
  if(!dialog.open)dialog.showModal();$('#detail-title').focus({preventScroll:true});
 }

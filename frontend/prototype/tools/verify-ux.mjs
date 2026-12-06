@@ -172,13 +172,13 @@ test('responding to the same book preserves dialog position and an expanded evid
 test('an empty recommendation response from map view reveals the shortlist recovery message and selects its tab',()=>{
  const list={hidden:true,innerHTML:''},map={hidden:false},decision={innerHTML:'old decision'},edit={},review={hidden:false},comparison={hidden:false};let edits=0;
  const tabs=['shortlist','map'].map(view=>({dataset:{resultsView:view},attributes:{},setAttribute(name,value){this.attributes[name]=value;}}));
- const context={state:{view:'map',pending:false,results:[]},persistSession(){},editPicks(){edits++;},
+ const context={document:{documentElement:{dataset:{resultsView:'map'}}},state:{view:'map',pending:false,results:[]},persistSession(){},editPicks(){edits++;},
   $:selector=>({'#result-list':list,'#taste-map-panel':map,'#decision-panel':decision,'#empty-edit-picks':edit,'#pair-review':review,'#comparison-tray':comparison}[selector]||null),
   $$:selector=>selector==='[data-results-view]'?tabs:[],recorder:{record(){}},
   resultMap:{update(){assert.fail('An empty response must not initialize map geometry.');}}};
  runInNewContext(handlers('function setResultsView(','function rankingNote(){')+'\n'+handlers('function renderResultsContent(','function mapNode('),context);
  context.renderResultsContent();
- assert.equal(context.state.view,'shortlist');assert.equal(list.hidden,false);assert.equal(map.hidden,true);
+ assert.equal(context.state.view,'shortlist');assert.equal(context.document.documentElement.dataset.resultsView,'shortlist');assert.equal(list.hidden,false);assert.equal(map.hidden,true);
  assert.equal(review.hidden,true);assert.equal(comparison.hidden,true,'An empty response must hide stale pair controls.');
  assert.match(list.innerHTML,/No new books/);assert.match(list.innerHTML,/Your favorites are kept/);
  assert.equal(decision.innerHTML,'');

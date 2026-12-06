@@ -21,6 +21,10 @@ python3 -m http.server 4175 --bind 127.0.0.1 --directory dist
 
 Open http://127.0.0.1:4175/ for A, `/b/` for B, and `/project/` for the scope page.
 
+### Taste galaxy
+
+Open **Taste galaxy** next to Shortlist. Each dot is a favorite; each numbered point is a recommendation. Pick a number to trace the two favorites cited in its reasons. **Frame these connections** zooms the map without moving the underlying data, and **Review & respond** opens the same turn-by-turn review as Shortlist. The map has keyboard controls, a title-based alternative, and honors both the system and app reduced-motion settings.
+
 ### Session recovery 20261105.1
 
 Reading Desk uses same-origin, same-tab `sessionStorage` with a 24-hour inactivity limit. **Start over** asks before clearing both readers' saved favorites, opinions and shared choice. Offline and API sessions are separate. Incoming link selections take precedence and are consumed so later refreshes recover current edits. Storage contains only book IDs, interface choices, opinions and the model's single fingerprint; it excludes search text, book metadata, embeddings, credentials and sent-feedback state. If browser storage is unavailable, the page warns that changes may not survive a refresh.
