@@ -4,6 +4,16 @@ A book recommender for two readers. Each picks five favorites; TasteBridge sugge
 
 [MS2 slides](https://docs.google.com/presentation/d/1JUz5bPlGqBAYeBMOLzO22sUbZ3DdYllxlPU6gF_tK54/edit) · [MS1 proposal](milestones/ms1/) · [Standalone frontend prototype](https://tastebridge-prototype.landenini.chatgpt.site/)
 
+## Milestone 5: live on Kubernetes
+
+**Live app: http://34.28.165.5/a/?api=1** (GKE Autopilot, `us-central1`; the full 5,000-book
+B2 ALS model). Frontend and backend run as separate pods behind a public load balancer; only the
+frontend is exposed. Each deploy verifies the live model fingerprint and catalogue size, and
+merges to `main` redeploy automatically after App CI passes.
+[Deployment, scaling and rollback runbook](deploy/kubernetes/README.md) ·
+[Deploy workflow](.github/workflows/deploy-gke.yml) ·
+[Scaling record](docs/ms5/kubernetes/scaling-record.txt).
+
 ## Milestone 4 development
 
 [Application design and diagrams](docs/ms4/application-design.md) ·
