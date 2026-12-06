@@ -1,6 +1,15 @@
 from pathlib import Path
 
-from embed.config import DEFAULT_EXAMPLE_QUERIES, DEFAULT_MODEL, DEFAULT_MODEL_REVISION, Settings
+import pytest
+
+from embed import config
+from embed.config import (
+    DEFAULT_EXAMPLE_QUERIES,
+    DEFAULT_MODEL,
+    DEFAULT_MODEL_REVISION,
+    ConfigError,
+    Settings,
+)
 
 
 def test_defaults():
@@ -34,12 +43,6 @@ def test_overrides():
     assert (s.model_name, s.model_revision, s.batch_size) == ("m", "r", 8)
     assert s.example_queries == ("heist", "murder in a village")
     assert s.evidence_excerpts is True
-
-
-import pytest
-
-from embed import config
-from embed.config import ConfigError
 
 
 @pytest.mark.parametrize("value", ["abc", "0", "-3", "2.5", ""])

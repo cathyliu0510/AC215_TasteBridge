@@ -32,14 +32,14 @@ are required. On Windows, run these Make targets in a POSIX shell with `make`
 | Command | What fails the check |
 | --- | --- |
 | `make ci-lint` | Ruff's default `E4`, `E7`, `E9`, `F` rules on backend code/tests and the new smoke runner |
-| `make ci-backend` | A failed backend test or coverage below 50% across **all `app` modules**, including routers |
+| `make ci-backend` | A failed backend test or coverage below 70% (50% in MS4; raised for MS5) across **all `app` modules**, including routers |
 | `make ci-frontend` | Frontend build/release validation or a failed `tools/verify-*.mjs` test |
 | `make ci-smoke` | Failure of the actual local API + frontend relay contract or full-shelf request/feedback checks; run after backend setup and frontend build |
 
 Backend tests cover artifact validation/identity, configuration, catalogue search,
 ranking, health, recommendations, request logging, feedback and error responses.
 They use FastAPI's TestClient for API integration and temporary files for feedback.
-Coverage's 50% gate is configured in
+Coverage's gate (70% since MS5; [coverage notes](../ms5/test-coverage.md)) is configured in
 [`src/backend/pyproject.toml`](../../src/backend/pyproject.toml), so the existing
 `uv run pytest --cov` command from `src/backend` enforces it too.
 

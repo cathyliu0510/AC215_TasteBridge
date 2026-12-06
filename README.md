@@ -10,7 +10,7 @@ A book recommender for two readers. Each picks five favorites; TasteBridge sugge
 [Submission handoff and evidence checklist](docs/ms4/submission-handoff.md) ·
 [MS4 interface review](docs/ms4/).
 
-Run `make ci` for the frontend build, Ruff lint, backend/API tests with a 50%
+Run `make ci` for the frontend build, Ruff lint, backend/API tests with a 70%
 coverage gate, frontend tests and an HTTP system check through the actual app
 relay. The automatic [App CI workflow](.github/workflows/app-ci.yml) and
 [testing guide](docs/ms4/testing.md) use the committed **52-book toy fixture**;
