@@ -185,12 +185,28 @@ def validated_runtime_identity(value):
     return value
 
 
-def service_spec(images, current=None, runtime_identity=None):
+def validated_session_secret(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,255}', value):
+        raise ValueError('Use an existing Secret Manager secret name for the session PostgreSQL URL.')
+    return value
+
+
+def service_spec(images, current=None, runtime_identity=None, session_database_secret=None):
     identity = validated_runtime_identity(IDENTITY if runtime_identity is None else runtime_identity)
     def probe(path, port):
         return dict(httpGet=dict(path=path, port=port), periodSeconds=5, timeoutSeconds=3, failureThreshold=24)
     def env(**values):
         return [dict(name=k, value=v) for k, v in values.items()]
+    session_env = []
+    if session_database_secret:
+        session_env = [dict(name='SESSION_DATABASE_URL', valueFrom=dict(secretKeyRef=dict(
+            name=validated_session_secret(session_database_secret), key='latest')))]
+    else:
+        # Keep an existing database secret reference across ordinary releases.
+        for container in (current or {}).get('spec', {}).get('template', {}).get('spec', {}).get('containers', []):
+            if container.get('name') == 'backend':
+                session_env = [item for item in container.get('env', [])
+                               if item.get('name') == 'SESSION_DATABASE_URL' and 'secretKeyRef' in item.get('valueFrom', {})]
     access_annotations = {key: value for key, value in (current or {}).get('metadata', {}).get('annotations', {}).items()
                           if key in ('run.googleapis.com/ingress', 'run.googleapis.com/invoker-iam-disabled',
                                      'run.googleapis.com/default-url-disabled')}
@@ -213,7 +229,7 @@ def service_spec(images, current=None, runtime_identity=None):
                           'resources': {'limits': {'cpu': '1000m', 'memory': '256Mi'}},
                           'startupProbe': probe('/healthz', 8080)},
                          {'name': 'backend', 'image': images['backend'],
-                          'env': env(PORT='9000', ARTIFACT_DIR='/artifacts/current', FEEDBACK_PATH='/dev/stdout'),
+                          'env': env(PORT='9000', ARTIFACT_DIR='/artifacts/current', FEEDBACK_PATH='/dev/stdout') + session_env,
                           'resources': {'limits': {'cpu': '1000m', 'memory': '512Mi'}},
                           'startupProbe': probe('/health', 9000)}]}},
             'traffic': [{'latestRevision': True, 'percent': 100}]}}
@@ -230,7 +246,7 @@ def publication_model_kind(release, allow_demo_model=False):
     return 'demo_model' if demo else 'operator_supplied_export_not_independently_verified'
 
 
-def publish(authenticated=False, allow_demo_model=False, runtime_identity=None):
+def publish(authenticated=False, allow_demo_model=False, runtime_identity=None, session_database_secret=None):
     identity = validated_runtime_identity(IDENTITY if runtime_identity is None else runtime_identity)
     release = json.loads((STATE / 'release.json').read_text())
     model_kind = publication_model_kind(release, allow_demo_model)
@@ -279,7 +295,7 @@ def publish(authenticated=False, allow_demo_model=False, runtime_identity=None):
     privacy_checks.append(private_registry_proof(gcloud))
     (attempt / 'registry-privacy.json').write_text(json.dumps(privacy_checks, indent=2) + '\n')
     spec = STATE / 'service.json'  # JSON is also a valid YAML service document.
-    spec.write_text(json.dumps(service_spec(remote_images, current, runtime_identity=identity), indent=2) + '\n')
+    spec.write_text(json.dumps(service_spec(remote_images, current, runtime_identity=identity, session_database_secret=session_database_secret), indent=2) + '\n')
     run(gcloud, 'run', 'services', 'replace', str(spec), *flags, '--dry-run')
     status = dict(status='update_outcome_uncertain', access_policy='preserved', model_kind=model_kind,
                   project=PROJECT, region=REGION, service=SERVICE, tag=release['tag'],
@@ -336,13 +352,14 @@ def main(argv=None):
     publication.add_argument('--allow-demo-model', action='store_true', help='Explicitly permit a clearly labeled synthetic/sample model; not real-data evidence')
     publication.add_argument('--runtime-service-account', type=validated_runtime_identity, default=IDENTITY,
                              help='Existing runtime service account in this project; creates no account or IAM grants')
+    publication.add_argument('--session-database-secret', type=validated_session_secret, help='Existing Secret Manager secret containing the PostgreSQL URL; creates no database, secret, or IAM grant')
     args = parser.parse_args(argv)
     try:
         if args.command == 'build':
             build(args.artifact_dir.resolve(), artifact_lock=args.artifact_lock)
         else:
             publish(authenticated=args.authenticated, allow_demo_model=args.allow_demo_model,
-                    runtime_identity=args.runtime_service_account)
+                    runtime_identity=args.runtime_service_account, session_database_secret=args.session_database_secret)
     except subprocess.CalledProcessError as error:
         raise SystemExit(f'Stopped: {error.cmd[0]} returned {error.returncode}. Resolve the error above before retrying.') from None
 

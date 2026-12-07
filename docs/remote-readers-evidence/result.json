@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "model": "b2-als-gr-317756d1a1ad",
+  "artifactFingerprint": "cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164",
+  "frontendRelease": "d9d195b0dd0062b51663034ddb624d6b3d7c2372a31d855ded47582d95243bc4",
+  "numBooks": 5000,
+  "database": "PostgreSQL",
+  "replicaHits": [
+    38,
+    37
+  ],
+  "checks": [
+    "Private owner return link reconstructs the same invitation from fresh browser storage; skip link preserves role",
+    "Public homepage → Start together → private invitation → separate mobile Reader B",
+    "A delayed older poll cannot overwrite a newer saved selection",
+    "Reader A saves five and leaves; Reader B starts later; refresh retains partial picks",
+    "Offline readiness shows recoverable failure, keeps saved picks, and succeeds after reconnect",
+    "Alternating backend replicas + replica restart retain progress and return identical shared shortlist",
+    "Independent votes produce same highest-ranked mutual yes; final result survives refresh; no mobile horizontal overflow",
+    "Duplicate invitation resumes Reader B; malformed and unknown invitations show recovery without losing the remembered pair",
+    "Existing same-device verified example, both reader votes and explicit shared choice work through current UI"
+  ],
+  "browserErrors": []
+}

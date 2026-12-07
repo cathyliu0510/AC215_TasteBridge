@@ -52,7 +52,7 @@ test('scroll paint is coalesced, clamped and removable, without reading or writi
 
 test('slash shortcut reaches selection search without stealing typing or dialog keys',()=>{
  const source=readFileSync(new URL('../src/a/app.mjs',import.meta.url),'utf8');
- const start=source.lastIndexOf("document.addEventListener('keydown',"),end=source.indexOf("\nrecorder.record('start')",start);
+ const start=source.lastIndexOf("document.addEventListener('keydown',"),end=source.indexOf("\nif(new URLSearchParams(location.search).get('remote')",start);
  assert(start>=0&&end>start);let handler,focused=0,dialog=false,disabled=false;
  const context={state:{stage:'select'},document:{addEventListener:(_name,fn)=>handler=fn,querySelector:()=>dialog},$:()=>({disabled}),focusCatalogueSearch:()=>focused++};
  runInNewContext(source.slice(start,end),context);

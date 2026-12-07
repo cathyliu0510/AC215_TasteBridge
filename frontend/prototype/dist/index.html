@@ -2097,6 +2097,19 @@ html[data-shop-stage="results"] .session-recovery>button{flex:none;padding:4px 0
 
 .site-header .brand-icon{color:#244a3d}
 
+/* Shared desk: the same quiet bookshop identity, with a single task per reader. */
+body[data-remote="true"]>#app{display:none}
+.remote-main{max-width:960px;margin:0 auto;padding:56px 24px 80px;color:var(--ink)}
+.remote-main h1{font-family:var(--serif,Georgia,serif);font-weight:400;font-size:clamp(42px,7vw,76px);line-height:1.05;margin:16px 0 24px}
+.remote-main h2{font-family:var(--serif,Georgia,serif);font-size:32px;font-weight:400}
+.remote-lead{font-size:20px;max-width:640px;line-height:1.5}.remote-eyebrow{letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.remote-main p{line-height:1.6}.remote-progress{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}.remote-progress>div{padding:24px;background:#e7eee6;border-radius:10px}.remote-progress span{display:block;margin-top:8px;font-size:14px}
+.remote-links{border-block:1px solid #c5cdc2;padding:18px 0;margin:24px 0}.remote-main summary{cursor:pointer;padding:10px 0}.remote-main label{display:block;margin:20px 0 8px}.remote-link-row,.remote-search-line{display:flex;gap:8px;flex-wrap:wrap}.remote-main input{flex:1;min-width:120px;border:1px solid #7c8b7e;border-radius:5px;padding:12px;background:#fff;color:#163b2e;font:inherit}.remote-link-row input{font-size:13px}
+.remote-picks,.remote-search-results{list-style:none;padding:0}.remote-picks li,.remote-search-results li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #d7dcd3}.remote-main small{display:block;margin-top:6px}.remote-selection{max-width:720px;margin:36px 0}.remote-outcome{padding:24px;background:#e7eee6;border-left:4px solid #244a3d;margin:32px 0}.remote-results{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}.remote-result{padding:24px;border:1px solid #c5cdc2;border-radius:8px;background:#faf9f3}.remote-result h3{font-family:var(--serif,Georgia,serif);font-size:28px;font-weight:400;margin:8px 0}.remote-main fieldset{border:0;padding:16px 0 0;display:flex;gap:8px;flex-wrap:wrap}.remote-main legend{margin-bottom:10px}.remote-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.remote-main button{min-height:44px}.remote-main button:disabled{opacity:.55;cursor:default}.remote-main :focus-visible{outline:3px solid #aa6c2c;outline-offset:4px}.remote-main #remote-feedback{min-height:30px;color:#244a3d}.remote-error{border:1px solid #a05242;padding:16px}.remote-expiry{font-size:13px;margin-top:40px}.remote-steps{line-height:2.3;margin:28px 0;padding-left:24px}
+@media(max-width:640px){.remote-main{padding:32px 18px 60px}.remote-results{grid-template-columns:1fr}.remote-progress{gap:8px}.remote-progress>div{padding:16px}.remote-section-heading{align-items:start;flex-direction:column}.remote-link-row input{flex-basis:100%;width:100%}.remote-search-line input{width:100%}}
+
+@media(max-width:640px){.remote-main[data-session="true"]{padding-top:20px}.remote-main[data-session="true"] .remote-lead{font-size:16px;line-height:1.4}.remote-main[data-session="true"] h1{margin:12px 0 16px}.remote-progress>div{padding:12px}.remote-progress span{font-size:12px}.remote-links{margin:18px 0;padding:12px 0}.remote-selection{margin:24px 0}}
+
 
 /* Source: desk-pair-review.css */
 /* The pair's reading desk: progress, two jackets, then an explicit decision. */
@@ -2671,8 +2684,8 @@ function welcomeHTML({engaged=false,api=false,fixture=false,showcase=false,loadi
  if(engaged)return `<section class="working-intro"><div><h1 id="page-title" tabindex="-1">Make room for both tastes.</h1><p>Five favorites each. Take turns on this device.</p></div><button class="quiet" data-shop-action="how">How it works</button></section>`;
  if(!api&&!showcase&&!connecting&&!disconnected)return `<section class="shop-hero sample-entry" aria-labelledby="page-title"><div class="hero-copy"><p class="sample-edition">Offline sample · 23 books</p><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>See where a fantasy shelf meets a mystery shelf, or take turns picking five favorites each.</p><div class="hero-actions"><button id="offline-example" class="primary">Try the example pair</button><button id="shop-start" class="secondary">Choose your own books</button></div></div>${exampleShelvesHTML()}</section>`;
  let context='Two readers, one device. An illustrative 23-book frontend demo.';
- if(api) context='Two readers, one device. Search the connected catalogue.';
- if(fixture) context='Two readers, one device. You’re exploring a 52-book sample model.';
+ if(api) context='Start together from separate devices, or take turns here.';
+ if(fixture) context='A 52-book sample model. Start together, or take turns on one device.';
  if(connecting) context='Connecting to the book catalogue…';
  if(disconnected) context='The book catalogue is unavailable. Use Retry connection below.';
  if(showcase){
@@ -2680,7 +2693,7 @@ function welcomeHTML({engaged=false,api=false,fixture=false,showcase=false,loadi
   if(loadingExample) context='Loading both example shelves…';
   if(exampleFailed) context='The example shelves could not be loaded. Try again or choose your own books.';
  }
- return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button>${showcase?'<button id="showcase-pair" class="secondary" aria-describedby="example-context">Try two fantasy readers</button>':'<button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button>'}</div><p class="hero-footnote" id="example-context" role="status">${context}</p></div>${convergenceArt()}</section>`;
+ return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><a class="primary" href="/a/?api=1&amp;remote=1">Start together <span aria-hidden="true">↗</span></a><button id="shop-start" class="secondary">Use one device</button>${showcase?'<button id="showcase-pair" class="secondary" aria-describedby="example-context">Try two fantasy readers</button>':'<button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button>'}</div><p class="hero-footnote" id="example-context" role="status">${context}</p></div>${convergenceArt()}</section>`;
 }
 function howItWorksHTML(){return `<details id="how-it-works" class="how-it-works"><summary>How TasteBridge works</summary><ol><li><span class="how-number">1</span><div><h2>Bring your favorites</h2><p>Take turns choosing five books each on this device. It’s fine to pick the same book.</p></div></li><li><span class="how-number">2</span><div><h2>Find common ground</h2><p>Compare five suggestions and the reference book for each reader. Model similarities aren’t promises of enjoyment.</p></div></li><li><span class="how-number">3</span><div><h2>Choose together</h2><p>Mark each reader’s interest, then confirm a shared choice. Anonymous feedback is a separate, optional action.</p></div></li></ol></details>`;}
 
@@ -2929,65 +2942,6 @@ class TasteBridgeClient {
 }
 
 return { "TasteBridgeApiError": TasteBridgeApiError, "mapApiBook": mapApiBook, "makeRecommendationRequest": makeRecommendationRequest, "mapRecommendationResponse": mapRecommendationResponse, "makeFeedbackRequest": makeFeedbackRequest, "TasteBridgeClient": TasteBridgeClient };
-})();
-
-// Source: desk-api.mjs
-__modules["desk-api.mjs"] = (() => {
-const { TasteBridgeClient } = __modules["../api/client.mjs"];
-
-const { cacheApiBooks, byId } = __modules["shared/catalog.mjs"];
-
-// A superseded response must not overwrite a newer search or favorite list,
-// even if the transport ignores cancellation and returns successfully.
-class LatestRequests{
- constructor(){this.lanes=new Map();}
- cancel(lane){this.lanes.get(lane)?.abort();this.lanes.delete(lane);}
- async run(lane,execute){
-  this.cancel(lane);const controller=new AbortController();this.lanes.set(lane,controller);
-  try{
-   const value=await execute(controller.signal);
-   if(controller.signal.aborted||this.lanes.get(lane)!==controller)throw new DOMException('Superseded','AbortError');
-   return value;
-  }finally{if(this.lanes.get(lane)===controller)this.lanes.delete(lane);}
- }
-}
-
-const API_SAMPLE={a:['w_1001','w_1002','w_1003','w_1004','w_1005'],b:['w_2001','w_2002','w_2003','w_2004','w_2005']};
-// Only the two shelves are preset. The connected backend supplies every result.
-const showcasePair = {
- a: ['1540236', '113603', '1322146', '902304', '3921305'],
- b: ['1466917', '8134945', '171715', '1476156', '2502879']
-};
-function connectedExample(health) {
- if (health?.modelVersion === 'sample-shelf-toy-v1') return API_SAMPLE;
- if (health?.modelVersion === 'b2-als-gr-317756d1a1ad' && health.numBooks === 5000 &&
-     health.artifactFingerprint === 'cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164') return showcasePair;
- return null;
-}
-class ApiDesk{
- constructor(baseUrl,{client}={}){this.client=client||new TasteBridgeClient({baseUrl});this.requests=new LatestRequests();}
- health(){return this.requests.run('health',signal=>this.client.health({signal}));}
- async search(query){
-  const books=await this.requests.run('search',signal=>this.client.searchBooks(query,{limit:25,signal}));
-  return cacheApiBooks(books);
- }
- async book(id,options){
-  if(byId(id)?.detailsLoaded)return byId(id);
-  const book=await this.client.book(id,options);return cacheApiBooks([book],{full:true})[0];
- }
- async favorites(a,b){
-  const books=await this.requests.run('favorites',signal=>Promise.all([...new Set([...a,...b])].map(id=>this.book(id,{signal}))));
-  return books;
- }
- async recommend(a,b,mode){
-  const reply=await this.requests.run('recommend',signal=>this.client.recommend(a,b,mode,{signal}));
-  const books=cacheApiBooks(reply.results.map(result=>result.book),{full:true});
-  return {...reply,results:reply.results.map((result,index)=>({...result,book:books[index]}))};
- }
- feedback(action){return this.client.feedback(action);}
-}
-
-return { "LatestRequests": LatestRequests, "API_SAMPLE": API_SAMPLE, "connectedExample": connectedExample, "ApiDesk": ApiDesk };
 })();
 
 // Source: desk-decision.mjs
@@ -3520,6 +3474,202 @@ class DeskGalaxy{
 return { "galaxyLayout": galaxyLayout, "galaxyFrame": galaxyFrame, "galaxyHomeFrame": galaxyHomeFrame, "galaxyEvidencePath": galaxyEvidencePath, "galaxyHighlight": galaxyHighlight, "neighboringBook": neighboringBook, "mapBookRole": mapBookRole, "galaxySelection": galaxySelection, "packMapCallouts": packMapCallouts, "bookConnectionsHTML": bookConnectionsHTML, "DeskGalaxy": DeskGalaxy };
 })();
 
+// Source: desk-remote.mjs
+__modules["desk-remote.mjs"] = (() => {
+const { escape, toast } = __modules["shared/ui.mjs"];
+
+const { shopBrand } = __modules["desk-bookshop.mjs"];
+
+const { TasteBridgeClient, mapApiBook } = __modules["../api/client.mjs"];
+
+const { cacheApiBooks, enableApiCatalogue } = __modules["shared/catalog.mjs"];
+
+const { DeskGalaxy } = __modules["desk-galaxy.mjs"];
+
+function privateToken(){
+ const bytes=crypto.getRandomValues(new Uint8Array(32));
+ return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+}
+function invitationFor(owner){
+ return crypto.subtle.digest('SHA-256',new TextEncoder().encode(`tastebridge:friend:v1:${owner}`)).then(hash=>btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+','-').replaceAll('/','_').replaceAll('=',''));
+}
+function remoteLink(token,base=location.href){
+ const url=new URL('/a/?api=1&remote=1',base);url.hash=`reader=${token}`;return url.href;
+}
+function startRemote(){
+ document.body.dataset.remote='true';
+ enableApiCatalogue();
+ const root=document.createElement('div');root.id='remote-desk';document.body.append(root);
+ const client=new TasteBridgeClient({baseUrl:new URL('/api',location.href).href});
+ const key='tastebridge:remote:v1';
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(key));}catch{}
+ const incoming=new URLSearchParams(location.hash.slice(1)).get('reader');
+ let token=incoming||saved?.token||null,invite=incoming===saved?.token||!incoming?saved?.invite:null;
+ let snapshot=null,busy=false,error='',notice='',search=[],query='',searching=false,searchEpoch=0,searchTimer,map=null,mapOpen=false,retry=null,storageWarning='',catalogueLabel='Connecting to the catalogue…',operationEpoch=0,polling=false,invalidLink=false;
+ const valid=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{43}$/.test(value);
+ if(!valid(token)){if(incoming){error='This private link is invalid. Ask your friend for a new invitation.';invalidLink=true;}token=null;invite=null;}
+ function persist(){
+  try{localStorage.setItem(key,JSON.stringify({token,invite}));}catch{storageWarning='This browser cannot remember your link. Bookmark your private return link before closing.';}
+  if(token)history.replaceState(null,'',remoteLink(token));
+ }
+ async function api(path,{body}={}){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetch(`/api/sessions${path}`,{method:body?'POST':'GET',credentials:'omit',signal:controller.signal,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body?{body:JSON.stringify(body)}:{})});
+   const data=await response.json();
+   if(!response.ok){const failure=new Error(typeof data.detail==='string'?data.detail:'We could not save that. Please try again.');failure.status=response.status;throw failure;}
+   return data;
+  }catch(e){if(e.status)throw e;throw new Error('Connection interrupted. Your saved books are safe. Reconnect and try again.');}
+  finally{clearTimeout(timer);}
+ }
+ async function adopt(value){snapshot=value;if(value.role===0)invite=await invitationFor(token);persist();}
+ async function run(operation,message='Saved.',focus=null){
+  if(busy)return;++operationEpoch;busy=true;error='';render();
+  try{await adopt(await operation());notice=message;retry=null;toast(message);}
+  catch(e){error=e.message;toast(error);retry=operation;if(e.status===404)invalidLink=true;if(e.status===409){try{await adopt(await api('/current'));retry=null;}catch{}}}
+  finally{busy=false;render();if(focus)root.querySelector(focus)?.focus();}
+ }
+ function act(body,message,focus){return run(()=>api('/current',{body}),message,focus);}
+ async function create(){
+  if(invalidLink){token=null;invite=null;invalidLink=false;}
+  if(!token){token=privateToken();invite=await invitationFor(token);persist();}
+  return run(()=>api('',{body:{owner:token}}),'Your pair is ready. Share the invitation, then pick your books.','#remote-title');
+ }
+ async function refresh({join=false}={}){
+  if(!token||busy)return;
+  await run(()=>api('/current',join?{body:{kind:'join'}}:{}),'Connected. Your progress is saved.');
+ }
+ function resultsHTML(){
+  const result=snapshot.result,total=result.recommendations.length;
+  if(!total)return '<section class="remote-outcome"><h2>No suggestions available for this pair</h2><p>Start a new pair with different favorites to try again.</p></section>';
+  const chosen=result.recommendations.find(r=>r.book.book_id===snapshot.choice);
+  let outcome=chosen?`<section class="remote-outcome"><p>Our next read</p><h2>${escape(chosen.book.title)}</h2><p>You both said yes. This is your highest-ranked mutual yes.</p></section>`:snapshot.complete?`<section class="remote-outcome"><h2>${snapshot.mutual.length?'A shared read is ready':'No shared yes this time'}</h2><p>${snapshot.mutual.length?'Your shared choice is saved.':'No pressure to settle. Start a new pair and try different favorites.'}</p></section>`:`<section class="remote-outcome"><h2>${Object.keys(snapshot.votes).length===total?'Your answers are in. Waiting for your friend.':'Which would you read?'}</h2><p>Answer all ${total} books independently. When both finish, your highest-ranked mutual yes becomes your shared read. Answers are final for this pair.</p></section>`;
+  return `${outcome}<div class="remote-section-heading"><h2>Our ${total} suggestions</h2><button id="remote-map-toggle" class="secondary" aria-expanded="${mapOpen}">${mapOpen?'Close':'Explore'} Taste Galaxy</button></div><p>One saved shortlist for both of you · ${escape(result.model_version)} · ${result.aggregation==='least_misery'?'Best fit for the less well-served reader':'Average fit'}</p>${mapOpen?'<div id="remote-map"></div>':''}<div class="remote-results">${result.recommendations.map(r=>{
+   const id=r.book.book_id,answer=Object.hasOwn(snapshot.votes,id)?snapshot.votes[id]:null;
+   return `<article class="remote-result" id="remote-book-${r.rank}"><p class="remote-eyebrow">Suggestion ${r.rank}</p><h3>${escape(r.book.title)}</h3><p>${escape(r.book.author)}</p><details><summary>Why this book for each reader?</summary><p><strong>Reader A:</strong> ${escape(r.reasons.reader_a.text)}</p><p><strong>Reader B:</strong> ${escape(r.reasons.reader_b.text)}</p></details><fieldset ${busy||answer?'disabled':''}><legend>${answer?`Your answer: ${answer==='yes'?'Yes, I’d read it':answer==='no'?'No, not for me':'Unsure'}`:'Would you read this? Answer once.'}</legend>${['yes','no','unsure'].map(v=>`<button class="${answer===v?'primary':'secondary'}" data-remote-vote="${v}" data-id="${escape(id)}" aria-pressed="${answer===v}">${v==='yes'?'Yes':v==='no'?'No':'Unsure'}</button>`).join('')}</fieldset></article>`;
+  }).join('')}</div>`;
+ }
+ function selectionHTML(){
+  const own=snapshot.books,locked=snapshot.ready;
+  return `<section class="remote-selection"><h2>${locked?'Your five are ready':'Pick five books you love'}</h2><p>${locked?'Your books are locked. Your friend can finish whenever they like; you can close this tab and return.':'Search by title or author. Your selection saves after every change. Mark ready when all five feel right.'}</p><ol class="remote-picks">${own.map(b=>`<li><span><strong>${escape(b.title)}</strong><small>${escape(b.author)}</small></span>${!locked?`<button class="quiet" data-remote-remove="${escape(b.book_id)}" ${busy?'disabled':''} aria-label="Remove ${escape(b.title)}">Remove</button>`:''}</li>`).join('')}</ol>${!locked?`${snapshot.picks.length===5?`<button id="remote-ready" class="primary" ${busy?'disabled':''}>${busy?'Saving…':'These are my five — I’m ready'}</button><p>Ready locks your favorites for this pair. You’ll both see explanations referencing these books.</p>`:''}${snapshot.picks.length<5?`<form id="remote-search-form" role="search"><label for="remote-search">Find a favorite</label><div class="remote-search-line"><input id="remote-search" type="search" maxlength="100" value="${escape(query)}" placeholder="Book title or author" autocomplete="off"><button class="secondary" type="submit">Search</button></div></form><p id="remote-search-status" role="status">${searching?'Searching…':query&&search.length===0?'No books found. Try a shorter title or the author’s name.':search.length?`${search.length} books found`:''}</p><ul class="remote-search-results">${search.map(b=>`<li><span><strong>${escape(b.title)}</strong><small>${escape(b.author)}</small></span><button class="secondary" data-remote-add="${escape(b.id)}" aria-label="Add ${escape(b.title)}" ${busy||snapshot.picks.includes(b.id)?'disabled':''}>${snapshot.picks.includes(b.id)?'Added':'Add'}</button></li>`).join('')}</ul>`:'<p>Five selected. Review them above, then mark ready.</p>'}`:''}</section>`;
+ }
+ function render(){
+  const active=document.activeElement,focusId=root.contains(active)?active.id:null,selection=active?.selectionStart;
+  map?.destroy();map=null;
+  const title=!snapshot?'Different places.<br>One next read.':snapshot.result?'Your shared reading desk':`You’re Reader ${snapshot.role===0?'A':'B'}`;
+  root.innerHTML=`<a class="skip-link" href="#remote-main">Skip to your reading desk</a><header class="site-header"><a class="brand" href="/a/?api=1" aria-label="TasteBridge home">${shopBrand}</a><a href="/a/?api=1">Same-device desk</a></header><main id="remote-main" class="remote-main" data-session="${Boolean(snapshot)}" tabindex="-1"><p class="remote-eyebrow">TasteBridge · Start together</p><h1 id="remote-title" tabindex="-1">${title}</h1><p class="remote-lead">${snapshot?'Pick your favorites here. Your friend can finish later.':'Invite a friend. Pick five favorites each. Find a book you both want to read — today or whenever you’re ready.'}</p><p class="remote-catalogue">${escape(catalogueLabel)}</p><div id="remote-feedback">${busy?'Saving…':escape(error||notice)}</div>${error?`<div class="remote-error"><button id="remote-retry" class="secondary">Try again</button><button id="remote-refresh" class="quiet">Refresh saved progress</button><p>Invalid or expired invitation? Ask your friend for a new pair, or start your own below.</p></div>`:''}${storageWarning?`<p role="alert">${escape(storageWarning)}</p>`:''}
+  ${snapshot?`<section class="remote-progress" aria-label="Pair progress"><div><strong>You · ${snapshot.ready?'Ready':`${snapshot.picks.length}/5 favorites`}</strong><span>${snapshot.result?`${Object.keys(snapshot.votes).length}/${snapshot.result.recommendations.length} answers saved`:'Saved to your private link'}</span></div><div><strong>Your friend · ${snapshot.friend.ready?'Ready':`${snapshot.friend.count}/5 favorites`}</strong><span>${snapshot.result?`${snapshot.friend.votes}/${snapshot.result.recommendations.length} answers saved`:snapshot.friend.joined?'Joined · can finish later':'Invitation not opened yet'}</span></div></section>
+  <details class="remote-links" ${!snapshot.friend.joined&&invite?'open':''}><summary>Invite & private return link</summary>${invite?`<label for="remote-invite">Send this invitation to your friend (Reader B)</label><div class="remote-link-row"><input id="remote-invite" readonly value="${escape(remoteLink(invite))}"><button class="secondary" data-copy="remote-invite">Copy invite</button><button class="secondary" id="remote-share">Share</button></div>`:''}<label for="remote-return">Your private return link (Reader ${snapshot.role===0?'A':'B'}) — keep this for yourself</label><div class="remote-link-row"><input id="remote-return" readonly value="${escape(remoteLink(token))}"><button class="secondary" data-copy="remote-return">Copy my link</button></div><p>Bookmark your link to return from any device. Anyone with it can act as you. Only send the invitation to your friend. Duplicate openings use the same reader role.</p></details>${snapshot.result?resultsHTML():selectionHTML()}<p class="remote-expiry">Saved until ${new Date(snapshot.expires_at*1000).toLocaleString()}. This pair expires seven days after it starts.</p><details><summary>Start a different pair</summary><p>Your current pair stays available through its private links until it expires. Save your return link first.</p><button id="remote-new" class="secondary" ${busy?'disabled':''}>Start a new pair</button></details>`:`<ol class="remote-steps"><li>Share an invitation</li><li>Pick five favorites each, at your own pace</li><li>Vote independently on the same five suggestions</li><li>See your shared read</li></ol><button id="remote-create" class="primary" ${busy?'disabled':''}>${busy?'Starting…':'Start together'}</button><p>No account needed. Private links last seven days. Your favorites are shared through the recommendation explanations when both readers are ready.</p><p><a href="/a/?api=1">Sharing one device? Take turns at the desk</a></p>${token?`<button id="remote-new" class="secondary" ${busy?'disabled':''}>Start a new pair</button>`:''}`}</main>`;
+  root.querySelector('.skip-link').onclick=event=>{event.preventDefault();const main=root.querySelector('#remote-main');main.focus();main.scrollIntoView();};
+  root.querySelector('#remote-create')?.addEventListener('click',create);
+  root.querySelector('#remote-new')?.addEventListener('click',()=>{if(busy)return;++operationEpoch;++searchEpoch;clearTimeout(searchTimer);token=null;invite=null;snapshot=null;error='';notice='';query='';search=[];searching=false;retry=null;create();});
+  root.querySelector('#remote-retry')?.addEventListener('click',()=>retry?run(retry):refresh({join:true}));
+  root.querySelector('#remote-refresh')?.addEventListener('click',()=>refresh({join:true}));
+  root.querySelectorAll('[data-copy]').forEach(button=>button.onclick=async()=>{
+   const input=root.querySelector(`#${button.dataset.copy}`);input.select();
+   try{await navigator.clipboard.writeText(input.value);notice='Link copied.';toast(notice);root.querySelector('#remote-feedback').textContent=notice;button.textContent='Copied';}catch{root.querySelector('#remote-feedback').textContent='Select and copy the link above.';input.focus();}
+  });
+  root.querySelector('#remote-share')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:'Read together on TasteBridge',text:'Join me and choose five favorite books, whenever you’re ready.',url:remoteLink(invite)});else root.querySelector('[data-copy="remote-invite"]').click();}catch{}});
+  root.querySelector('#remote-ready')?.addEventListener('click',()=>act({kind:'ready',revision:snapshot.revision},'Your five are ready. Waiting for your friend.','#remote-title'));
+  root.querySelectorAll('[data-remote-add]').forEach(button=>button.onclick=()=>act({kind:'picks',revision:snapshot.revision,picks:[...snapshot.picks,button.dataset.remoteAdd]},'Favorite saved.',snapshot.picks.length===4?'#remote-title':'#remote-search'));
+  root.querySelectorAll('[data-remote-remove]').forEach(button=>button.onclick=()=>act({kind:'picks',revision:snapshot.revision,picks:snapshot.picks.filter(i=>i!==button.dataset.remoteRemove)},'Favorite removed.','#remote-title'));
+  root.querySelectorAll('[data-remote-vote]').forEach(button=>button.onclick=()=>act({kind:'vote',book_id:button.dataset.id,vote:button.dataset.remoteVote},'Your answer is saved.','#remote-title'));
+  const searchInput=root.querySelector('#remote-search');
+  async function doSearch(){
+   const epoch=++searchEpoch;textQuery();searching=true;render();
+   try{const found=await client.searchBooks(query,{limit:25});if(epoch!==searchEpoch)return;search=found;error='';}
+   catch(e){if(epoch!==searchEpoch)return;error=e.message;}
+   finally{if(epoch===searchEpoch){searching=false;render();}}
+  }
+  function textQuery(){query=(root.querySelector('#remote-search')?.value??query).trim();}
+  searchInput?.addEventListener('input',()=>{query=searchInput.value;clearTimeout(searchTimer);searchTimer=setTimeout(doSearch,300);});
+  root.querySelector('#remote-search-form')?.addEventListener('submit',event=>{event.preventDefault();clearTimeout(searchTimer);doSearch();});
+  root.querySelector('#remote-map-toggle')?.addEventListener('click',()=>{mapOpen=!mapOpen;render();root.querySelector('#remote-map-toggle').focus();});
+  if(mapOpen&&snapshot?.result){
+   const r=snapshot.result,convert=p=>({id:p.book_id,title:p.title,x:p.x,y:p.y});
+   const points=[...r.galaxy.reader_a,...r.galaxy.reader_b];
+   cacheApiBooks(points.map(p=>({id:p.book_id,title:p.title,author:'Reader favorite',tags:[]})));
+   const results=r.recommendations.map(item=>({rank:item.rank,book:cacheApiBooks([mapApiBook(item.book,{full:true})],{full:true})[0],score:item.score,fitA:item.fit_a,fitB:item.fit_b,position:item.position,reasons:{a:{seedId:item.reasons.reader_a.seed_id,seedTitle:item.reasons.reader_a.seed_title,tags:item.reasons.reader_a.shared_shelves,text:item.reasons.reader_a.text},b:{seedId:item.reasons.reader_b.seed_id,seedTitle:item.reasons.reader_b.seed_title,tags:item.reasons.reader_b.shared_shelves,text:item.reasons.reader_b.text}}}));
+   map=new DeskGalaxy(root.querySelector('#remote-map'),{goodreadsModel:!r.model_version.includes('toy'),onInspect:id=>{const rank=r.recommendations.find(x=>x.book.book_id===id)?.rank;root.querySelector(`#remote-book-${rank}`)?.scrollIntoView({behavior:'smooth'});}});
+   map.update(r.galaxy.reader_a.map(p=>p.book_id),r.galaxy.reader_b.map(p=>p.book_id),results,null,{a:r.galaxy.reader_a.map(convert),b:r.galaxy.reader_b.map(convert),bridges:r.galaxy.bridges.map(convert)});
+  }
+  if(focusId){const next=root.querySelector(`#${focusId}`);if(next){next.focus({preventScroll:true});if(selection!=null&&next.type==='search')next.setSelectionRange(selection,selection);}}
+ }
+ render();if(token){history.replaceState(null,'',remoteLink(token));refresh({join:true});}
+ client.health().then(health=>{catalogueLabel=`Connected catalogue · ${health.numBooks.toLocaleString()} books${health.modelVersion.includes('sample')?' · Sample model':health.modelVersion.includes('synthetic')?' · Synthetic training data':''}`;const label=root.querySelector('.remote-catalogue');if(label)label.textContent=catalogueLabel;}).catch(()=>{catalogueLabel='The catalogue is currently unavailable. Try reconnecting.';const label=root.querySelector('.remote-catalogue');if(label)label.textContent=catalogueLabel;});
+ setInterval(async()=>{
+  if(!token||!snapshot||busy||polling||document.hidden)return;
+  const epoch=operationEpoch,requestToken=token;polling=true;
+  try{const value=await api('/current');if(epoch!==operationEpoch||requestToken!==token||busy)return;const changed=JSON.stringify(value)!==JSON.stringify(snapshot);snapshot=value;if(changed){notice='Your friend’s progress updated.';toast(notice);render();}}
+  catch(e){if(epoch===operationEpoch&&requestToken===token&&!busy&&!error){error=e.message;render();}}
+  finally{polling=false;}
+ },3000);
+ window.addEventListener('online',()=>refresh({join:true}));
+ window.addEventListener('hashchange',()=>location.reload());
+}
+
+return { "privateToken": privateToken, "invitationFor": invitationFor, "remoteLink": remoteLink, "startRemote": startRemote };
+})();
+
+// Source: desk-api.mjs
+__modules["desk-api.mjs"] = (() => {
+const { TasteBridgeClient } = __modules["../api/client.mjs"];
+
+const { cacheApiBooks, byId } = __modules["shared/catalog.mjs"];
+
+// A superseded response must not overwrite a newer search or favorite list,
+// even if the transport ignores cancellation and returns successfully.
+class LatestRequests{
+ constructor(){this.lanes=new Map();}
+ cancel(lane){this.lanes.get(lane)?.abort();this.lanes.delete(lane);}
+ async run(lane,execute){
+  this.cancel(lane);const controller=new AbortController();this.lanes.set(lane,controller);
+  try{
+   const value=await execute(controller.signal);
+   if(controller.signal.aborted||this.lanes.get(lane)!==controller)throw new DOMException('Superseded','AbortError');
+   return value;
+  }finally{if(this.lanes.get(lane)===controller)this.lanes.delete(lane);}
+ }
+}
+
+const API_SAMPLE={a:['w_1001','w_1002','w_1003','w_1004','w_1005'],b:['w_2001','w_2002','w_2003','w_2004','w_2005']};
+// Only the two shelves are preset. The connected backend supplies every result.
+const showcasePair = {
+ a: ['1540236', '113603', '1322146', '902304', '3921305'],
+ b: ['1466917', '8134945', '171715', '1476156', '2502879']
+};
+function connectedExample(health) {
+ if (health?.modelVersion === 'sample-shelf-toy-v1') return API_SAMPLE;
+ if (health?.modelVersion === 'b2-als-gr-317756d1a1ad' && health.numBooks === 5000 &&
+     health.artifactFingerprint === 'cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164') return showcasePair;
+ return null;
+}
+class ApiDesk{
+ constructor(baseUrl,{client}={}){this.client=client||new TasteBridgeClient({baseUrl});this.requests=new LatestRequests();}
+ health(){return this.requests.run('health',signal=>this.client.health({signal}));}
+ async search(query){
+  const books=await this.requests.run('search',signal=>this.client.searchBooks(query,{limit:25,signal}));
+  return cacheApiBooks(books);
+ }
+ async book(id,options){
+  if(byId(id)?.detailsLoaded)return byId(id);
+  const book=await this.client.book(id,options);return cacheApiBooks([book],{full:true})[0];
+ }
+ async favorites(a,b){
+  const books=await this.requests.run('favorites',signal=>Promise.all([...new Set([...a,...b])].map(id=>this.book(id,{signal}))));
+  return books;
+ }
+ async recommend(a,b,mode){
+  const reply=await this.requests.run('recommend',signal=>this.client.recommend(a,b,mode,{signal}));
+  const books=cacheApiBooks(reply.results.map(result=>result.book),{full:true});
+  return {...reply,results:reply.results.map((result,index)=>({...result,book:books[index]}))};
+ }
+ feedback(action){return this.client.feedback(action);}
+}
+
+return { "LatestRequests": LatestRequests, "API_SAMPLE": API_SAMPLE, "connectedExample": connectedExample, "ApiDesk": ApiDesk };
+})();
+
 // Source: desk-ranking.mjs
 __modules["desk-ranking.mjs"] = (() => {
 const { bothWilling } = __modules["desk-decision.mjs"];
@@ -4003,6 +4153,8 @@ return { "reviewProgress": reviewProgress, "reconcileComparison": reconcileCompa
 
 // Source: app.mjs
 __modules["app.mjs"] = (() => {
+const { startRemote } = __modules["desk-remote.mjs"];
+
 const { shopBrand, welcomeHTML, howItWorksHTML, startBookshopEffects, returnedShelfHTML } = __modules["desk-bookshop.mjs"];
 
 const { CATALOG, DEMO, byId, recommend, sessionFromURL, seedQuery } = __modules["shared/engine.mjs"];
@@ -4105,7 +4257,7 @@ function startOver(){
 
 function header(){
  const ready=state.a.length===5&&state.b.length===5;
- return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="/a/?v=20261201.1&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation"><button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation"><button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
+ return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="/a/?v=20261201.1&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation">${apiMode?'<a href="/a/?api=1&amp;remote=1">Start together</a>':''}<button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation">${apiMode?'<a href="/a/?api=1&amp;remote=1">Start together</a>':''}<button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
 }
 function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="/b/?v=20261201.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="/a/?api=0">Use offline demo</a>':''}</div></footer>`;}
 function connectionHTML(){
@@ -4787,7 +4939,8 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',syncMot
 startBookshopEffects();
 window.addEventListener('popstate',restoreResultsRoute);
 document.addEventListener('keydown',event=>{if(event.key!=='/'||event.ctrlKey||event.metaKey||event.altKey||event.defaultPrevented||event.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;if(state.stage==='select'&&!$('#search')?.disabled){event.preventDefault();focusCatalogueSearch();}});
-recorder.record('start');render();if(apiMode)connectApi();
+if(new URLSearchParams(location.search).get('remote')==='1')startRemote();
+else{recorder.record('start');render();if(apiMode)connectApi();}
 
 return {  };
 })();

@@ -24,13 +24,13 @@ export function createFrontendServer({root=resolve(here,'../dist'),apiBase,log=(
   if(url.pathname==='/healthz'||url.pathname==='/frontend/health'){json(res,200,{status:'ok',service:'frontend'});return;}
   if(url.pathname.startsWith('/api/')){
    const path=url.pathname.slice(4);
-   const allowed=(req.method==='GET'&&(path==='/health'||path==='/books/search'||/^\/books\/[^/]+$/.test(path)))||
-    (req.method==='POST'&&(path==='/recommend'||path==='/feedback'));
+   const allowed=(req.method==='GET'&&(path==='/sessions/current'||path==='/health'||path==='/books/search'||/^\/books\/[^/]+$/.test(path)))||
+    (req.method==='POST'&&(path==='/sessions'||path==='/sessions/current'||path==='/recommend'||path==='/feedback'));
    if(!allowed){json(res,404,{detail:'Unknown API route.'});return;}
    if(Number(req.headers['content-length']||0)>65536){json(res,413,{detail:'Request body too large.'});return;}
    const target=new URL(`${backend.href.replace(/\/$/,'')}${path}${url.search}`);
    const upstream=(backend.protocol==='https:'?httpsRequest:httpRequest)(target,{
-    method:req.method,headers:{Accept:'application/json',...(req.headers['content-type']?{'Content-Type':req.headers['content-type']}:{})}
+    method:req.method,headers:{Accept:'application/json',...(req.headers.authorization?{Authorization:req.headers.authorization}:{}),...(req.headers['content-type']?{'Content-Type':req.headers['content-type']}:{})}
    },reply=>{
     res.writeHead(reply.statusCode||502,{'Content-Type':reply.headers['content-type']||'application/json','Cache-Control':'no-store'});
     reply.on('error',()=>res.destroy());reply.pipe(res);
@@ -53,7 +53,7 @@ export function createFrontendServer({root=resolve(here,'../dist'),apiBase,log=(
   }
   try{
    const html=await readFile(resolve(root,routes.get(url.pathname)));
-   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
    res.end(req.method==='HEAD'?undefined:html);
   }catch{json(res,503,{detail:'Build the frontend before starting this server.'});}
  });

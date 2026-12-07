@@ -207,3 +207,17 @@ class CatalogueTitleSmoke(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SharedSessionDatabase(unittest.TestCase):
+    def test_secret_reference_reaches_backend_and_is_preserved_on_next_release(self):
+        deploy = load('session_database', 'deploy.py')
+        images = {'frontend': 'frontend:review', 'backend': 'backend:review'}
+        spec = deploy.service_spec(images, session_database_secret='tastebridge-session-database')
+        backend = spec['spec']['template']['spec']['containers'][1]
+        setting = next(item for item in backend['env'] if item['name'] == 'SESSION_DATABASE_URL')
+        self.assertEqual(setting, {'name': 'SESSION_DATABASE_URL', 'valueFrom': {'secretKeyRef': {'name': 'tastebridge-session-database', 'key': 'latest'}}})
+        next_spec = deploy.service_spec(images, current=spec)
+        self.assertIn(setting, next_spec['spec']['template']['spec']['containers'][1]['env'])
+        with self.assertRaises(ValueError):
+            deploy.service_spec(images, session_database_secret='postgresql://user:password@host/db')
