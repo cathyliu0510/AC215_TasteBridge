@@ -2,8 +2,7 @@ import {DEMO,byId} from './shared/engine.mjs';
 import {bookTile,escape} from './shared/ui.mjs';
 
 // Original, local artwork. Abstract books explain the process, not model results.
-export const bookBridgePaths='<path d="M6 31V11c10-3 18 1 18 8v21C20 33 13 30 6 31Z"/><path d="M42 31V11c-10-3-18 1-18 8v21c4-7 11-10 18-9Z"/><path d="M6 31c8-7 28-7 36 0M24 19v21"/>';
-export const bookBridgeMark=`<svg class="brand-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${bookBridgePaths}</svg>`;
+export const bookBridgeMark=`<svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6 14Q20 10 32 20Q44 10 58 14V51H45V46A13 13 0 0 0 19 46V51H6ZM12 19V30Q20 28 29 31V24Q21 17 12 19ZM52 19V30Q44 28 35 31V24Q43 17 52 19Z"/></svg>`;
 export const shopBrand=`${bookBridgeMark}<span class="brand-name">TasteBridge</span>`;
 
 export function convergenceArt(){

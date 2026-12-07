@@ -11,13 +11,13 @@
     {
       "version": "A",
       "release": "20261201.1",
-      "sha256": "5c04208e081f5bedd0f8140c5de10ac3996e24652985eb1ab970610ca5972045"
+      "sha256": "86bb033521e7624534258e5d37fc9b508fc8fd1789733ffae71025f8e904ec61"
     },
     {
       "version": "B",
       "release": "20261008.1",
-      "sha256": "08d15d720b2b70474e2ac3826f28bb5d2c0553950c426c3d663bb8ad68b7892c"
+      "sha256": "53eabe0dbd220b2f75cb648e87dd40f492563c17802748d32ebc26015b903c95"
     }
   ],
-  "project_sha256": "21f34bf415f31cb7958a0ead356a4b99aee37f64c63b33d36504753f40de6076"
+  "project_sha256": "9d1b5d6d5cbd99d7e80acdf44e51f2c643ab51aaa41f23e48befd764c3bc07d2"
 }

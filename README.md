@@ -1,5 +1,7 @@
 # TasteBridge
 
+<img src="docs/brand/tastebridge-mark.svg" width="64" height="64" alt="TasteBridge book-and-bridge mark">
+
 TasteBridge helps two readers choose a book by turning five favorites each into a shared shortlist, with a reason for each reader.
 
 [Watch the demo](https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view) · [Run locally](#run-the-app) · [Deployment and slides](docs/ms4/submission-handoff.md#presentation-and-demo)
