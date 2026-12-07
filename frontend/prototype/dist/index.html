@@ -1560,32 +1560,16 @@ button,select,summary{font-weight:500}
 :root.reduce-motion .galaxy-workbench :is(.evidence-line,.map-node,.node-core,.galaxy-shortlist button){transition:none}
 
 /* The Galaxy is a destination in the reading desk, not a card after another hero. */
-html[data-results-view=map] body{background:#101920;color:#ebeade}
-html[data-results-view=map] .site-header{height:66px;background:#101920f2;border-color:#303b41}
-html[data-results-view=map] .brand{color:#f2e8ce}
-html[data-results-view=map] .brand-icon{color:#c3af82}
-html[data-results-view=map] .site-nav :is(button,a){color:#bdcbd0}
-html[data-results-view=map] .site-nav button.active{color:#fff3d7;box-shadow:0 2px #c7ae79}
-html[data-results-view=map] .site-nav button:hover{color:#fff3d7}
-html[data-results-view=map] .desk-main{width:100%;max-width:min(1720px,100%);margin-inline:auto;padding:8px clamp(12px,2.3vw,36px) 28px}
 html[data-results-view=map] .desk-main>.journey-progress,
 html[data-results-view=map] .desk-main>.session-recovery,
 html[data-results-view=map] .desk-main>.result-top,
 html[data-results-view=map] .desk-main>#decision-panel,
 html[data-results-view=map] .desk-main>.sample-pair-note{display:none}
-html[data-results-view=map] .results-toolbar{border-color:#344148;padding-block:5px}
-html[data-results-view=map] .results-views{border-color:#425059;background:#1b2831;padding:3px}
-html[data-results-view=map] .results-views button{min-height:40px;color:#bdcbd0}
-html[data-results-view=map] .results-views button[aria-selected=true]{background:#293b45;color:#faedca}
-html[data-results-view=map] .mode-control label{color:#bdcbd0}
-html[data-results-view=map] :is(.mode-control select,.ranking-help>summary){background:#192731;color:#eceade;border-color:#43535b;color-scheme:dark}
-html[data-results-view=map] .ranking-note{margin:4px 0 8px;color:#aebdc1;font-size:11px}
-html[data-results-view=map] .footer-line{margin-top:12px;border-color:#344148}
-html[data-results-view=map] :is(.footer-line,.footer-line a,.footer-line button,.reader-theme-details>summary){color:#bccace}
-html[data-results-view=map] .mobile-navigation>summary{background:#1c2b33;color:#f0eddd;border-color:#44555c}
-html[data-results-view=map] .site-header :is(button,a):focus-visible,
-html[data-results-view=map] .results-toolbar :is(button,select,summary):focus-visible{outline-color:#eed696}
-html[data-results-view=map] #large-map.galaxy-workbench{box-shadow:0 15px 50px #0005}
+.galaxy-entry{margin-top:14px;min-height:44px;display:inline-flex;gap:8px;align-items:center}
+.galaxy-entry span,.results-views #view-map[aria-selected=false] span{color:#774e27}
+.results-views #view-map[aria-selected=false]{color:var(--ink)}
+html[data-results-view=map] .desk-main{padding-top:14px}
+html[data-results-view=map] .ranking-note{margin:8px 0 10px}
 .galaxy-workbench .galaxy-masthead h1{margin:0;color:var(--night-ink);font:400 clamp(38px,5.2vw,63px)/.95 var(--serif);letter-spacing:-.035em}
 .galaxy-workbench .galaxy-masthead{background:linear-gradient(100deg,#162833 0%,#101920 49%,#201e2d 100%);padding:14px 26px 15px}
 .galaxy-workbench .galaxy-masthead>p{max-width:250px;font:14px/1.5 var(--sans)}
@@ -1621,7 +1605,6 @@ html[data-results-view=map] .galaxy-sky{animation:galaxy-sky-arrival 900ms cubic
 html[data-results-view=map] .galaxy-reference button:hover{color:var(--a)}
 html[data-results-view=map] .galaxy-reference.reader-b button:hover{color:var(--b)}
 @media(max-width:760px){
- html[data-results-view=map] .site-header{height:58px}
  html[data-results-view=map] .desk-main{padding-inline:10px}
  html[data-results-view=map] .results-toolbar{gap:7px}
  .galaxy-workbench .galaxy-masthead{padding:15px}
@@ -1676,12 +1659,10 @@ html[data-results-view=map] .galaxy-inspector-actions .galaxy-focus-action>span{
 @media(prefers-reduced-motion:reduce){.galaxy-workbench .evidence-line.is-active{animation:none}}
 html.reduce-motion .galaxy-workbench .evidence-line.is-active{animation:none}
 
-html[data-results-view=map] .reader-taste-summary :is(p,strong){color:#d6dede}
 html[data-results-view=map] .reader-taste-summary p{border-color:#a3d6ec}
 html[data-results-view=map] .reader-taste-summary p.reader-b{border-color:#f1b19b}
 html[data-results-view=map] .galaxy-inspector :is(button,summary):focus-visible{outline:2px solid #285975;outline-offset:3px}
 html[data-results-view=map] .galaxy-shortlist button:focus-visible{z-index:1;outline-offset:-4px}
-html[data-results-view=map] .footer-line :is(button,a):focus-visible{outline-color:#eed696}
 @media(max-width:760px){
  html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button{flex-basis:calc((100% - 8px)/3);min-width:104px}
  html[data-results-view=map] .galaxy-inspector{scroll-margin-top:4px}
@@ -1712,6 +1693,59 @@ html[data-results-view=map] .footer-line :is(button,a):focus-visible{outline-col
 #taste-map-panel[inert] .galaxy-workbench{opacity:.75}
 @media(max-width:760px){.galaxy-workbench .galaxy-saved-pick button{min-height:44px}}
 .galaxy-workbench .galaxy-inspector-actions+.galaxy-reference-list{margin-top:14px}
+
+
+/* Keep the reading desk on paper; only the interactive sky is dark. */
+html[data-results-view=map] #large-map.galaxy-workbench{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:0 14px 34px #25352d13}
+html[data-results-view=map] .galaxy-masthead{background:var(--surface);border-color:var(--line)}
+html[data-results-view=map] .galaxy-masthead h1{color:var(--ink)}
+html[data-results-view=map] .galaxy-masthead>p{color:var(--muted);max-width:325px}
+html[data-results-view=map] .galaxy-layout{background:var(--surface)}
+html[data-results-view=map] .galaxy-map-column{color:var(--ink)}
+html[data-results-view=map] .galaxy-key{color:var(--muted);--a:#315f77;--b:#8d4836}
+html[data-results-view=map] .galaxy-key-bridge i{color:#594324;background:#f3e8ca}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist{background:var(--paper);border-color:var(--line)}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button{color:var(--ink);border-color:var(--line)}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button:hover{background:#e7ede5}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button[aria-pressed=true]{background:#e3ebe2;box-shadow:inset 0 -2px #416256}
+html[data-results-view=map] .galaxy-map-column .galaxy-nav-rank{color:#654a25;border-color:#baa675}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button[aria-pressed=true] .galaxy-nav-rank{background:#31584c;color:white;border-color:#31584c}
+html[data-results-view=map] .galaxy-help{font-size:13px;color:var(--muted)}
+html[data-results-view=map] .galaxy-help strong{color:var(--ink);font-weight:650}
+html[data-results-view=map] .galaxy-help strong+strong{margin-left:4px}
+html[data-results-view=map] .galaxy-all-books{border-color:var(--line)}
+html[data-results-view=map] .galaxy-all-books>summary,html[data-results-view=map] .galaxy-title-group button{color:var(--ink)}
+html[data-results-view=map] .galaxy-title-group button:hover,html[data-results-view=map] .galaxy-title-group button[aria-pressed=true]{background:#e7ede5;color:var(--ink)}
+html[data-results-view=map] .galaxy-selection-summary strong{color:var(--ink)}
+html[data-results-view=map] .galaxy-selection-summary{border-color:var(--line)}
+html[data-results-view=map] .galaxy-selection-summary button{background:var(--surface);color:var(--ink);border-color:#809787}
+html[data-results-view=map] .galaxy-selection-summary button[data-map-inspect]{background:#31584c;color:white;border-color:#31584c}
+html[data-results-view=map] .galaxy-selection-summary button[data-map-inspect]:hover{background:#244238}
+html[data-results-view=map] .galaxy-map-column :is(button,summary):focus-visible{outline-color:#315f77}
+html[data-results-view=map] .galaxy-canvas button:focus-visible{outline-color:#f3d895}
+
+/* The input shelves are visible above the map, not hidden in a disclosure. */
+html[data-results-view=map] .galaxy-book-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:12px 20px 0;background:var(--surface)}
+.galaxy-book-groups .galaxy-title-group{padding:10px 10px 6px;border:1px solid var(--line);border-radius:9px;background:var(--paper);--shelf-accent:#315f77}
+.galaxy-book-groups .galaxy-title-group.reader-b{--shelf-accent:#8d4836}
+.galaxy-book-groups .galaxy-title-group h3{margin:0 0 5px;color:var(--shelf-accent);font-weight:700}
+.galaxy-book-groups .galaxy-title-group h3 small{margin-left:5px;color:var(--muted);font-size:12px;font-weight:400}
+.galaxy-book-groups .galaxy-title-group ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0;gap:5px}
+.galaxy-book-groups .galaxy-title-group li{min-width:0}
+.galaxy-book-groups .galaxy-title-group button{min-height:38px;align-items:start;gap:4px;padding:5px;color:var(--ink);font-size:12px;line-height:1.3}
+.galaxy-book-groups .galaxy-title-group button b{flex:none;color:var(--shelf-accent);font-size:10px;line-height:1.55}
+.galaxy-book-groups .galaxy-title-group button:focus-visible{outline:2px solid var(--shelf-accent);outline-offset:1px}
+.galaxy-method{border-top:1px solid var(--line);font-size:13px;color:var(--ink)}
+.galaxy-method>summary{cursor:pointer;padding:10px 0;font-weight:600}
+.galaxy-method-body{max-width:70ch;color:var(--muted)}
+.galaxy-method-body p{margin:0 0 9px;line-height:1.5}
+@media(max-width:1150px){.galaxy-book-groups .galaxy-title-group ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){html[data-results-view=map] .galaxy-book-groups{gap:8px;padding:10px 11px 0}.galaxy-book-groups .galaxy-title-group ol{grid-template-columns:1fr}.galaxy-book-groups .galaxy-title-group button{min-height:44px}}
+.galaxy-method>summary span{margin-left:7px;font-size:12px;font-weight:400;color:var(--muted)}
+.galaxy-book-groups .galaxy-title-group button[aria-pressed=true]{background:#e3ebe2}
+html[data-results-view=map] .galaxy-masthead h1{font-size:clamp(34px,4vw,49px)}
+html[data-results-view=map] .results-toolbar{padding-block:5px}
+@media(min-width:1151px){.galaxy-book-groups .galaxy-title-group button{padding:3px;min-height:34px}}
 
 
 /* Source: desk-bookshop.css */
@@ -2639,11 +2673,11 @@ function welcomeHTML({engaged=false,api=false,fixture=false,showcase=false,loadi
  if(connecting) context='Connecting to the book catalogue…';
  if(disconnected) context='The book catalogue is unavailable. Use Retry connection below.';
  if(showcase){
-  context='Five Christie mysteries for one reader. Five Tolkien adventures for the other. Find their shared reads in the 5,000-book Goodreads catalogue.';
+  context='One reader likes mythic fantasy, the other epic fantasy. See what they might read together from the 5,000-book Goodreads catalogue.';
   if(loadingExample) context='Loading both example shelves…';
   if(exampleFailed) context='The example shelves could not be loaded. Try again or choose your own books.';
  }
- return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button>${showcase?'<button id="showcase-pair" class="secondary" aria-describedby="example-context">Try Christie + Tolkien</button>':'<button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button>'}</div><p class="hero-footnote" id="example-context" role="status">${context}</p></div>${convergenceArt()}</section>`;
+ return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button>${showcase?'<button id="showcase-pair" class="secondary" aria-describedby="example-context">Try two fantasy readers</button>':'<button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button>'}</div><p class="hero-footnote" id="example-context" role="status">${context}</p></div>${convergenceArt()}</section>`;
 }
 function howItWorksHTML(){return `<details id="how-it-works" class="how-it-works"><summary>How TasteBridge works</summary><ol><li><span class="how-number">1</span><div><h2>Bring your favorites</h2><p>Take turns choosing five books each on this device. It’s fine to pick the same book.</p></div></li><li><span class="how-number">2</span><div><h2>Find common ground</h2><p>Compare five suggestions and the reference book for each reader. Model similarities aren’t promises of enjoyment.</p></div></li><li><span class="how-number">3</span><div><h2>Choose together</h2><p>Mark each reader’s interest, then confirm a shared choice. Anonymous feedback is a separate, optional action.</p></div></li></ol></details>`;}
 
@@ -2918,8 +2952,8 @@ class LatestRequests{
 const API_SAMPLE={a:['w_1001','w_1002','w_1003','w_1004','w_1005'],b:['w_2001','w_2002','w_2003','w_2004','w_2005']};
 // Only the two shelves are preset. The connected backend supplies every result.
 const showcasePair = {
- a: ['3038872', '2285570', '3366260', '1073110', '3038762'],
- b: ['1540236', '3204327', '2963845', '2964424', '4733799']
+ a: ['1540236', '113603', '1322146', '902304', '3921305'],
+ b: ['1466917', '8134945', '171715', '1476156', '2502879']
 };
 function connectedExample(health) {
  if (health?.modelVersion === 'sample-shelf-toy-v1') return API_SAMPLE;
@@ -3115,7 +3149,7 @@ function mapBookRole(id,a,b,results){
  const rank=results.findIndex(result=>result.book.id===id);
  if(rank>=0)return {kind:'recommendation',label:`Recommendation ${rank+1}`,rank:rank+1};
  const shared=a.includes(id)&&b.includes(id),reader=a.includes(id)?'a':'b';
- return {kind:'favorite',reader:shared?'both':reader,label:shared?'Both readers’ favorite':`Reader ${reader==='a'?'1':'2'} favorite`};
+ return {kind:'favorite',reader:shared?'both':reader,label:shared?'Both readers’ favorite':`Reader ${reader==='a'?'A':'B'} favorite`};
 }
 function galaxySelection(ids,results,previous,selected,priorExternal){
  const wasFavorite=ids.includes(previous)&&!results.some(result=>result.book.id===previous);
@@ -3172,19 +3206,19 @@ function skyArtwork(){
 }
 
 class DeskGalaxy{
- constructor(container,{onSelect=()=>{},onInspect=()=>{},onFavorite=()=>{}}={}){
+ constructor(container,{onSelect=()=>{},onInspect=()=>{},onFavorite=()=>{},goodreadsModel=false}={}){
   this.container=container;this.onSelect=onSelect;this.onInspect=onInspect;this.onFavorite=onFavorite;
   this.zoom=1;this.offset={x:0,y:0};this.selected=null;this.pointerPreview=null;this.keyboardPreview=null;this.homeFrame=ORIGINAL_FRAME;
   this.lifecycle=new AbortController();
   this.prefix=`${container.id||'taste-map'}-galaxy`;
   container.classList.add('galaxy-workbench');
-  container.innerHTML=`<header class="galaxy-masthead"><div><p>Two readers · one shortlist</p><h1 id="galaxy-title" tabindex="-1">Taste galaxy</h1></div><p>Pick a numbered book. Follow the lines back to each reader’s favorites.</p></header>
-  <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-saved-pick" hidden></div><div class="galaxy-selection-summary"></div><div class="galaxy-canvas">
+  container.innerHTML=`<header class="galaxy-masthead"><div><h1 id="galaxy-title" tabindex="-1">Taste Galaxy</h1></div><p>Pick a numbered book to see why it was recommended to both readers.</p></header>
+  <div class="galaxy-book-groups" aria-label="The two readers’ original picks"></div><section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader A</span><span class="galaxy-key-b"><i></i>Reader B</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-saved-pick" hidden></div><div class="galaxy-selection-summary"></div><div class="galaxy-canvas">
   ${skyArtwork()}
   <svg class="map-svg galaxy-svg" viewBox="0 0 760 430" role="group" aria-label="Book similarity map" aria-describedby="${this.prefix}-help"></svg><div class="galaxy-hover-title" role="tooltip" hidden></div>
   <div class="galaxy-view-controls" role="group" aria-label="Map camera"><button data-zoom="out" aria-label="Zoom out">−</button><output class="galaxy-zoom-level" aria-label="Zoom level">100%</output><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="reset" class="galaxy-fit" aria-label="Fit all books">${svg('reset')}<span>Fit all</span></button></div></div>
-  <p class="galaxy-help" id="${this.prefix}-help">Distance approximates book similarity. Each line leads to a favorite named in the recommendation.</p>
-  <details class="galaxy-all-books"><summary>Explore reader favorites</summary><div class="galaxy-book-groups"></div></details>
+  <p class="galaxy-help" id="${this.prefix}-help"><strong>Distance:</strong> Nearby books tend to be more alike in the model. Far-apart distances are less reliable. <strong>Lines:</strong> Follow a suggestion back to a favorite from each reader’s shelf.</p>
+  <details class="galaxy-method"><summary>How the map and ranking work${goodreadsModel?' <span>2D UMAP · cosine distance</span>':''}</summary><div class="galaxy-method-body">${goodreadsModel?'<p><strong>Map:</strong> UMAP takes the 128 values the ALS model learned for each book and gives it two coordinates. It uses cosine similarity to find neighbors. Nearby dots tend to represent similar books; far-apart distances are less reliable.</p><p><strong>Ranking:</strong> We average each reader’s five book vectors, then score candidate books against each reader’s average using cosine similarity in the original 128 dimensions. The default ranking uses the lower of the two scores. Each line points to the closest individual favorite in that original space.</p>':'<p>The display uses two coordinates per book. Recommendation order is calculated separately; the height or length of a line does not set a book’s rank.</p>'}</div></details>
   </div><aside class="galaxy-inspector" aria-label="Selected book"><div class="galaxy-inspector-body"></div></aside></section><span class="galaxy-status sr-only" role="status" aria-live="polite"></span>`;
   this.canvas=container.querySelector('.galaxy-canvas');this.svg=container.querySelector('.galaxy-svg');this.tooltip=container.querySelector('.galaxy-hover-title');
   this.inspector=container.querySelector('.galaxy-inspector-body');this.status=container.querySelector('.galaxy-status');
@@ -3313,8 +3347,8 @@ class DeskGalaxy{
  renderNavigator(){
   const selected=this.selected;
   this.container.querySelector('.galaxy-shortlist').innerHTML=this.results.map((result,index)=>`<button data-map-pick="${escape(result.book.id)}" aria-pressed="${selected===result.book.id}" title="${escape(result.book.title)}"><span class="galaxy-nav-rank">${index+1}</span><span class="galaxy-nav-title">${escape(result.book.title)}</span></button>`).join('');
-  const groups=[['a','Reader 1 favorites',this.a],['b','Reader 2 favorites',this.b]];
-  this.container.querySelector('.galaxy-book-groups').innerHTML=groups.map(([reader,label,ids])=>`<section class="galaxy-title-group reader-${reader}"><h3>${label}</h3>${ids.map(id=>`<button data-map-pick="${escape(id)}" aria-pressed="${id===this.selected}"><i aria-hidden="true"></i><span>${escape(this.book(id).title)}</span>${this.a.includes(id)&&this.b.includes(id)?'<small>Both</small>':''}</button>`).join('')}</section>`).join('');
+  const groups=[['a','Reader A',this.a],['b','Reader B',this.b]];
+  this.container.querySelector('.galaxy-book-groups').innerHTML=groups.map(([reader,label,ids])=>`<section class="galaxy-title-group reader-${reader}"><h3>${label} <small>${ids.length} picks</small></h3><ol>${ids.map((id,index)=>`<li><button data-map-pick="${escape(id)}" aria-pressed="${id===this.selected}" title="${escape(this.book(id).title)}" aria-label="${escape(this.book(id).title)}"><b aria-hidden="true">${index+1}</b><span>${escape(this.book(id).title.replace(/\s*\([^()]*, #\d+\)$/, ''))}</span>${this.a.includes(id)&&this.b.includes(id)?'<small>Both</small>':''}</button></li>`).join('')}</ol></section>`).join('');
  }
  syncNavigator(){
   this.container.querySelectorAll('[data-map-pick]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mapPick===this.selected)));
@@ -3334,7 +3368,7 @@ class DeskGalaxy{
    const {votes,ready,chosen}=connectionResponse(result,this.decision);
    const response=chosen?'Chosen together':ready?'Both interested':'';
    const trail=['a','b'].map(reader=>{const reason=result.reasons[reader],label=votes[reader]?voteLabel(votes[reader]):'';
-    return `<section class="galaxy-reference reader-${reader}"><span class="galaxy-reference-reader"><i>${reader==='a'?'1':'2'}</i>Reader ${reader==='a'?'1':'2'}${label?`<span class="galaxy-vote">${escape(label)}</span>`:''}</span><button data-map-pick="${escape(reason.seedId)}" aria-label="Explore Reader ${reader==='a'?1:2} favorite: ${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}">${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}<span aria-hidden="true">↗</span></button><p>${reason.tags.slice(0,3).map(escape).join(' · ')||'No shared themes'}</p></section>`;}).join('');
+    return `<section class="galaxy-reference reader-${reader}"><span class="galaxy-reference-reader"><i>${reader==='a'?'A':'B'}</i>Reader ${reader==='a'?'A':'B'}${label?`<span class="galaxy-vote">${escape(label)}</span>`:''}</span><button data-map-pick="${escape(reason.seedId)}" aria-label="Explore Reader ${reader==='a'?'A':'B'} favorite: ${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}">${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}<span aria-hidden="true">↗</span></button><p>${reason.tags.slice(0,3).map(escape).join(' · ')||'No shared themes'}</p></section>`;}).join('');
    this.inspector.innerHTML=header+`${response?`<p class="galaxy-match-status">${response}</p>`:''}<div class="galaxy-inspector-actions"><button class="primary galaxy-inspect-action" data-map-inspect="${escape(id)}">${chosen?'Review shared pick':ready?'Review & choose':'Review & respond'}</button><button class="galaxy-focus-action" data-map-focus>Frame these connections <span aria-hidden="true">⌖</span></button></div><div class="galaxy-reference-list">${trail}</div>`;
   }else{
    const references=this.results.filter(item=>['a','b'].some(reader=>item.reasons[reader].seedId===id));
@@ -4402,10 +4436,10 @@ async function showResults({mode=state.mode,rerank=false}={}){
 }
 
 function resultsHTML(){
- return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p></div><div class="result-options" id="result-options">${!state.pending?returnedShelfHTML(state.results,bookTile):''}<div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
+ return `<section class="result-top"><div><h1 id="page-title" tabindex="-1">Your shared shortlist.</h1><p>${state.results.length?`${state.results.length} new ${state.results.length===1?'book':'books'}. `:''}Compare both readers’ reasons, then choose together.</p><button id="open-galaxy" class="secondary galaxy-entry" ${state.pending||!state.results.length?'disabled':''}><span aria-hidden="true">✦</span> Explore the Galaxy map</button></div><div class="result-options" id="result-options">${!state.pending?returnedShelfHTML(state.results,bookTile):''}<div class="result-actions"><button id="edit-picks" class="secondary">Edit favorites</button><details class="shortlist-options" id="shortlist-options"><summary>Copy shortlist</summary><div><button id="copy-shortlist" class="secondary" ${state.pending||!state.results.length?'disabled':''}>Copy titles</button><button id="show-shortlist" class="quiet" ${state.pending||!state.results.length?'disabled':''}>Show text to copy</button></div></details></div></div></section>
  ${!apiMode?'<p class="sample-pair-note">Offline sample · 23 books. '+(state.samplePair?'These are the example shelves. Edit favorites to make them yours.':'These suggestions use your two shelves.')+'</p>':state.samplePair?'<p class="sample-pair-note">You’re exploring an example pair. Choose Edit favorites to make these shelves your own.</p>':''}<p id="copy-status" class="sr-only" role="status"></p><section id="copy-fallback" class="copy-fallback" hidden aria-label="Manual shortlist copy"><p id="copy-help">Select this text and copy it.</p><textarea id="shortlist-text" readonly rows="8" aria-label="Shortlist text to copy"></textarea><div><button id="select-copy-text" class="secondary">Select text</button><button id="close-copy-fallback" class="quiet">Close</button></div></section>
  <div id="decision-panel"></div>
- <section class="results-layout" aria-label="Recommendations" aria-busy="${state.pending}"><div class="results-toolbar"><div class="results-views" role="tablist" aria-label="Explore recommendations"><button id="view-shortlist" role="tab" data-results-view="shortlist" aria-controls="result-list" aria-selected="${state.view==='shortlist'}" tabindex="${state.view==='shortlist'?0:-1}">Shortlist <span>${state.results.length}</span></button><button id="view-map" role="tab" data-results-view="map" aria-controls="taste-map-panel" aria-selected="${state.view==='map'}" tabindex="${state.view==='map'?0:-1}" ${!state.results.length?'disabled':''}><span aria-hidden="true">✦</span>Taste galaxy</button></div>
+ <section class="results-layout" aria-label="Recommendations" aria-busy="${state.pending}"><div class="results-toolbar"><div class="results-views" role="tablist" aria-label="Explore recommendations"><button id="view-shortlist" role="tab" data-results-view="shortlist" aria-controls="result-list" aria-selected="${state.view==='shortlist'}" tabindex="${state.view==='shortlist'?0:-1}">Shortlist <span>${state.results.length}</span></button><button id="view-map" role="tab" data-results-view="map" aria-controls="taste-map-panel" aria-selected="${state.view==='map'}" tabindex="${state.view==='map'?0:-1}" ${!state.results.length?'disabled':''}><span aria-hidden="true">✦</span>Galaxy map</button></div>
  <div class="mode-control"><label for="aggregation">Rank by</label><select id="aggregation" aria-describedby="ranking-note" ${state.pending?'disabled':''}><option value="least-misery" ${(state.pending?state.requestedMode:state.mode)==='least-misery'?'selected':''}>Balance both readers</option><option value="average" ${(state.pending?state.requestedMode:state.mode)==='average'?'selected':''}>Highest average match</option></select><details class="ranking-help"><summary aria-label="How ranking works">?</summary><p>${rankingExplanation()}</p></details></div></div><p class="ranking-note" id="ranking-note" role="status">${rankingNote()}</p>
  <div id="pair-review" ${state.view==='shortlist'?'':'hidden'}></div><div id="comparison-tray" ${state.view==='shortlist'?'':'hidden'}></div>
  <div id="result-list" class="result-list" role="tabpanel" aria-labelledby="view-shortlist" ${state.view==='shortlist'?'':'hidden'}></div><section id="taste-map-panel" class="taste-map-panel" role="tabpanel" aria-labelledby="view-map" ${state.view==='map'&&state.results.length?'':'hidden'} ${state.pending?'inert':''}><div id="large-map" class="large-map"></div>${state.topShelves?`<details class="reader-theme-details"><summary>Your readers’ themes</summary><div class="reader-taste-summary">${['a','b'].map(reader=>`<p class="reader-${reader}"><strong>${readerName(reader)}</strong><span>${state.topShelves[reader].map(escape).join(' · ')}</span></p>`).join('')}</div></details>`:''}</section></section>`;
@@ -4477,8 +4511,10 @@ function animateRanking(previous){
 
 function bindResults(){
  $('#edit-picks').onclick=editPicks;
+ $('#open-galaxy').onclick=()=>{setResultsView('map',{reveal:true});titleFocus();};
  $('#aggregation').onchange=event=>showResults({mode:event.target.value,rerank:true});
  resultMap=new DeskGalaxy($('#large-map'),{
+  goodreadsModel:apiConnection.health?.artifactFingerprint==='cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164',
   onSelect:id=>{state.selected=id;persistSession();$$('.result-card[data-result]').forEach(card=>card.classList.toggle('selected',card.dataset.result===id));},
   onInspect:(id,source)=>openDetail(id,{kind:'map',id,source}),onFavorite:(id,source)=>openFavorite(id,{kind:'favorite-map',id,source})
  });

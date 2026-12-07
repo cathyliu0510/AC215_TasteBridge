@@ -78,7 +78,7 @@ export function mapBookRole(id,a,b,results){
  const rank=results.findIndex(result=>result.book.id===id);
  if(rank>=0)return {kind:'recommendation',label:`Recommendation ${rank+1}`,rank:rank+1};
  const shared=a.includes(id)&&b.includes(id),reader=a.includes(id)?'a':'b';
- return {kind:'favorite',reader:shared?'both':reader,label:shared?'Both readers’ favorite':`Reader ${reader==='a'?'1':'2'} favorite`};
+ return {kind:'favorite',reader:shared?'both':reader,label:shared?'Both readers’ favorite':`Reader ${reader==='a'?'A':'B'} favorite`};
 }
 export function galaxySelection(ids,results,previous,selected,priorExternal){
  const wasFavorite=ids.includes(previous)&&!results.some(result=>result.book.id===previous);
@@ -135,19 +135,19 @@ function skyArtwork(){
 }
 
 export class DeskGalaxy{
- constructor(container,{onSelect=()=>{},onInspect=()=>{},onFavorite=()=>{}}={}){
+ constructor(container,{onSelect=()=>{},onInspect=()=>{},onFavorite=()=>{},goodreadsModel=false}={}){
   this.container=container;this.onSelect=onSelect;this.onInspect=onInspect;this.onFavorite=onFavorite;
   this.zoom=1;this.offset={x:0,y:0};this.selected=null;this.pointerPreview=null;this.keyboardPreview=null;this.homeFrame=ORIGINAL_FRAME;
   this.lifecycle=new AbortController();
   this.prefix=`${container.id||'taste-map'}-galaxy`;
   container.classList.add('galaxy-workbench');
-  container.innerHTML=`<header class="galaxy-masthead"><div><p>Two readers · one shortlist</p><h1 id="galaxy-title" tabindex="-1">Taste galaxy</h1></div><p>Pick a numbered book. Follow the lines back to each reader’s favorites.</p></header>
-  <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-saved-pick" hidden></div><div class="galaxy-selection-summary"></div><div class="galaxy-canvas">
+  container.innerHTML=`<header class="galaxy-masthead"><div><h1 id="galaxy-title" tabindex="-1">Taste Galaxy</h1></div><p>Pick a numbered book to see why it was recommended to both readers.</p></header>
+  <div class="galaxy-book-groups" aria-label="The two readers’ original picks"></div><section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader A</span><span class="galaxy-key-b"><i></i>Reader B</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-saved-pick" hidden></div><div class="galaxy-selection-summary"></div><div class="galaxy-canvas">
   ${skyArtwork()}
   <svg class="map-svg galaxy-svg" viewBox="0 0 760 430" role="group" aria-label="Book similarity map" aria-describedby="${this.prefix}-help"></svg><div class="galaxy-hover-title" role="tooltip" hidden></div>
   <div class="galaxy-view-controls" role="group" aria-label="Map camera"><button data-zoom="out" aria-label="Zoom out">−</button><output class="galaxy-zoom-level" aria-label="Zoom level">100%</output><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="reset" class="galaxy-fit" aria-label="Fit all books">${svg('reset')}<span>Fit all</span></button></div></div>
-  <p class="galaxy-help" id="${this.prefix}-help">Distance approximates book similarity. Each line leads to a favorite named in the recommendation.</p>
-  <details class="galaxy-all-books"><summary>Explore reader favorites</summary><div class="galaxy-book-groups"></div></details>
+  <p class="galaxy-help" id="${this.prefix}-help"><strong>Distance:</strong> Nearby books tend to be more alike in the model. Far-apart distances are less reliable. <strong>Lines:</strong> Follow a suggestion back to a favorite from each reader’s shelf.</p>
+  <details class="galaxy-method"><summary>How the map and ranking work${goodreadsModel?' <span>2D UMAP · cosine distance</span>':''}</summary><div class="galaxy-method-body">${goodreadsModel?'<p><strong>Map:</strong> UMAP takes the 128 values the ALS model learned for each book and gives it two coordinates. It uses cosine similarity to find neighbors. Nearby dots tend to represent similar books; far-apart distances are less reliable.</p><p><strong>Ranking:</strong> We average each reader’s five book vectors, then score candidate books against each reader’s average using cosine similarity in the original 128 dimensions. The default ranking uses the lower of the two scores. Each line points to the closest individual favorite in that original space.</p>':'<p>The display uses two coordinates per book. Recommendation order is calculated separately; the height or length of a line does not set a book’s rank.</p>'}</div></details>
   </div><aside class="galaxy-inspector" aria-label="Selected book"><div class="galaxy-inspector-body"></div></aside></section><span class="galaxy-status sr-only" role="status" aria-live="polite"></span>`;
   this.canvas=container.querySelector('.galaxy-canvas');this.svg=container.querySelector('.galaxy-svg');this.tooltip=container.querySelector('.galaxy-hover-title');
   this.inspector=container.querySelector('.galaxy-inspector-body');this.status=container.querySelector('.galaxy-status');
@@ -276,8 +276,8 @@ export class DeskGalaxy{
  renderNavigator(){
   const selected=this.selected;
   this.container.querySelector('.galaxy-shortlist').innerHTML=this.results.map((result,index)=>`<button data-map-pick="${escape(result.book.id)}" aria-pressed="${selected===result.book.id}" title="${escape(result.book.title)}"><span class="galaxy-nav-rank">${index+1}</span><span class="galaxy-nav-title">${escape(result.book.title)}</span></button>`).join('');
-  const groups=[['a','Reader 1 favorites',this.a],['b','Reader 2 favorites',this.b]];
-  this.container.querySelector('.galaxy-book-groups').innerHTML=groups.map(([reader,label,ids])=>`<section class="galaxy-title-group reader-${reader}"><h3>${label}</h3>${ids.map(id=>`<button data-map-pick="${escape(id)}" aria-pressed="${id===this.selected}"><i aria-hidden="true"></i><span>${escape(this.book(id).title)}</span>${this.a.includes(id)&&this.b.includes(id)?'<small>Both</small>':''}</button>`).join('')}</section>`).join('');
+  const groups=[['a','Reader A',this.a],['b','Reader B',this.b]];
+  this.container.querySelector('.galaxy-book-groups').innerHTML=groups.map(([reader,label,ids])=>`<section class="galaxy-title-group reader-${reader}"><h3>${label} <small>${ids.length} picks</small></h3><ol>${ids.map((id,index)=>`<li><button data-map-pick="${escape(id)}" aria-pressed="${id===this.selected}" title="${escape(this.book(id).title)}" aria-label="${escape(this.book(id).title)}"><b aria-hidden="true">${index+1}</b><span>${escape(this.book(id).title.replace(/\s*\([^()]*, #\d+\)$/, ''))}</span>${this.a.includes(id)&&this.b.includes(id)?'<small>Both</small>':''}</button></li>`).join('')}</ol></section>`).join('');
  }
  syncNavigator(){
   this.container.querySelectorAll('[data-map-pick]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mapPick===this.selected)));
@@ -297,7 +297,7 @@ export class DeskGalaxy{
    const {votes,ready,chosen}=connectionResponse(result,this.decision);
    const response=chosen?'Chosen together':ready?'Both interested':'';
    const trail=['a','b'].map(reader=>{const reason=result.reasons[reader],label=votes[reader]?voteLabel(votes[reader]):'';
-    return `<section class="galaxy-reference reader-${reader}"><span class="galaxy-reference-reader"><i>${reader==='a'?'1':'2'}</i>Reader ${reader==='a'?'1':'2'}${label?`<span class="galaxy-vote">${escape(label)}</span>`:''}</span><button data-map-pick="${escape(reason.seedId)}" aria-label="Explore Reader ${reader==='a'?1:2} favorite: ${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}">${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}<span aria-hidden="true">↗</span></button><p>${reason.tags.slice(0,3).map(escape).join(' · ')||'No shared themes'}</p></section>`;}).join('');
+    return `<section class="galaxy-reference reader-${reader}"><span class="galaxy-reference-reader"><i>${reader==='a'?'A':'B'}</i>Reader ${reader==='a'?'A':'B'}${label?`<span class="galaxy-vote">${escape(label)}</span>`:''}</span><button data-map-pick="${escape(reason.seedId)}" aria-label="Explore Reader ${reader==='a'?'A':'B'} favorite: ${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}">${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}<span aria-hidden="true">↗</span></button><p>${reason.tags.slice(0,3).map(escape).join(' · ')||'No shared themes'}</p></section>`;}).join('');
    this.inspector.innerHTML=header+`${response?`<p class="galaxy-match-status">${response}</p>`:''}<div class="galaxy-inspector-actions"><button class="primary galaxy-inspect-action" data-map-inspect="${escape(id)}">${chosen?'Review shared pick':ready?'Review & choose':'Review & respond'}</button><button class="galaxy-focus-action" data-map-focus>Frame these connections <span aria-hidden="true">⌖</span></button></div><div class="galaxy-reference-list">${trail}</div>`;
   }else{
    const references=this.results.filter(item=>['a','b'].some(reader=>item.reasons[reader].seedId===id));

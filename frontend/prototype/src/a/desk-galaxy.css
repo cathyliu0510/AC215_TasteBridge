@@ -353,32 +353,16 @@
 :root.reduce-motion .galaxy-workbench :is(.evidence-line,.map-node,.node-core,.galaxy-shortlist button){transition:none}
 
 /* The Galaxy is a destination in the reading desk, not a card after another hero. */
-html[data-results-view=map] body{background:#101920;color:#ebeade}
-html[data-results-view=map] .site-header{height:66px;background:#101920f2;border-color:#303b41}
-html[data-results-view=map] .brand{color:#f2e8ce}
-html[data-results-view=map] .brand-icon{color:#c3af82}
-html[data-results-view=map] .site-nav :is(button,a){color:#bdcbd0}
-html[data-results-view=map] .site-nav button.active{color:#fff3d7;box-shadow:0 2px #c7ae79}
-html[data-results-view=map] .site-nav button:hover{color:#fff3d7}
-html[data-results-view=map] .desk-main{width:100%;max-width:min(1720px,100%);margin-inline:auto;padding:8px clamp(12px,2.3vw,36px) 28px}
 html[data-results-view=map] .desk-main>.journey-progress,
 html[data-results-view=map] .desk-main>.session-recovery,
 html[data-results-view=map] .desk-main>.result-top,
 html[data-results-view=map] .desk-main>#decision-panel,
 html[data-results-view=map] .desk-main>.sample-pair-note{display:none}
-html[data-results-view=map] .results-toolbar{border-color:#344148;padding-block:5px}
-html[data-results-view=map] .results-views{border-color:#425059;background:#1b2831;padding:3px}
-html[data-results-view=map] .results-views button{min-height:40px;color:#bdcbd0}
-html[data-results-view=map] .results-views button[aria-selected=true]{background:#293b45;color:#faedca}
-html[data-results-view=map] .mode-control label{color:#bdcbd0}
-html[data-results-view=map] :is(.mode-control select,.ranking-help>summary){background:#192731;color:#eceade;border-color:#43535b;color-scheme:dark}
-html[data-results-view=map] .ranking-note{margin:4px 0 8px;color:#aebdc1;font-size:11px}
-html[data-results-view=map] .footer-line{margin-top:12px;border-color:#344148}
-html[data-results-view=map] :is(.footer-line,.footer-line a,.footer-line button,.reader-theme-details>summary){color:#bccace}
-html[data-results-view=map] .mobile-navigation>summary{background:#1c2b33;color:#f0eddd;border-color:#44555c}
-html[data-results-view=map] .site-header :is(button,a):focus-visible,
-html[data-results-view=map] .results-toolbar :is(button,select,summary):focus-visible{outline-color:#eed696}
-html[data-results-view=map] #large-map.galaxy-workbench{box-shadow:0 15px 50px #0005}
+.galaxy-entry{margin-top:14px;min-height:44px;display:inline-flex;gap:8px;align-items:center}
+.galaxy-entry span,.results-views #view-map[aria-selected=false] span{color:#774e27}
+.results-views #view-map[aria-selected=false]{color:var(--ink)}
+html[data-results-view=map] .desk-main{padding-top:14px}
+html[data-results-view=map] .ranking-note{margin:8px 0 10px}
 .galaxy-workbench .galaxy-masthead h1{margin:0;color:var(--night-ink);font:400 clamp(38px,5.2vw,63px)/.95 var(--serif);letter-spacing:-.035em}
 .galaxy-workbench .galaxy-masthead{background:linear-gradient(100deg,#162833 0%,#101920 49%,#201e2d 100%);padding:14px 26px 15px}
 .galaxy-workbench .galaxy-masthead>p{max-width:250px;font:14px/1.5 var(--sans)}
@@ -414,7 +398,6 @@ html[data-results-view=map] .galaxy-sky{animation:galaxy-sky-arrival 900ms cubic
 html[data-results-view=map] .galaxy-reference button:hover{color:var(--a)}
 html[data-results-view=map] .galaxy-reference.reader-b button:hover{color:var(--b)}
 @media(max-width:760px){
- html[data-results-view=map] .site-header{height:58px}
  html[data-results-view=map] .desk-main{padding-inline:10px}
  html[data-results-view=map] .results-toolbar{gap:7px}
  .galaxy-workbench .galaxy-masthead{padding:15px}
@@ -469,12 +452,10 @@ html[data-results-view=map] .galaxy-inspector-actions .galaxy-focus-action>span{
 @media(prefers-reduced-motion:reduce){.galaxy-workbench .evidence-line.is-active{animation:none}}
 html.reduce-motion .galaxy-workbench .evidence-line.is-active{animation:none}
 
-html[data-results-view=map] .reader-taste-summary :is(p,strong){color:#d6dede}
 html[data-results-view=map] .reader-taste-summary p{border-color:#a3d6ec}
 html[data-results-view=map] .reader-taste-summary p.reader-b{border-color:#f1b19b}
 html[data-results-view=map] .galaxy-inspector :is(button,summary):focus-visible{outline:2px solid #285975;outline-offset:3px}
 html[data-results-view=map] .galaxy-shortlist button:focus-visible{z-index:1;outline-offset:-4px}
-html[data-results-view=map] .footer-line :is(button,a):focus-visible{outline-color:#eed696}
 @media(max-width:760px){
  html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button{flex-basis:calc((100% - 8px)/3);min-width:104px}
  html[data-results-view=map] .galaxy-inspector{scroll-margin-top:4px}
@@ -505,3 +486,56 @@ html[data-results-view=map] .footer-line :is(button,a):focus-visible{outline-col
 #taste-map-panel[inert] .galaxy-workbench{opacity:.75}
 @media(max-width:760px){.galaxy-workbench .galaxy-saved-pick button{min-height:44px}}
 .galaxy-workbench .galaxy-inspector-actions+.galaxy-reference-list{margin-top:14px}
+
+
+/* Keep the reading desk on paper; only the interactive sky is dark. */
+html[data-results-view=map] #large-map.galaxy-workbench{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:0 14px 34px #25352d13}
+html[data-results-view=map] .galaxy-masthead{background:var(--surface);border-color:var(--line)}
+html[data-results-view=map] .galaxy-masthead h1{color:var(--ink)}
+html[data-results-view=map] .galaxy-masthead>p{color:var(--muted);max-width:325px}
+html[data-results-view=map] .galaxy-layout{background:var(--surface)}
+html[data-results-view=map] .galaxy-map-column{color:var(--ink)}
+html[data-results-view=map] .galaxy-key{color:var(--muted);--a:#315f77;--b:#8d4836}
+html[data-results-view=map] .galaxy-key-bridge i{color:#594324;background:#f3e8ca}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist{background:var(--paper);border-color:var(--line)}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button{color:var(--ink);border-color:var(--line)}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button:hover{background:#e7ede5}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button[aria-pressed=true]{background:#e3ebe2;box-shadow:inset 0 -2px #416256}
+html[data-results-view=map] .galaxy-map-column .galaxy-nav-rank{color:#654a25;border-color:#baa675}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button[aria-pressed=true] .galaxy-nav-rank{background:#31584c;color:white;border-color:#31584c}
+html[data-results-view=map] .galaxy-help{font-size:13px;color:var(--muted)}
+html[data-results-view=map] .galaxy-help strong{color:var(--ink);font-weight:650}
+html[data-results-view=map] .galaxy-help strong+strong{margin-left:4px}
+html[data-results-view=map] .galaxy-all-books{border-color:var(--line)}
+html[data-results-view=map] .galaxy-all-books>summary,html[data-results-view=map] .galaxy-title-group button{color:var(--ink)}
+html[data-results-view=map] .galaxy-title-group button:hover,html[data-results-view=map] .galaxy-title-group button[aria-pressed=true]{background:#e7ede5;color:var(--ink)}
+html[data-results-view=map] .galaxy-selection-summary strong{color:var(--ink)}
+html[data-results-view=map] .galaxy-selection-summary{border-color:var(--line)}
+html[data-results-view=map] .galaxy-selection-summary button{background:var(--surface);color:var(--ink);border-color:#809787}
+html[data-results-view=map] .galaxy-selection-summary button[data-map-inspect]{background:#31584c;color:white;border-color:#31584c}
+html[data-results-view=map] .galaxy-selection-summary button[data-map-inspect]:hover{background:#244238}
+html[data-results-view=map] .galaxy-map-column :is(button,summary):focus-visible{outline-color:#315f77}
+html[data-results-view=map] .galaxy-canvas button:focus-visible{outline-color:#f3d895}
+
+/* The input shelves are visible above the map, not hidden in a disclosure. */
+html[data-results-view=map] .galaxy-book-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:12px 20px 0;background:var(--surface)}
+.galaxy-book-groups .galaxy-title-group{padding:10px 10px 6px;border:1px solid var(--line);border-radius:9px;background:var(--paper);--shelf-accent:#315f77}
+.galaxy-book-groups .galaxy-title-group.reader-b{--shelf-accent:#8d4836}
+.galaxy-book-groups .galaxy-title-group h3{margin:0 0 5px;color:var(--shelf-accent);font-weight:700}
+.galaxy-book-groups .galaxy-title-group h3 small{margin-left:5px;color:var(--muted);font-size:12px;font-weight:400}
+.galaxy-book-groups .galaxy-title-group ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0;gap:5px}
+.galaxy-book-groups .galaxy-title-group li{min-width:0}
+.galaxy-book-groups .galaxy-title-group button{min-height:38px;align-items:start;gap:4px;padding:5px;color:var(--ink);font-size:12px;line-height:1.3}
+.galaxy-book-groups .galaxy-title-group button b{flex:none;color:var(--shelf-accent);font-size:10px;line-height:1.55}
+.galaxy-book-groups .galaxy-title-group button:focus-visible{outline:2px solid var(--shelf-accent);outline-offset:1px}
+.galaxy-method{border-top:1px solid var(--line);font-size:13px;color:var(--ink)}
+.galaxy-method>summary{cursor:pointer;padding:10px 0;font-weight:600}
+.galaxy-method-body{max-width:70ch;color:var(--muted)}
+.galaxy-method-body p{margin:0 0 9px;line-height:1.5}
+@media(max-width:1150px){.galaxy-book-groups .galaxy-title-group ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){html[data-results-view=map] .galaxy-book-groups{gap:8px;padding:10px 11px 0}.galaxy-book-groups .galaxy-title-group ol{grid-template-columns:1fr}.galaxy-book-groups .galaxy-title-group button{min-height:44px}}
+.galaxy-method>summary span{margin-left:7px;font-size:12px;font-weight:400;color:var(--muted)}
+.galaxy-book-groups .galaxy-title-group button[aria-pressed=true]{background:#e3ebe2}
+html[data-results-view=map] .galaxy-masthead h1{font-size:clamp(34px,4vw,49px)}
+html[data-results-view=map] .results-toolbar{padding-block:5px}
+@media(min-width:1151px){.galaxy-book-groups .galaxy-title-group button{padding:3px;min-height:34px}}

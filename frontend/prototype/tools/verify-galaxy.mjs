@@ -14,8 +14,8 @@ test('coincident API books remain separately addressable without altering their 
 test('map roles distinguish ranked recommendations, separate favorites and shared favorites',()=>{
  const results=[{book:{id:'result'}}];
  assert.deepEqual(mapBookRole('result',['first','shared'],['second','shared'],results),{kind:'recommendation',label:'Recommendation 1',rank:1});
- assert.deepEqual(mapBookRole('first',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'a',label:'Reader 1 favorite'});
- assert.deepEqual(mapBookRole('second',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'b',label:'Reader 2 favorite'});
+ assert.deepEqual(mapBookRole('first',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'a',label:'Reader A favorite'});
+ assert.deepEqual(mapBookRole('second',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'b',label:'Reader B favorite'});
  assert.deepEqual(mapBookRole('shared',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'both',label:'Both readers’ favorite'});
 });
 
