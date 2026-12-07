@@ -6,16 +6,9 @@
 [Drive video backup](https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view) ·
 [Appendix A4: Taste Galaxy](https://docs.google.com/presentation/d/1qi4Es0ppFQaT7Cue53LxEb0dV5zhqnfPf4E4GMjitpc/edit#slide=id.ms4_appendix_galaxy)
 
-The first chapter shows the connected 5,000-book app on Kubernetes. The second previews the newer Taste Galaxy frontend. The video embedded on slide 4 and the Drive
-backup use the same file. Appendix A4 shows the map and its reader legend.
+Slide 4 and the Drive backup play the same two-chapter video (1:34). The first chapter shows two readers choosing a book on Kubernetes; the second shows Taste Galaxy using the same 5,000-book B2 export. Appendix A4 shows the map and legend.
 
-On December 6 (ET), the [public Kubernetes app](http://34.28.165.5/a/?api=1)
-served the locked 5,000-book B2 model, but still ran the earlier frontend.
-The updated Galaxy is in [the source on `main`](../../README.md#2-taste-galaxy).
-To verify the frontend after a rollout, complete both shelves and look for
-**Explore the Galaxy map** on **Shortlist**. The map legend should identify both
-readers' picks and the five ranked suggestions. API health verifies the model
-and catalogue, not the frontend revision.
+On December 6 (ET), the [public Kubernetes app](http://34.28.165.5/a/?api=1) was still serving the earlier frontend. After rollout, complete both shelves and look for **Explore the Galaxy map** on **Shortlist**.
 
 ## Submission and integration record
 
