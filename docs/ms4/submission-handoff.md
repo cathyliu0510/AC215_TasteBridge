@@ -2,11 +2,11 @@
 
 ## Presentation and demo
 
-[MS4 deck, slide 4](https://docs.google.com/presentation/d/1qi4Es0ppFQaT7Cue53LxEb0dV5zhqnfPf4E4GMjitpc/edit#slide=id.p2) ·
+[MS4 deck, slide 5](https://docs.google.com/presentation/d/1qi4Es0ppFQaT7Cue53LxEb0dV5zhqnfPf4E4GMjitpc/edit#slide=id.p2) ·
 [Drive video backup](https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view) ·
 [Appendix A4: Taste Galaxy](https://docs.google.com/presentation/d/1qi4Es0ppFQaT7Cue53LxEb0dV5zhqnfPf4E4GMjitpc/edit#slide=id.ms4_appendix_galaxy)
 
-Slide 4 and the Drive backup play the same two-chapter video (1:34). The first chapter shows two readers choosing a book on Kubernetes; the second shows Taste Galaxy using the same 5,000-book B2 export. Appendix A4 shows the map and legend.
+Slide 5 and the Drive backup play the same two-chapter video (1:34). The first chapter shows two readers choosing a book on Kubernetes; the second shows Taste Galaxy using the same 5,000-book B2 export. Slide 4 explains Taste Galaxy in five annotated steps; appendix A4 shows the full map.
 
 On December 6 (ET), the [public Kubernetes app](http://34.28.165.5/a/?api=1) was still serving the earlier frontend. After rollout, complete both shelves and look for **Explore the Galaxy map** on **Shortlist**.
 
