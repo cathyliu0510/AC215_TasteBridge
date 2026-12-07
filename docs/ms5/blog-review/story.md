@@ -63,4 +63,6 @@ Finding an old favorite isn’t the same as choosing a new book. We’d try both
 
 The site uses HTML, CSS, and JavaScript. A Node.js relay forwards requests to the FastAPI recommendation service. Both run on Google Kubernetes Engine, and GitHub Actions runs the tests.
 
+For reproducibility, Docker Compose runs the services locally and DVC tracks the model artifacts. The team trained the two-tower experiment on Vertex AI and tracked its runs in Weights & Biases.
+
 Sources: [Goodreads Book Graph](https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html); [Implicit-feedback ALS](https://ieeexplore.ieee.org/abstract/document/4781121/); [UMAP](https://arxiv.org/abs/1802.03426); [Evaluation methods and results](https://github.com/cathyliu0510/AC215_TasteBridge/blob/main/docs/ms3/hybrid/README.md#goodreads-run).
