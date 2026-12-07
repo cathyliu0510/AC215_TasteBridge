@@ -73,3 +73,7 @@ Run `make ci` for lint, the build, and the app suite. The latest check passed **
 | Model training | [Vertex AI and two-tower experiments](deploy/twotower/README.md) · [Hybrid experiments](docs/ms3/hybrid/README.md) |
 | Course milestones | [MS1 proposal](milestones/ms1/) · [MS2 app evidence](docs/ms2/frontend-api/) · [MS3 runbook](docs/ms3/) · [MS4 evidence](docs/ms4/submission-handoff.md) |
 | Earlier README | [Milestone archive](https://github.com/cathyliu0510/AC215_TasteBridge/blob/871db8b/README.md#milestone-3-archive) |
+
+### Read together from separate devices
+
+Choose **Start together** to invite a friend, pick favorites independently, then return to the same shortlist. The [remote-reader guide](docs/remote-readers.md) covers previews, verification, and the Kubernetes setup. **Use one device** keeps the take-turns desk.

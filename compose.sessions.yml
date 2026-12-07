@@ -1,0 +1,24 @@
+# Optional PostgreSQL for the connected app; durable across backend replicas/restarts.
+# docker compose -f compose.integration.yml -f compose.sessions.yml up --build
+services:
+  sessions-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tastebridge
+      POSTGRES_USER: tastebridge
+      POSTGRES_PASSWORD: ${SESSION_DB_PASSWORD:?Set SESSION_DB_PASSWORD in your shell}
+    volumes:
+      - sessions-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tastebridge -d tastebridge"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  backend:
+    environment:
+      SESSION_DATABASE_URL: postgresql://tastebridge:${SESSION_DB_PASSWORD}@sessions-db:5432/tastebridge
+    depends_on:
+      sessions-db:
+        condition: service_healthy
+volumes:
+  sessions-data:

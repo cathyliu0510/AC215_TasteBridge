@@ -15,3 +15,12 @@ def test_empty_cors_origins_fail_fast(monkeypatch, value: str) -> None:
 
     with pytest.raises(ValueError, match="CORS_ORIGINS"):
         Settings.from_env()
+
+
+def test_cloud_cannot_use_ephemeral_sqlite_for_shared_sessions(monkeypatch):
+    monkeypatch.setenv("K_SERVICE", "tastebridge")
+    monkeypatch.setenv("SESSION_DATABASE_URL", "/tmp/sessions.sqlite3")
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        Settings.from_env()
+    monkeypatch.setenv("SESSION_DATABASE_URL", "postgresql://localhost/tastebridge")
+    assert Settings.from_env().session_database_url.startswith("postgresql://")
