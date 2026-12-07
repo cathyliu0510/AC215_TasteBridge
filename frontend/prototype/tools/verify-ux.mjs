@@ -173,10 +173,10 @@ test('an empty recommendation response from map view reveals the shortlist recov
  const list={hidden:true,innerHTML:''},map={hidden:false},decision={innerHTML:'old decision'},edit={},review={hidden:false},comparison={hidden:false};let edits=0;
  const tabs=['shortlist','map'].map(view=>({dataset:{resultsView:view},attributes:{},setAttribute(name,value){this.attributes[name]=value;}}));
  const context={document:{documentElement:{dataset:{resultsView:'map'}}},state:{view:'map',pending:false,results:[]},persistSession(){},editPicks(){edits++;},
-  $:selector=>({'#result-list':list,'#taste-map-panel':map,'#decision-panel':decision,'#empty-edit-picks':edit,'#pair-review':review,'#comparison-tray':comparison}[selector]||null),
-  $$:selector=>selector==='[data-results-view]'?tabs:[],recorder:{record(){}},
+  $:selector=>({'#result-list':list,'#taste-map-panel':map,'#decision-panel':decision,'#empty-edit-picks':edit,'#pair-review':review,'#comparison-tray':comparison,'#view-shortlist':tabs[0],'#view-map':tabs[1]}[selector]||null),
+  recorder:{record(){}},
   resultMap:{update(){assert.fail('An empty response must not initialize map geometry.');}}};
- runInNewContext(handlers('function setResultsView(','function rankingNote(){')+'\n'+handlers('function renderResultsContent(','function mapNode('),context);
+ runInNewContext(handlers('function resultsTabs(','function rankingNote(){')+'\n'+handlers('function renderResultsContent(','function mapNode('),context);
  context.renderResultsContent();
  assert.equal(context.state.view,'shortlist');assert.equal(context.document.documentElement.dataset.resultsView,'shortlist');assert.equal(list.hidden,false);assert.equal(map.hidden,true);
  assert.equal(review.hidden,true);assert.equal(comparison.hidden,true,'An empty response must hide stale pair controls.');
@@ -265,4 +265,54 @@ test('selected shelf rows have a separate labeled remove button and preserve pic
  assert.match(html,/data-remove="name-wind" aria-label="Remove The Name of the Wind from Reader 1 favorites"/);
  assert(html.indexOf('The Name of the Wind')<html.indexOf('The Hobbit'));
  assert(!html.includes('<button class="seed-slot filled"'));
+});
+
+function resultNavigationView(){
+ const state={stage:'results',pending:false,view:'shortlist',a:['a'],b:['b'],results:[{book:{id:'bridge'}}],selected:'bridge',galaxy:{},votes:{bridge:{a:'yes'}},choice:null};
+ const root={dataset:{resultsView:'shortlist'}},location={href:'http://localhost/a/?api=1',search:'?api=1'},positions=[],renders=[],events=[];
+ const focusNames=[];
+ const tabs=['shortlist','map'].map(view=>({dataset:{resultsView:view},attributes:{},setAttribute(name,value){this.attributes[name]=value;},focus(){focusNames.push(view);}}));
+ const views={list:{},map:{},review:{},comparison:{}};
+ const page={document:{documentElement:root,querySelector:()=>null},state,location,URL,URLSearchParams,
+  history:{state:null,pushState(_state,_title,url){positions.push(url.href);location.href=url.href;location.search=url.search;},replaceState(_state,_title,url){positions.push(url.href);location.href=url.href;location.search=url.search;}},
+  window:{scrollTo(){events.push('scroll');}},titleFocus(){focusNames.push(`heading:${state.view}`);},
+  persistSession(){events.push('save');},recorder:{record(){events.push('tracked');}},
+  $:selector=>({'#view-shortlist':tabs[0],'#view-map':tabs[1],'#result-list':views.list,'#taste-map-panel':views.map,'#pair-review':views.review,'#comparison-tray':views.comparison}[selector]||null),
+  $$:()=>[root,...tabs],resultMap:{update(...args){renders.push(args);}}};
+ runInNewContext(handlers('function resultsTabs(','function rankingNote(){'),page);
+ page.bindResultsTabs();
+ return {page,state,root,location,positions,renders,events,focusNames,tabs,views};
+}
+
+test('Galaxy navigation never binds the root theme marker and a current-tab click does not reset the camera',()=>{
+ const {state,root,positions,renders,events,tabs,views}=resultNavigationView();
+ assert.equal(root.onclick,undefined);assert.equal(root.onkeydown,undefined);
+ tabs[1].onclick();assert.equal(state.view,'map');assert.equal(root.dataset.resultsView,'map');
+ assert.equal(views.map.hidden,false);assert.equal(views.list.hidden,true);
+ assert.equal(positions.length,1);assert.match(positions[0],/api=1&view=map$/);
+ assert.equal(renders.length,1);
+ tabs[1].onclick();
+ assert.equal(positions.length,1);assert.equal(renders.length,1);assert.deepEqual(events,['save','scroll','tracked']);
+ assert.deepEqual(state.votes,{bridge:{a:'yes'}});
+});
+
+test('Back and Forward restore the results view without losing votes or adding a history entry',()=>{
+ const {page,state,location,positions,renders,focusNames,tabs,views}=resultNavigationView();
+ tabs[1].onclick();
+ location.href='http://localhost/a/?api=1';location.search='?api=1';page.restoreResultsRoute();
+ assert.equal(state.view,'shortlist');assert.equal(views.list.hidden,false);
+ location.href=positions[0];location.search='?api=1&view=map';page.restoreResultsRoute();
+ assert.equal(state.view,'map');assert.equal(views.map.hidden,false);
+ assert.equal(positions.length,1);assert.equal(renders.length,2);
+ assert.deepEqual(focusNames,['heading:shortlist','heading:map']);
+ assert.deepEqual(state.votes,{bridge:{a:'yes'}});
+});
+
+test('results tabs receive unmodified navigation keys only, and disabled maps cannot take focus',()=>{
+ const {state,tabs,focusNames,positions}=resultNavigationView();let prevented=0;
+ const event={key:'ArrowRight',preventDefault(){prevented++;}};
+ tabs[0].onkeydown({...event,altKey:true});assert.equal(state.view,'shortlist');assert.equal(prevented,0);
+ tabs[1].disabled=true; tabs[0].onkeydown(event);assert.equal(state.view,'shortlist');assert.deepEqual(focusNames,[]);
+ tabs[1].disabled=false;tabs[0].onkeydown(event);assert.equal(state.view,'map');assert.deepEqual(focusNames,['map']);
+ assert.equal(positions.length,1);
 });

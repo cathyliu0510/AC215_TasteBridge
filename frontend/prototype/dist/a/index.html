@@ -3875,10 +3875,12 @@ const recovery=sessionStore.load({search:location.search,knownId:byId});
 let pendingRecovery=recovery.snapshot;
 let sessionNotice={invalid:'The saved session could not be restored. Choose favorites to begin.',expired:'Your saved session expired after 24 hours. Start a new pair.',missing:'Some saved books are unavailable. Your other favorites are kept.'}[recovery.reason]||'';
 const input=pendingRecovery||sessionFromURL({api:apiMode});
+const initialView=new URLSearchParams(location.search).get('view');
+const explicitView=initialView==='map'||initialView==='shortlist'?initialView:null;
 const findData=(attribute,value,root=document)=>$$(`[${attribute}]`,root).find(node=>node.getAttribute(attribute)===value)||null;
 let searchTimer,connectionEpoch=0,exampleFailed=false;
-const state={comparison:[],comparisonStamp:null,reviewFilter:'all',...input,reader:'a',stage:'select',view:new URLSearchParams(location.search).get('view')==='map'?'map':'shortlist',query:'',filter:'all',mode:input.mode,results:[],selected:null,votes:{},choice:null,deferred:false,undo:null,handoff:'',exploration:null,samplePair:false,shopStarted:false,pending:false,picking:false,searchBusy:false,searchError:'',searchResults:[],requestError:'',requestedMode:input.mode,galaxy:null,topShelves:null,modelVersion:null,artifactFingerprint:null,feedback:{}};
-if(pendingRecovery){state.reader=input.reader;state.view=new URLSearchParams(location.search).get('view')==='map'?'map':input.view;state.samplePair=input.samplePair;}
+const state={comparison:[],comparisonStamp:null,reviewFilter:'all',...input,reader:'a',stage:'select',view:explicitView||'shortlist',query:'',filter:'all',mode:input.mode,results:[],selected:null,votes:{},choice:null,deferred:false,undo:null,handoff:'',exploration:null,samplePair:false,shopStarted:false,pending:false,picking:false,searchBusy:false,searchError:'',searchResults:[],requestError:'',requestedMode:input.mode,galaxy:null,topShelves:null,modelVersion:null,artifactFingerprint:null,feedback:{}};
+if(pendingRecovery){state.reader=input.reader;state.view=explicitView||input.view;state.samplePair=input.samplePair;}
 if(recovery.reason==='url'){
  // Consume incoming shelf parameters once; later refreshes recover this tab's
  // current picks rather than replaying the original link after they were edited.
@@ -4277,25 +4279,63 @@ function resultsHTML(){
  <div id="pair-review" ${state.view==='shortlist'?'':'hidden'}></div><div id="comparison-tray" ${state.view==='shortlist'?'':'hidden'}></div>
  <div id="result-list" class="result-list" role="tabpanel" aria-labelledby="view-shortlist" ${state.view==='shortlist'?'':'hidden'}></div><section id="taste-map-panel" class="taste-map-panel" role="tabpanel" aria-labelledby="view-map" ${state.view==='map'&&!state.pending&&state.results.length?'':'hidden'}><div id="large-map" class="large-map"></div>${state.topShelves?`<details class="reader-theme-details"><summary>Your readers’ themes</summary><div class="reader-taste-summary">${['a','b'].map(reader=>`<p class="reader-${reader}"><strong>${readerName(reader)}</strong><span>${state.topShelves[reader].map(escape).join(' · ')}</span></p>`).join('')}</div></details>`:''}</section></section>`;
 }
-function setResultsView(view,{focus=false,reveal=false}={}){
+function resultsTabs(){
+ // The root uses the same dataset key for the visual theme, not for navigation.
+ return [$('#view-shortlist'),$('#view-map')].filter(Boolean);
+}
+function setResultsView(view,{focus=false,reveal=false,fromHistory=false}={}){
  if(!['shortlist','map'].includes(view)||state.pending||view==='map'&&!state.results.length)return;
  const changed=state.view!==view;
+ if(reveal&&!changed){
+  if(focus)resultsTabs().find(button=>button.dataset.resultsView===view)?.focus({preventScroll:true});
+  return;
+ }
  state.view=view;
  document.documentElement.dataset.resultsView=view;
- if(changed&&reveal){
+ if(changed&&!fromHistory){
   try{
    const url=new URL(location.href);
-   if(view==='map')url.searchParams.set('view','map');else url.searchParams.delete('view');
-   history.replaceState(history.state,'',url);
+   const oldRoute=url.searchParams.get('view');
+   if(reveal||oldRoute==='map'||oldRoute==='shortlist'){
+    url.searchParams.set('view',view);
+    if(url.href!==location.href){
+     if(reveal)history.pushState(history.state,'',url);
+     else history.replaceState(history.state,'',url);
+    }
+   }
   }catch{/* Both views remain available when history is unavailable. */}
  }
  persistSession();
- $$('[data-results-view]').forEach(button=>{const active=button.dataset.resultsView===view;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;if(active&&focus)button.focus({preventScroll:true});});
+ resultsTabs().forEach(button=>{const active=button.dataset.resultsView===view;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;if(active&&focus)button.focus({preventScroll:true});});
  $('#result-list').hidden=view!=='shortlist';$('#taste-map-panel').hidden=view!=='map';
  $('#pair-review').hidden=view!=='shortlist';$('#comparison-tray').hidden=view!=='shortlist';
- if(view==='map')resultMap.update(state.a,state.b,state.results,state.selected,state.galaxy,{votes:state.votes,choice:state.choice});
+ if(view==='map'&&changed)resultMap.update(state.a,state.b,state.results,state.selected,state.galaxy,{votes:state.votes,choice:state.choice});
  if(changed&&reveal)window.scrollTo({top:0,behavior:'instant'});
- recorder.record('change_results_view',{view});
+ if(changed)recorder.record('change_results_view',{view});
+}
+function bindResultsTabs(){
+ const tabs=resultsTabs();
+ tabs.forEach((button,index)=>{
+  button.onclick=()=>setResultsView(button.dataset.resultsView,{reveal:true});
+  button.onkeydown=event=>{
+   if(event.altKey||event.ctrlKey||event.metaKey||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+   event.preventDefault();
+   const next=event.key==='Home'?tabs[0]:event.key==='End'?tabs.at(-1):tabs[(index+(event.key==='ArrowLeft'?tabs.length-1:1))%tabs.length];
+   if(!next?.disabled)setResultsView(next.dataset.resultsView,{focus:true,reveal:true});
+  };
+ });
+}
+function restoreResultsRoute(){
+ const want=new URLSearchParams(location.search).get('view')==='map'?'map':'shortlist';
+ if(state.stage!=='results'||state.pending){
+  state.view=want;
+  persistSession();
+  return;
+ }
+ const view=want==='map'&&state.results.length?'map':'shortlist';
+ if(view===state.view)return;
+ setResultsView(view,{fromHistory:true});
+ if(!document.querySelector('dialog[open]'))titleFocus();
 }
 function rankingNote(){return state.mode==='average'?'Sorts by the average of your two matches.':'Sorts by the weaker of your two matches.';}
 function rankingExplanation(){return state.mode==='average'?'A strong match for one reader can outweigh a weaker match for the other. Scores are model similarities, not ratings or probabilities of enjoyment.':'Books score higher when the less-matched reader is a better match. Scores are model similarities, not ratings or probabilities of enjoyment.';}
@@ -4311,10 +4351,7 @@ function bindResults(){
   onSelect:id=>{state.selected=id;$$('.result-card[data-result]').forEach(card=>card.classList.toggle('selected',card.dataset.result===id));},
   onInspect:id=>openDetail(id,{kind:'map',id}),onFavorite:id=>openFavorite(id,{kind:'favorite-map',id})
  });
- $$('[data-results-view]').forEach(button=>{
-  button.onclick=()=>setResultsView(button.dataset.resultsView,{reveal:true});
-  button.onkeydown=event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();setResultsView(event.key==='Home'?'shortlist':event.key==='End'?'map':state.view==='map'?'shortlist':'map',{focus:true,reveal:true});};
- });
+ bindResultsTabs();
  $('#copy-shortlist').onclick=async()=>{
   const status=$('#copy-status'),text=shortlistText(state.results,state.choice),copied=await copyShortlistText(text);
   if(!status.isConnected||$('#copy-status')!==status||state.stage!=='results')return;
@@ -4568,6 +4605,7 @@ installBridge({
 syncMotionControl();
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',syncMotionControl);
 startBookshopEffects();
+window.addEventListener('popstate',restoreResultsRoute);
 document.addEventListener('keydown',event=>{if(event.key!=='/'||event.ctrlKey||event.metaKey||event.altKey||event.defaultPrevented||event.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;if(state.stage==='select'&&!$('#search')?.disabled){event.preventDefault();focusCatalogueSearch();}});
 recorder.record('start');render();if(apiMode)connectApi();
 
