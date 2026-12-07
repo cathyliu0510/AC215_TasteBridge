@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DeskGalaxy,bookConnectionsHTML,galaxyFrame,galaxyLayout,galaxySelection,mapBookRole,neighboringBook,packMapCallouts} from '../src/a/desk-galaxy.mjs';
+import {DeskGalaxy,bookConnectionsHTML,galaxyEvidencePath,galaxyFrame,galaxyHighlight,galaxyHomeFrame,galaxyLayout,galaxySelection,mapBookRole,neighboringBook,packMapCallouts} from '../src/a/desk-galaxy.mjs';
 import {enableApiCatalogue,cacheApiBooks} from '../src/a/shared/catalog.mjs';
 
 test('coincident API books remain separately addressable without altering their coordinates',()=>{
@@ -165,4 +165,42 @@ test('selecting a new book cancels the previous framing before any repositioning
  });
  map.selectBook('new');
  assert.deepEqual(steps,['cancel','reposition']);
+});
+
+test('a dense sky fits every book on entry with a uniform camera, leaving source coordinates intact',()=>{
+ const points=new Map([['a',{x:224.9,y:189.8}],['b',{x:347.7,y:284.1}],['bridge',{x:340,y:212}]]);
+ const before=structuredClone(points),home=galaxyHomeFrame(points);
+ assert(home.zoom>2);
+ const fitted=[...points.values()].map(({x,y})=>({x:380+home.x+(x-380)*home.zoom,y:215+home.y+(y-215)*home.zoom}));
+ assert(fitted.every(({x,y})=>x>=70&&x<=690&&y>=60&&y<=370));
+ assert(fitted[1].x-fitted[0].x>320);
+ assert.deepEqual(points,before);
+});
+
+test('reader paths start and end at real points, including coincident points',()=>{
+ const a={x:3.25,y:4.25},b={x:7.25,y:8.5};
+ const one=galaxyEvidencePath(a,b,'a'),two=galaxyEvidencePath(a,b,'b');
+ for(const path of [one,two]){
+  assert(path.startsWith('M3.25,4.25 '));
+  assert(path.endsWith('7.25,8.5'));
+ }
+ assert.notEqual(one,two);
+ const same=['a','b'].map(reader=>galaxyEvidencePath(a,a,reader));
+ assert(same.every(path=>path.startsWith('M3.25,4.25 C')&&path.endsWith('3.25,4.25')));
+ assert.notEqual(...same);
+});
+
+test('pointer previews win over keyboard previews without replacing the selected book',()=>{
+ const positions=new Map([['selected',{}],['pointer',{}],['keyboard',{}]]);
+ assert.equal(galaxyHighlight('selected','pointer','keyboard',positions),'pointer');
+ assert.equal(galaxyHighlight('selected','missing','keyboard',positions),'keyboard');
+ assert.equal(galaxyHighlight('selected',null,null,positions),'selected');
+});
+
+test('a numbered callout avoids covering nearby favorite dots without moving any data point',()=>{
+ const points=[{id:'bridge',x:110,y:100}],obstacles=[{x:112,y:102},{x:136,y:107}];
+ const before=structuredClone({points,obstacles});
+ const chosen=packMapCallouts(points,{width:220,height:210,obstacles}).get('bridge');
+ assert(obstacles.every(point=>Math.hypot(point.x-chosen.x,point.y-chosen.y)>=23));
+ assert.deepEqual({points,obstacles},before);
 });

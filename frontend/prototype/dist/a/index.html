@@ -2960,6 +2960,8 @@ const { escape, svg, bookTile } = __modules["shared/ui.mjs"];
 const { bothWilling, voteLabel } = __modules["desk-decision.mjs"];
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+const MAX_ZOOM=6;
+const ORIGINAL_FRAME={zoom:1,x:0,y:0};
 const stableJitter=id=>[...id].reduce((sum,letter)=>sum+letter.charCodeAt(0),0);
 
 function galaxyLayout(a,b,results,galaxy=null){
@@ -2999,6 +3001,27 @@ function galaxyFrame(points,{width=760,height=430,padding=105,maxZoom=2.25}={}){
  return {zoom,x:clamp((width/2-cx)*zoom,-maxX,maxX),y:clamp((height/2-cy)*zoom,-maxY,maxY)};
 }
 
+// Fit the displayed books on entry, without stretching their data coordinates.
+function galaxyHomeFrame(positions){
+ return galaxyFrame([...positions.values()],{padding:76,maxZoom:2.85});
+}
+function galaxyEvidencePath(seed,point,reader){
+ const dx=point.x-seed.x,dy=point.y-seed.y,span=Math.hypot(dx,dy),side=reader==='a'?-1:1;
+ if(span<=.01){
+  const x=seed.x+side*12;
+  return `M${seed.x},${seed.y} C${x},${seed.y-8} ${x},${seed.y+8} ${point.x},${point.y}`;
+ }
+ const bend=side*Math.min(19,span*.24);
+ return `M${seed.x},${seed.y} Q${(seed.x+point.x)/2-dy/span*bend},${(seed.y+point.y)/2+dx/span*bend} ${point.x},${point.y}`;
+}
+function galaxyHighlight(selected,pointer,keyboard,positions){
+ return (positions.has(pointer)&&pointer)||(positions.has(keyboard)&&keyboard)||selected;
+}
+function boundedOffset(x,y,zoom){
+ const dx=380*(zoom-1),dy=215*(zoom-1);
+ return dx||dy?{x:clamp(x,-dx,dx),y:clamp(y,-dy,dy)}:{x:0,y:0};
+}
+
 // Geometry remains a view of the ranking vectors, never a second ranking.
 function neighboringBook(positions,id,direction){
  const origin=positions.get(id);if(!origin)return null;
@@ -3020,10 +3043,11 @@ function galaxySelection(ids,results,previous,selected,priorExternal){
 }
 // Only numbered annotations move. The dots and evidence paths remain at the
 // original projected coordinates, joined to a displaced badge by a leader.
-function packMapCallouts(points,{width,height,gap=40,padding=24}={}){
+function packMapCallouts(points,{width,height,gap=40,padding=24,obstacles=[]}={}){
  const placed=new Map(),angles=[0,-Math.PI/2,Math.PI/2,Math.PI,Math.PI/4,-Math.PI/4,Math.PI*3/4,-Math.PI*3/4];
  const fits=point=>point.x>=padding&&point.x<=width-padding&&point.y>=padding&&point.y<=height-padding&&
-  [...placed.values()].every(other=>Math.hypot(other.x-point.x,other.y-point.y)>=gap-.001);
+  [...placed.values()].every(other=>Math.hypot(other.x-point.x,other.y-point.y)>=gap-.001)&&
+  obstacles.every(other=>Math.hypot(other.x-point.x,other.y-point.y)>=23);
  for(const point of points){
   let chosen=fits(point)?{x:point.x,y:point.y}:null;
   for(let radius=8;!chosen&&radius<=160;radius+=8)for(const angle of angles){
@@ -3070,7 +3094,7 @@ function skyArtwork(){
 class DeskGalaxy{
  constructor(container,{onSelect=()=>{},onInspect=()=>{},onFavorite=()=>{}}={}){
   this.container=container;this.onSelect=onSelect;this.onInspect=onInspect;this.onFavorite=onFavorite;
-  this.zoom=1;this.offset={x:0,y:0};this.selected=null;this.focused=null;
+  this.zoom=1;this.offset={x:0,y:0};this.selected=null;this.pointerPreview=null;this.keyboardPreview=null;this.homeFrame=ORIGINAL_FRAME;
   this.lifecycle=new AbortController();
   this.prefix=`${container.id||'taste-map'}-galaxy`;
   container.classList.add('galaxy-workbench');
@@ -3078,7 +3102,7 @@ class DeskGalaxy{
   <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><div class="galaxy-canvas">
   ${skyArtwork()}
   <svg class="map-svg galaxy-svg" viewBox="0 0 760 430" role="group" aria-label="Book similarity map" aria-describedby="${this.prefix}-help"></svg><div class="galaxy-hover-title" role="tooltip" hidden></div>
-  <div class="galaxy-view-controls" role="group" aria-label="Map camera"><button data-zoom="out" aria-label="Zoom out">−</button><output class="galaxy-zoom-level" aria-label="Zoom level">100%</output><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="reset" class="galaxy-fit" aria-label="Reset map view">${svg('reset')}<span>Reset</span></button></div></div>
+  <div class="galaxy-view-controls" role="group" aria-label="Map camera"><button data-zoom="out" aria-label="Zoom out">−</button><output class="galaxy-zoom-level" aria-label="Zoom level">100%</output><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="reset" class="galaxy-fit" aria-label="Fit all books">${svg('reset')}<span>Fit all</span></button></div></div>
   <p class="galaxy-help" id="${this.prefix}-help">Nearby points represent similar books. Lines connect suggestions to the favorites named in their reasons.</p><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav>
   <div class="galaxy-selection-summary"></div><details class="galaxy-all-books"><summary>Explore reader favorites</summary><div class="galaxy-book-groups"></div></details>
   </div><aside class="galaxy-inspector" aria-label="Selected book"><div class="galaxy-inspector-body"></div></aside></section><span class="galaxy-status sr-only" role="status" aria-live="polite"></span>`;
@@ -3087,9 +3111,9 @@ class DeskGalaxy{
   const listen=(target,event,handler,options={})=>target.addEventListener(event,handler,{...options,signal:this.lifecycle.signal});
 
   container.querySelectorAll('[data-zoom]').forEach(button=>listen(button,'click',()=>{
-   if(button.dataset.zoom==='reset'){this.moveCamera({zoom:1,x:0,y:0});this.status.textContent='Map zoom 100%.';return;}
-   this.setZoom(this.zoom+(button.dataset.zoom==='in'?.25:-.25));
-   this.status.textContent=`Map zoom ${Math.round(this.zoom*100)}%.`;
+   if(button.dataset.zoom==='reset'){this.moveCamera(this.homeFrame);this.status.textContent='All books in view. Map zoom 100%.';return;}
+   this.setZoom(this.zoom+this.homeFrame.zoom*(button.dataset.zoom==='in'?.25:-.25));
+   this.status.textContent=`Map zoom ${this.zoomLabel()}.`;
   }));
   const rail=container.querySelector('.galaxy-shortlist');
   listen(rail,'pointerover',event=>{
@@ -3125,7 +3149,7 @@ class DeskGalaxy{
   listen(this.svg,'pointermove',event=>{
    if(!this.drag)return;
    const rect=this.svg.getBoundingClientRect(),scale=Math.max(.01,Math.min(rect.width/760,rect.height/430));
-   this.offset={x:clamp(this.drag.ox+(event.clientX-this.drag.x)/scale,-700,700),y:clamp(this.drag.oy+(event.clientY-this.drag.y)/scale,-380,380)};
+   this.offset=boundedOffset(this.drag.ox+(event.clientX-this.drag.x)/scale,this.drag.oy+(event.clientY-this.drag.y)/scale,this.zoom);
    this.transform();
   });
   const release=()=>{this.drag=null;this.svg.classList.remove('is-dragging');};
@@ -3139,7 +3163,7 @@ class DeskGalaxy{
   });
   listen(this.svg,'wheel',event=>{
    if(!event.ctrlKey&&!event.metaKey)return;
-   event.preventDefault();this.setZoom(this.zoom+(event.deltaY<0?.12:-.12));
+   event.preventDefault();this.setZoom(this.zoom+this.homeFrame.zoom*(event.deltaY<0?.12:-.12));
   },{passive:false});
   if(typeof ResizeObserver==='function'){
    this.resizeObserver=new ResizeObserver(()=>this.updateHitTargets());this.resizeObserver.observe(this.svg);
@@ -3148,17 +3172,21 @@ class DeskGalaxy{
  book(id){return this.resultLookup?.get(id)?.book||byId(id);}
  update(a,b,results,selected=null,galaxy=null,decision={}){
   const previous=this.selected;
-  this.stopCamera();this.hideHover();this.a=a;this.b=b;this.results=results;this.decision=decision;
+  this.stopCamera();this.pointerPreview=null;this.keyboardPreview=null;this.a=a;this.b=b;this.results=results;this.decision=decision;
   this.resultLookup=new Map(results.map((result,index)=>[result.book.id,{...result,index}]));
   const {ids,positions}=galaxyLayout(a,b,results,galaxy);this.positions=positions;
+  const geometry=JSON.stringify([...positions].sort(([a],[b])=>a.localeCompare(b)));
+  if(this.geometry!==geometry){
+   this.geometry=geometry;this.homeFrame=galaxyHomeFrame(positions);
+   this.zoom=this.homeFrame.zoom;this.offset={x:this.homeFrame.x,y:this.homeFrame.y};
+  }
   this.selected=galaxySelection(ids,results,previous,selected,this.externalSelected);
   this.externalSelected=selected;
   const evidencePaths=results.map(result=>['a','b'].map(reader=>{
    const point=positions.get(result.book.id),seed=positions.get(result.reasons[reader].seedId);
-   const bend=reader==='a'?-24:24,dx=point.x-seed.x,dy=point.y-seed.y,span=Math.hypot(dx,dy)||1;
-   return `<path class="evidence-line" data-result="${escape(result.book.id)}" data-seed="${escape(result.reasons[reader].seedId)}" data-reader="${reader}" d="M${seed.x},${seed.y} Q${(seed.x+point.x)/2-dy/span*bend},${(seed.y+point.y)/2+dx/span*bend} ${point.x},${point.y}" fill="none" stroke="var(--${reader})" opacity="0"/>`;
+   return `<path class="evidence-line" data-result="${escape(result.book.id)}" data-seed="${escape(result.reasons[reader].seedId)}" data-reader="${reader}" d="${galaxyEvidencePath(seed,point,reader)}" fill="none" stroke="var(--${reader})" opacity="0"/>`;
   }).join('')).join('');
-  const nodes=ids.map(id=>{
+  const nodes=[...ids.filter(id=>!this.resultLookup.has(id)),...ids.filter(id=>this.resultLookup.has(id))].map(id=>{
    const book=this.book(id),point=positions.get(id),role=mapBookRole(id,a,b,results),result=this.resultLookup.get(id);
    const color=result?'var(--gold)':role.reader==='b'?'var(--b)':'var(--a)';
    return `<g class="map-node ${result?'is-bridge':'is-favorite'}" data-id="${escape(id)}" data-reader="${role.reader||'bridge'}" data-selected="${id===this.selected}" data-hover="false" transform="translate(${point.x},${point.y})" tabindex="${id===this.selected?0:-1}" role="button" aria-label="Select ${escape(role.label.toLowerCase())}: ${escape(book.title)}" aria-pressed="${id===this.selected}"><title>${escape(book.title)}</title>${result?'<circle class="node-location" r="2.5" fill="var(--gold)"/><path class="node-leader" d="M0,0 L0,0" fill="none" stroke="var(--gold)"/>':''}<g class="node-badge"><circle class="node-hit" r="23" fill="transparent"/><circle class="node-halo" r="${result?21:13}" fill="${color}" fill-opacity=".13"/><circle class="node-core" r="${result?13:5}" fill="${result?'var(--surface)':color}" stroke="${color}"/>${role.reader==='both'?'<circle class="node-shared" r="8" fill="none" stroke="var(--b)"/>':''}<circle class="node-ring" r="22" fill="none" stroke="${color}" opacity="${id===this.selected?1:0}"/>${result?`<text class="node-number" dominant-baseline="central" text-anchor="middle" fill="var(--gold)">${result.index+1}</text>`:''}<text class="node-label" text-anchor="${point.x>580?'end':point.x<180?'start':'middle'}" fill="var(--ink)" opacity="${id===this.selected?1:0}">${escape(book.title.length>31?book.title.slice(0,28)+'…':book.title)}</text></g></g>`;
@@ -3181,16 +3209,16 @@ class DeskGalaxy{
    });
    node.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')this.showBook(this.pointerBook(event,id));});
    node.addEventListener('pointerleave',()=>this.hideHover());
-   node.addEventListener('focus',()=>this.showBook(id));node.addEventListener('blur',()=>this.hideHover());
+   node.addEventListener('focus',()=>this.showBook(id,'keyboard'));node.addEventListener('blur',()=>this.hideHover('keyboard'));
   });
-  this.renderNavigator();this.renderInspector();this.paintHighlight(this.selected);
+  this.renderNavigator();this.renderInspector();this.syncNavigator();this.refreshPreview();
  }
  node(id){return [...this.svg.querySelectorAll('.map-node')].find(node=>node.dataset.id===id);}
  selectBook(id,{fromInspector=false}={}){
   if(!this.positions?.has(id))return;
   this.stopCamera();
-  this.selected=id;this.focused=id;this.hideHover();this.ensureVisible(id);
-  this.paintHighlight(id);this.renderInspector();this.syncNavigator();
+  this.selected=id;this.pointerPreview=null;this.keyboardPreview=null;this.ensureVisible(id);
+  this.hideHover();this.renderInspector();this.syncNavigator();
   this.status.textContent=`Selected ${this.book(id).title}. ${mapBookRole(id,this.a,this.b,this.results).label}.`;
   if(fromInspector)this.inspector.querySelector('h3')?.focus({preventScroll:true});
   if(this.resultLookup.has(id)){this.externalSelected=id;this.onSelect(id);}
@@ -3224,11 +3252,22 @@ class DeskGalaxy{
    this.inspector.innerHTML=header+`<div class="galaxy-favorite-context"><h4>${references.length?`A reference for ${references.length} ${references.length===1?'recommendation':'recommendations'}`:'Your taste starts here'}</h4>${references.length?references.map(item=>`<button data-map-pick="${escape(item.book.id)}"><span>${this.resultLookup.get(item.book.id).index+1}</span>${escape(item.book.title)}</button>`).join(''):'<p>This favorite shapes your recommendations, even when it is not the direct reference in a reason.</p>'}</div><button class="secondary galaxy-inspect-action" data-map-inspect="${escape(id)}">Explore this favorite</button>`;
   }
  }
- showBook(id){
-  const book=this.book(id);if(!book)return;
-  this.focused=id;this.tooltip.textContent=book.title;this.tooltip.hidden=false;this.paintHighlight(id);
+ showBook(id,source='pointer'){
+  if(!this.positions.has(id))return;
+  this[source==='keyboard'?'keyboardPreview':'pointerPreview']=id;
+  this.refreshPreview();
  }
- hideHover(){if(this.tooltip)this.tooltip.hidden=true;if(this.positions)this.paintHighlight(this.selected);}
+ hideHover(source='pointer'){
+  this[source==='keyboard'?'keyboardPreview':'pointerPreview']=null;
+  this.refreshPreview();
+ }
+ refreshPreview(){
+  if(!this.positions)return;
+  const id=galaxyHighlight(this.selected,this.pointerPreview,this.keyboardPreview,this.positions);
+  const label=(this.pointerPreview||this.keyboardPreview)?this.book(id)?.title:null;
+  if(this.tooltip){this.tooltip.hidden=!label;this.tooltip.textContent=label||'';}
+  this.paintHighlight(id);
+ }
  pointerBook(event,fallback=null){
   if(!Number.isFinite(event?.clientX)||!Number.isFinite(event?.clientY)||!this.positions)return fallback;
   const matrix=this.group?.getScreenCTM();if(!matrix)return fallback;
@@ -3243,7 +3282,7 @@ class DeskGalaxy{
   if(!this.resultLookup)return;
   const isBridge=this.resultLookup.has(id),related=new Set([id]);
   const point=this.positions.get(id);
-  if(point&&this.canvas){this.canvas.style.setProperty('--light-x',`${clamp(point.x/7.6,18,82)}%`);this.canvas.style.setProperty('--light-y',`${clamp(point.y/4.3,18,82)}%`);}
+  if(point&&this.canvas){this.canvas.style.setProperty('--light-x',`${clamp((380+this.offset.x+(point.x-380)*this.zoom)/7.6,12,88)}%`);this.canvas.style.setProperty('--light-y',`${clamp((215+this.offset.y+(point.y-215)*this.zoom)/4.3,12,88)}%`);}
   this.svg.querySelectorAll('.evidence-line').forEach(path=>{
    const active=isBridge?path.dataset.result===id:path.dataset.seed===id;
    path.classList.toggle('is-active',active);path.setAttribute('opacity',active?'.8':'0');
@@ -3256,13 +3295,12 @@ class DeskGalaxy{
    node.querySelector('.node-label').setAttribute('opacity',active||selected?'1':'0');
    node.querySelector('.node-ring').setAttribute('opacity',active||selected?'1':'0');
   });
-  this.syncNavigator();
  }
  frameSelection(){
   const result=this.resultLookup.get(this.selected);
   if(!result)return;
   const points=[this.selected,result.reasons.a.seedId,result.reasons.b.seedId].map(id=>this.positions.get(id));
-  this.moveCamera(galaxyFrame(points));
+  this.moveCamera(galaxyFrame(points,{padding:94,maxZoom:Math.min(MAX_ZOOM,this.homeFrame.zoom*1.55)}));
   this.status.textContent=`Framing ${this.book(this.selected).title} and its two reference books.`;
  }
  stopCamera(){
@@ -3291,23 +3329,22 @@ class DeskGalaxy{
  }
  setZoom(next){
   this.stopCamera();
-  const value=clamp(next,1,3),point=this.positions?.get(this.selected)||{x:380,y:215};
-  this.offset.x=clamp(this.offset.x+(point.x-380)*(this.zoom-value),-700,700);
-  this.offset.y=clamp(this.offset.y+(point.y-215)*(this.zoom-value),-380,380);
+  const value=clamp(next,1,MAX_ZOOM),point=this.positions?.get(this.selected)||{x:380,y:215};
+  this.offset=boundedOffset(this.offset.x+(point.x-380)*(this.zoom-value),this.offset.y+(point.y-215)*(this.zoom-value),value);
   this.zoom=value;this.transform();
  }
  ensureVisible(id){
   if(this.zoom===1)return;
   const point=this.positions.get(id),x=380+this.offset.x+(point.x-380)*this.zoom,y=215+this.offset.y+(point.y-215)*this.zoom;
-  if(x<50||x>710)this.offset.x=clamp((380-point.x)*this.zoom,-700,700);
-  if(y<45||y>385)this.offset.y=clamp((215-point.y)*this.zoom,-380,380);
+  if(x<50||x>710||y<45||y>385)this.offset=boundedOffset(x<50||x>710?(380-point.x)*this.zoom:this.offset.x,y<45||y>385?(215-point.y)*this.zoom:this.offset.y,this.zoom);
   this.transform();
  }
+ zoomLabel(){return `${Math.round(this.zoom/(this.homeFrame?.zoom||1)*100)}%`;}
  transform(){
   this.paintCamera();
   this.updateHitTargets();
-  this.container.querySelector('.galaxy-zoom-level').textContent=`${Math.round(this.zoom*100)}%`;
-  this.container.querySelector('[data-zoom="in"]').disabled=this.zoom>=3;
+  this.container.querySelector('.galaxy-zoom-level').textContent=this.zoomLabel();
+  this.container.querySelector('[data-zoom="in"]').disabled=this.zoom>=MAX_ZOOM;
   this.container.querySelector('[data-zoom="out"]').disabled=this.zoom<=1;
  }
  updateHitTargets(){
@@ -3334,7 +3371,10 @@ class DeskGalaxy{
    return {id:result.book.id,x:matrix.a*point.x+matrix.c*point.y+matrix.e-rect.left,y:matrix.b*point.x+matrix.d*point.y+matrix.f-rect.top};
   });
   const visible=anchors.filter(point=>point.x>=24&&point.x<=rect.width-24&&point.y>=24&&point.y<=rect.height-24);
-  const callouts=packMapCallouts(visible,{width:rect.width,height:rect.height});
+  const obstacles=[...this.positions].filter(([id])=>!this.resultLookup.has(id)).map(([,point])=>({
+   x:matrix.a*point.x+matrix.c*point.y+matrix.e-rect.left,y:matrix.b*point.x+matrix.d*point.y+matrix.f-rect.top
+  }));
+  const callouts=packMapCallouts(visible,{width:rect.width,height:rect.height,obstacles});
   this.hitPositions=new Map(this.positions);
   for(const anchor of anchors){
    const callout=callouts.get(anchor.id)||anchor,dx=callout.x-anchor.x,dy=callout.y-anchor.y;
@@ -3349,7 +3389,7 @@ class DeskGalaxy{
  destroy(){this.stopCamera();this.lifecycle.abort();this.resizeObserver?.disconnect();}
 }
 
-return { "galaxyLayout": galaxyLayout, "galaxyFrame": galaxyFrame, "neighboringBook": neighboringBook, "mapBookRole": mapBookRole, "galaxySelection": galaxySelection, "packMapCallouts": packMapCallouts, "bookConnectionsHTML": bookConnectionsHTML, "DeskGalaxy": DeskGalaxy };
+return { "galaxyLayout": galaxyLayout, "galaxyFrame": galaxyFrame, "galaxyHomeFrame": galaxyHomeFrame, "galaxyEvidencePath": galaxyEvidencePath, "galaxyHighlight": galaxyHighlight, "neighboringBook": neighboringBook, "mapBookRole": mapBookRole, "galaxySelection": galaxySelection, "packMapCallouts": packMapCallouts, "bookConnectionsHTML": bookConnectionsHTML, "DeskGalaxy": DeskGalaxy };
 })();
 
 // Source: desk-ranking.mjs
