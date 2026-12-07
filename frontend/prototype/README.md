@@ -21,9 +21,11 @@ python3 -m http.server 4175 --bind 127.0.0.1 --directory dist
 
 Open http://127.0.0.1:4175/ for A, `/b/` for B, and `/project/` for the scope page.
 
-### Taste galaxy
+### Taste Galaxy
 
-Open **Taste galaxy** next to Shortlist. Each dot is a favorite; each numbered point is a recommendation. Pick a number to trace the two favorites cited in its reasons. **Frame these connections** zooms the map without moving the underlying data, and **Review & respond** opens the same turn-by-turn review as Shortlist. The map has keyboard controls, a title-based alternative, and honors both the system and app reduced-motion settings.
+After choosing five favorites per reader, find recommendations and open **Explore the Galaxy map** on **Shortlist**. Blue marks Reader A’s picks, coral marks Reader B’s picks, and numbered markers 1–5 are shared recommendations in rank order. Select a marker or its title to see the two reference favorites for that suggestion. **Frame these connections** zooms without changing the projected positions, and **Review & respond** opens the same decision flow as Shortlist. Keyboard navigation and the system and app reduced-motion settings are supported.
+
+The trained B2 export supplies 2D UMAP coordinates. The standalone and toy versions use their own sample coordinates. The [root README](../../README.md#how-recommendations-and-the-map-work) explains why distances on the plot do not determine rank. See the [Galaxy review](docs/galaxy-review-20261206.md) for the reproducible browser and API checks.
 
 ### Session recovery 20261105.1
 
