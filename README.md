@@ -12,7 +12,7 @@ Choose **five favorites per reader**, then select **Find our shared reads**. To 
 
 ### 2. Taste Galaxy
 
-On **Shortlist**, select **Explore the Galaxy map**. Blue marks Reader A’s five picks, coral marks Reader B’s five picks, and the gold markers numbered **1–5** show the five recommendations in rank order.
+On **Shortlist**, select **Explore the Galaxy map**. Blue marks Reader A’s five picks and coral marks Reader B’s. Other screens call them **Reader 1** and **Reader 2**. The gold markers numbered **1–5** show the five recommendations in rank order.
 
 Select a marker or its title. The side panel shows the recommendation and one reference book from each reader’s shelf. **Frame these connections** brings both references into view; **Review & respond** opens the decision flow for that book.
 
@@ -59,7 +59,7 @@ For the bundled 52-book toy catalogue, use `docker compose -f compose.integratio
 
 **Ranking.** For each candidate, the API computes cosine similarity to the two reader vectors. **Balance both readers** ranks by the lower of those two scores, so one very strong match cannot compensate for a weak one. **Highest average match** ranks by their mean. The API excludes books already on either shelf and returns the five highest-ranked candidates. For each suggestion, the explanation identifies the single favorite on each shelf with highest cosine similarity to that suggestion in the original 128-dimensional space. [Ranking code](src/backend/app/recommender.py) · [Explanation code](src/backend/app/explanations.py)
 
-**Projection.** [UMAP](https://arxiv.org/abs/1802.03426) projects the same learned book factors to 2D at export time using cosine distance, `n_neighbors=15`, `min_dist=0.1`, and seed 42. The released 5,000-book export uses UMAP; the exporter uses PCA as a fallback if UMAP cannot run. Nearby points give a rough visual cue. The interface scales the two axes to fit the panel, so screen distances are not a similarity measure. Blue and coral lines trace the two favorites named by the API; short leaders connect displaced rank badges to their projected points. The projection does not determine ranks or explanations. [Export code](src/evaluation/evaluation/export.py) · [Export metadata](docs/ms2/datapipeline/evidence/export-meta.json)
+**Projection.** [UMAP](https://arxiv.org/abs/1802.03426) projects the same learned book factors to 2D at export time using cosine distance, `n_neighbors=15`, `min_dist=0.1`, and seed 42. The released 5,000-book export uses UMAP; the exporter uses PCA as a fallback if UMAP cannot run. Nearby points give a rough visual cue. The interface scales the two axes to fit the panel, so screen distances are not a similarity measure. Blue and coral lines trace the two favorites named by the API. They need not be the nearest dots on the screen: the API chose them using the 128-dimensional vectors. Short leaders connect displaced rank badges to their projected points. The projection does not determine ranks or explanations. [Export code](src/evaluation/evaluation/export.py) · [Export metadata](docs/ms2/datapipeline/evidence/export-meta.json)
 
 ## Dataset
 
