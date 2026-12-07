@@ -425,3 +425,46 @@ html.reduce-motion[data-results-view=map] :is(.galaxy-masthead,.galaxy-sky,.gala
 
 html[data-results-view=map] .galaxy-inspector{padding-top:19px}
 html[data-results-view=map] .galaxy-book-heading{margin-bottom:16px}
+
+/* The five titles act like a chapter strip, above the screen they control. */
+html[data-results-view=map] .galaxy-map-column{padding:15px 20px 10px}
+html[data-results-view=map] .galaxy-masthead{padding:10px 23px 12px}
+html[data-results-view=map] .galaxy-masthead h1{font-size:clamp(38px,5vw,57px)}
+html[data-results-view=map] .galaxy-masthead>p{color:#e0dbcf;max-width:290px}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist{
+ grid-template-columns:repeat(5,minmax(0,1fr));margin:9px 0 0;padding:0;gap:0;
+ border:1px solid #4c5155;border-radius:7px;background:#19232c;isolation:isolate;
+}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button{
+ min-height:43px;min-width:0;align-items:center;gap:7px;padding:5px 9px;
+ border:0;border-right:1px solid #4c5155;border-radius:0;background:transparent;
+}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button:first-child{border-radius:6px 0 0 6px}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button:last-child{border:0;border-radius:0 6px 6px 0}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button:hover{background:#283842}
+html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button[aria-pressed=true]{box-shadow:inset 0 -2px #e8ce93;background:#342f32}
+html[data-results-view=map] .galaxy-nav-title{
+ min-width:0;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+html[data-results-view=map] .galaxy-canvas{
+ height:clamp(290px,42vh,550px);margin:9px 0 0;
+ background-image:radial-gradient(ellipse at 17% 75%,#223b49 0%,transparent 51%),
+ radial-gradient(ellipse at 73% 16%,#44354d91 0%,transparent 56%),
+ radial-gradient(ellipse at 75% 78%,#192f43 0%,transparent 59%),
+ linear-gradient(155deg,#15222f,#101521 56%,#141c2a);
+}
+html[data-results-view=map] .galaxy-inspector{background:#f1eee3}
+html[data-results-view=map] .galaxy-reference button{min-height:38px;font-size:clamp(18px,2vw,22px)}
+html[data-results-view=map] .galaxy-inspector-actions{margin-top:12px}
+html[data-results-view=map] .galaxy-inspector-actions .galaxy-focus-action>span{font-size:15px}
+@keyframes galaxy-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.galaxy-workbench .evidence-line.is-active{stroke-dasharray:1;animation:galaxy-trace 360ms cubic-bezier(.35,.12,.24,1) both}
+@media(max-width:760px){
+ html[data-results-view=map] .galaxy-map-column{padding:12px 11px 8px}
+ html[data-results-view=map] .galaxy-masthead{padding:14px 15px}
+ html[data-results-view=map] .galaxy-map-column .galaxy-shortlist{scrollbar-width:thin}
+ html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button{min-height:48px;flex-basis:126px}
+ html[data-results-view=map] .galaxy-canvas{height:252px}
+}
+@media(prefers-reduced-motion:reduce){.galaxy-workbench .evidence-line.is-active{animation:none}}
+html.reduce-motion .galaxy-workbench .evidence-line.is-active{animation:none}

@@ -141,12 +141,12 @@ export class DeskGalaxy{
   this.lifecycle=new AbortController();
   this.prefix=`${container.id||'taste-map'}-galaxy`;
   container.classList.add('galaxy-workbench');
-  container.innerHTML=`<header class="galaxy-masthead"><div><p>From your shelves</p><h1 id="galaxy-title" tabindex="-1">Taste galaxy</h1></div><p>Follow the thread from each reader’s shelf to a book worth sharing.</p></header>
-  <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><div class="galaxy-canvas">
+  container.innerHTML=`<header class="galaxy-masthead"><div><p>Two readers · one shortlist</p><h1 id="galaxy-title" tabindex="-1">Taste galaxy</h1></div><p>Pick a numbered book. Follow the lines back to each reader’s favorites.</p></header>
+  <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-canvas">
   ${skyArtwork()}
   <svg class="map-svg galaxy-svg" viewBox="0 0 760 430" role="group" aria-label="Book similarity map" aria-describedby="${this.prefix}-help"></svg><div class="galaxy-hover-title" role="tooltip" hidden></div>
   <div class="galaxy-view-controls" role="group" aria-label="Map camera"><button data-zoom="out" aria-label="Zoom out">−</button><output class="galaxy-zoom-level" aria-label="Zoom level">100%</output><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="reset" class="galaxy-fit" aria-label="Fit all books">${svg('reset')}<span>Fit all</span></button></div></div>
-  <p class="galaxy-help" id="${this.prefix}-help">Nearby points represent similar books. Lines connect suggestions to the favorites named in their reasons.</p><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav>
+  <p class="galaxy-help" id="${this.prefix}-help">Distance approximates book similarity. Each line leads to a favorite named in the recommendation.</p>
   <div class="galaxy-selection-summary"></div><details class="galaxy-all-books"><summary>Explore reader favorites</summary><div class="galaxy-book-groups"></div></details>
   </div><aside class="galaxy-inspector" aria-label="Selected book"><div class="galaxy-inspector-body"></div></aside></section><span class="galaxy-status sr-only" role="status" aria-live="polite"></span>`;
   this.canvas=container.querySelector('.galaxy-canvas');this.svg=container.querySelector('.galaxy-svg');this.tooltip=container.querySelector('.galaxy-hover-title');
@@ -227,7 +227,7 @@ export class DeskGalaxy{
   this.externalSelected=selected;
   const evidencePaths=results.map(result=>['a','b'].map(reader=>{
    const point=positions.get(result.book.id),seed=positions.get(result.reasons[reader].seedId);
-   return `<path class="evidence-line" data-result="${escape(result.book.id)}" data-seed="${escape(result.reasons[reader].seedId)}" data-reader="${reader}" d="${galaxyEvidencePath(seed,point,reader)}" fill="none" stroke="var(--${reader})" opacity="0"/>`;
+   return `<path class="evidence-line" data-result="${escape(result.book.id)}" data-seed="${escape(result.reasons[reader].seedId)}" data-reader="${reader}" d="${galaxyEvidencePath(seed,point,reader)}" pathLength="1" fill="none" stroke="var(--${reader})" opacity="0"/>`;
   }).join('')).join('');
   const nodes=[...ids.filter(id=>!this.resultLookup.has(id)),...ids.filter(id=>this.resultLookup.has(id))].map(id=>{
    const book=this.book(id),point=positions.get(id),role=mapBookRole(id,a,b,results),result=this.resultLookup.get(id);
@@ -268,7 +268,7 @@ export class DeskGalaxy{
  }
  renderNavigator(){
   const selected=this.resultLookup.has(this.selected)?this.selected:this.externalSelected||this.results[0]?.book.id;
-  this.container.querySelector('.galaxy-shortlist').innerHTML=this.results.map((result,index)=>`<button data-map-pick="${escape(result.book.id)}" aria-pressed="${selected===result.book.id}"><span class="galaxy-nav-rank">${index+1}</span><span>${escape(result.book.title)}</span></button>`).join('');
+  this.container.querySelector('.galaxy-shortlist').innerHTML=this.results.map((result,index)=>`<button data-map-pick="${escape(result.book.id)}" aria-pressed="${selected===result.book.id}" title="${escape(result.book.title)}"><span class="galaxy-nav-rank">${index+1}</span><span class="galaxy-nav-title">${escape(result.book.title)}</span></button>`).join('');
   const groups=[['a','Reader 1 favorites',this.a],['b','Reader 2 favorites',this.b]];
   this.container.querySelector('.galaxy-book-groups').innerHTML=groups.map(([reader,label,ids])=>`<section class="galaxy-title-group reader-${reader}"><h3>${label}</h3>${ids.map(id=>`<button data-map-pick="${escape(id)}" aria-pressed="${id===this.selected}"><i aria-hidden="true"></i><span>${escape(this.book(id).title)}</span>${this.a.includes(id)&&this.b.includes(id)?'<small>Both</small>':''}</button>`).join('')}</section>`).join('');
  }
@@ -283,7 +283,7 @@ export class DeskGalaxy{
   const result=this.resultLookup.get(id),role=mapBookRole(id,this.a,this.b,this.results);
   const summary=this.container?.querySelector('.galaxy-selection-summary');
   if(summary)summary.innerHTML=`<span><small>${escape(role.label)}</small><strong>${escape(book.title)}</strong></span><button data-map-show-selected>View selected book</button>`;
-  const header=`<div class="galaxy-book-heading"><div class="galaxy-inspector-cover" aria-hidden="true">${bookTile(book,{compact:true})}</div><div><p class="galaxy-book-role">${escape(role.label)}</p><h3 tabindex="-1">${escape(book.title)}</h3><p class="galaxy-book-author">${escape(book.author)}</p></div></div>`;
+  const header=`<div class="galaxy-book-heading"><div class="galaxy-inspector-cover" aria-hidden="true">${bookTile(book,{compact:true})}</div><div><p class="galaxy-book-role">${result?`Suggestion ${result.index+1} of ${this.results.length}`:escape(role.label)}</p><h3 tabindex="-1">${escape(book.title)}</h3><p class="galaxy-book-author">${escape(book.author)}</p></div></div>`;
   if(result){
    const {votes,ready,chosen}=connectionResponse(result,this.decision);
    const response=chosen?'Chosen together':ready?'Both interested':'';
@@ -292,7 +292,7 @@ export class DeskGalaxy{
    this.inspector.innerHTML=header+`${response?`<p class="galaxy-match-status">${response}</p>`:''}<div class="galaxy-reference-list">${trail}</div><div class="galaxy-inspector-actions"><button class="primary galaxy-inspect-action" data-map-inspect="${escape(id)}">${chosen?'Review shared pick':ready?'Review & choose':'Review & respond'}</button><button class="galaxy-focus-action" data-map-focus>Frame these connections <span aria-hidden="true">⌖</span></button></div>`;
   }else{
    const references=this.results.filter(item=>['a','b'].some(reader=>item.reasons[reader].seedId===id));
-   this.inspector.innerHTML=header+`<div class="galaxy-favorite-context"><h4>${references.length?`A reference for ${references.length} ${references.length===1?'recommendation':'recommendations'}`:'Your taste starts here'}</h4>${references.length?references.map(item=>`<button data-map-pick="${escape(item.book.id)}"><span>${this.resultLookup.get(item.book.id).index+1}</span>${escape(item.book.title)}</button>`).join(''):'<p>This favorite shapes your recommendations, even when it is not the direct reference in a reason.</p>'}</div><button class="secondary galaxy-inspect-action" data-map-inspect="${escape(id)}">Explore this favorite</button>`;
+   this.inspector.innerHTML=header+`<div class="galaxy-favorite-context"><h4>${references.length?'Connected suggestions':'No direct connection'}</h4>${references.length?references.map(item=>`<button data-map-pick="${escape(item.book.id)}"><span>${this.resultLookup.get(item.book.id).index+1}</span>${escape(item.book.title)}</button>`).join(''):'<p>This favorite shapes your recommendations, even when it is not the direct reference in a reason.</p>'}</div><button class="secondary galaxy-inspect-action" data-map-inspect="${escape(id)}">Explore this favorite</button>`;
   }
  }
  showBook(id,source='pointer'){
