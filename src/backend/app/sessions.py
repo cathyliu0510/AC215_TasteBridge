@@ -20,7 +20,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.recommend_service import recommend
 from app.schemas import BookId, RecommendRequest
 
-TOKEN = re.compile(r"^[A-Za-z0-9_-]{43}$")
+TOKEN = re.compile(r"^(?:[A-Za-z0-9_-]{43}|[A-Za-z0-9_-]{22})$")
+OWNER_TOKEN = r"^[A-Za-z0-9_-]{43}$"
 TTL = 7 * 24 * 60 * 60
 router = APIRouter(prefix="/sessions", tags=["sessions"])
 
@@ -31,14 +32,17 @@ def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def invitation_for(owner):
-    raw = hashlib.sha256(f"tastebridge:friend:v1:{owner}".encode()).digest()
+def invitation_for(owner, version=1):
+    raw = hashlib.sha256(f"tastebridge:friend:v{version}:{owner}".encode()).digest()
+    if version == 2:
+        raw = raw[:16]
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
 class Create(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    owner: str = Field(pattern=TOKEN.pattern)
+    owner: str = Field(pattern=OWNER_TOKEN)
+    invite_version: Literal[1, 2] = 1
 
 
 class Action(BaseModel):
@@ -91,41 +95,61 @@ class SessionStore:
     def sql(self, db, query, values=()):
         return db.execute(query if self.pg else query.replace("%s", "?"), values)
 
-    def create(self, owner, invite):
+    def create(self, owner, invite, invite_version=1):
         if owner == invite:
             raise HTTPException(422, "Use separate private links for each reader.")
-        expires = int(time.time()) + TTL
+        owner_key, invite_key = digest(owner), digest(invite)
         state = {"picks": [[], []], "ready": [False, False], "joined": [True, False],
-                 "revisions": [0, 0], "votes": [{}, {}], "result": None}
+                 "revisions": [0, 0], "votes": [{}, {}], "result": None, "invite_version": invite_version}
         with self.connection() as db:
-            # Retain anonymous capability hashes as tombstones: expired links
-            # must never regain access through a retried creation request.
-            claimed = self.sql(db, "SELECT owner FROM reading_capabilities WHERE token=%s", (digest(owner),)).fetchone()
-            if claimed and claimed[0] == digest(owner):
-                previous = self.sql(db, "SELECT expires FROM reading_sessions WHERE owner=%s", (digest(owner),)).fetchone()
-                if previous is None or previous[0] <= time.time():
-                    raise HTTPException(409, "This pair has expired. Start a new pair with new private links.")
-            self.sql(db, "DELETE FROM reading_sessions WHERE expires < %s", (int(time.time()),))
-            for token in (owner, invite):
-                self.sql(db, "INSERT INTO reading_capabilities VALUES (%s,%s) ON CONFLICT (token) DO NOTHING", (digest(token), digest(owner)))
-                assigned = self.sql(db, "SELECT owner FROM reading_capabilities WHERE token=%s", (digest(token),)).fetchone()[0]
-                if assigned != digest(owner):
+            # Reserving the globally unique capability serializes duplicate
+            # creates across replicas. Tombstones can never become new desks.
+            claimed = self.sql(db, "INSERT INTO reading_capabilities VALUES (%s,%s) "
+                               "ON CONFLICT (token) DO NOTHING RETURNING token", (owner_key, owner_key)).fetchone()
+            if claimed is None:
+                assigned = self.sql(db, "SELECT owner FROM reading_capabilities WHERE token=%s", (owner_key,)).fetchone()[0]
+                if assigned != owner_key:
                     raise HTTPException(409, "That private link already belongs to another pair. Start a new pair.")
-            self.sql(db, "INSERT INTO reading_sessions VALUES (%s,%s,%s,%s) "
-                     "ON CONFLICT (owner) DO NOTHING", (digest(owner), digest(invite), expires, json.dumps(state)))
-            row = self.sql(db, "SELECT invite FROM reading_sessions WHERE owner=%s", (digest(owner),)).fetchone()
-            if row[0] != digest(invite):
-                raise HTTPException(409, "Creation already completed with a different invitation.")
+                previous = self.sql(db, "SELECT invite,expires FROM reading_sessions WHERE owner=%s" +
+                                     (" FOR UPDATE" if self.pg else ""), (owner_key,)).fetchone()
+                if previous is None or previous[1] <= time.time():
+                    raise HTTPException(409, "This pair has expired. Start a new pair with new private links.")
+                if previous[0] != invite_key:
+                    raise HTTPException(409, "Creation already completed with a different invitation.")
+                # A replay must not clean up or insert: expiration could cross
+                # during those operations and reactivate the old capabilities.
+                return
+            self.sql(db, "DELETE FROM reading_sessions WHERE expires < %s", (int(time.time()),))
+            self.sql(db, "INSERT INTO reading_capabilities VALUES (%s,%s) ON CONFLICT (token) DO NOTHING", (invite_key, owner_key))
+            assigned = self.sql(db, "SELECT owner FROM reading_capabilities WHERE token=%s", (invite_key,)).fetchone()[0]
+            if assigned != owner_key:
+                raise HTTPException(409, "That private link already belongs to another pair. Start a new pair.")
+            self.sql(db, "INSERT INTO reading_sessions VALUES (%s,%s,%s,%s)",
+                     (owner_key, invite_key, int(time.time()) + TTL, json.dumps(state)))
 
     def access(self, token, artifacts, action=None):
         key = digest(token)
         with self.connection() as db:
             row = self.sql(db, "SELECT owner,invite,expires,body FROM reading_sessions "
-                           "WHERE owner=%s OR invite=%s" + (" FOR UPDATE" if self.pg else ""), (key, key)).fetchone()
-            if row is None or row[2] <= time.time():
-                raise HTTPException(404, "This private link is invalid or has expired. Ask your friend for a new invitation.")
+                           "WHERE owner=%s OR invite=%s OR owner=(SELECT owner FROM reading_capabilities WHERE token=%s)" + (" FOR UPDATE" if self.pg else ""), (key, key, key)).fetchone()
+            if row is None:
+                ended = self.sql(db, "SELECT token FROM reading_capabilities WHERE token=%s", (key,)).fetchone()
+                if ended:
+                    raise HTTPException(410, "This desk has expired. Ask your friend to start a new desk and send its invitation.")
+                raise HTTPException(404, "This link was not found. Open the complete link from your friend's message.")
+            if row[2] <= time.time():
+                raise HTTPException(410, "This desk has expired. Ask your friend to start a new desk and send its invitation.")
             role = 0 if row[0] == key else 1
             state = json.loads(row[3])
+            invitation = None
+            if role == 0:
+                # Also shorten invitations for existing v1 desks. Their original
+                # 43-character friend capability stays valid until expiration.
+                invitation = invitation_for(token, 2)
+                self.sql(db, "INSERT INTO reading_capabilities VALUES (%s,%s) ON CONFLICT (token) DO NOTHING", (digest(invitation), row[0]))
+                assigned = self.sql(db, "SELECT owner FROM reading_capabilities WHERE token=%s", (digest(invitation),)).fetchone()[0]
+                if assigned != row[0]:
+                    invitation = invitation_for(token, state.get("invite_version", 1))
             if action:
                 self.apply(state, role, action, artifacts)
                 self.sql(db, "UPDATE reading_sessions SET body=%s WHERE owner=%s", (json.dumps(state), row[0]))
@@ -134,20 +158,24 @@ class SessionStore:
                       if all(v.get(r["book"]["book_id"]) == "yes" for v in state["votes"])] if result else []
             complete = bool(result) and all(len(v) == len(result["recommendations"]) for v in state["votes"])
             choice = mutual[0] if complete and mutual else None
-            return {"role": role, "expires_at": row[2], "picks": state["picks"][role],
+            return {"role": role, "expires_at": row[2],
+                    "invitation": invitation,
+                    "invite_version": state.get("invite_version", 1), "picks": state["picks"][role],
                     "books": [artifacts.books[artifacts.index[i]].model_dump() for i in state["picks"][role]
                               if i in artifacts.index],
                     "revision": state["revisions"][role], "ready": state["ready"][role],
                     "friend": {"joined": state["joined"][1-role], "count": len(state["picks"][1-role]),
                                "ready": state["ready"][1-role], "votes": len(state["votes"][1-role])},
-                    "result": result, "votes": state["votes"][role], "mutual": mutual if complete else [],
+                    "result": result, "votes": state["votes"][role] if complete else {},
+                    "answered": list(state["votes"][role]), "mutual": mutual if complete else [],
                     "complete": complete,
                     "choice": choice}
 
     def apply(self, state, role, action, artifacts):
         if action.kind == "join":
-            state["joined"][role] = True
+            pass  # Opening a preview is not evidence that the friend started.
         elif action.kind == "picks":
+            state["joined"][role] = True
             if state["picks"][role] == action.picks:
                 return  # a repeated delivery is harmless, even after ready
             if state["ready"][role]:
@@ -196,7 +224,7 @@ def capability(authorization):
 @router.post("")
 def create(body: Create, request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
-    store(request).create(body.owner, invitation_for(body.owner))
+    store(request).create(body.owner, invitation_for(body.owner, body.invite_version), body.invite_version)
     return store(request).access(body.owner, request.app.state.artifacts)
 
 

@@ -32,6 +32,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Fail fast: an invalid artifact folder raises here and the server never starts.
         artifacts = load_artifacts(settings.artifact_dir)
+        app.state.require_shared_sessions = settings.require_shared_sessions
         app.state.artifacts = artifacts
         app.state.session_store = sessions.SessionStore(settings.session_database_url) if settings.session_database_url else None
         app.state.feedback_store = FeedbackStore(settings.feedback_path)

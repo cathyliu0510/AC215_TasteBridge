@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tb-remote-review
+labels:
+  - pairs: {tastebridge-review-owner: tastebridge-remote-review}
+    includeSelectors: false
+resources:
+  - ../../manifests
+  - postgres.yaml
+patches:
+  - target: {kind: Service, name: frontend}
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: ClusterIP
+  - target: {kind: HorizontalPodAutoscaler}
+    patch: |-
+      $patch: delete
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: unused
+  - target: {kind: Deployment, name: backend}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests: {cpu: 50m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+images:
+  - name: backend
+    newName: tastebridge-remote-backend
+    newTag: review
+  - name: frontend
+    newName: tastebridge-remote-frontend
+    newTag: review

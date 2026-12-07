@@ -40,7 +40,7 @@ On **Shortlist**, click **Explore the Galaxy map** or the **Galaxy map** tab. [T
 
 ## Remote readers
 
-Choose **Start together** on the connected homepage. Separate private links let readers pick, return, and vote at different times. The launcher enables local persistence; multiple backend replicas need a shared PostgreSQL database. See the [setup and user guide](../../docs/remote-readers.md).
+Choose **Start together** on the connected homepage. A compact `/join#…` invitation lets a friend pick, return, and vote at a different time; the creator keeps a separate `/mine#…` return link. Answers are drafts until **Save answer**. The launcher enables local persistence; multiple backend replicas need a shared PostgreSQL database. See the [setup and user guide](../../docs/remote-readers.md).
 
 ## Session recovery
 

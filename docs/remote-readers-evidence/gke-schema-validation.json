@@ -1,0 +1,52 @@
+{
+  "scope": "Offline pre-deployment render; actual public GKE controller and networking require an authorized target.",
+  "checked_at_utc": "2026-12-07T17:03:17.969240+00:00",
+  "kubectl_version": "v1.37.3",
+  "kustomize_version": "v5.8.1",
+  "example_inputs": {
+    "PUBLIC_ORIGIN": "https://read.example.org",
+    "GKE_STATIC_IP_NAME": "desk-ip",
+    "BACKEND_IMAGE": "registry.example.org/tastebridge/backend@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "FRONTEND_IMAGE": "registry.example.org/tastebridge/frontend@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "schemas": [
+    {
+      "manifest_sha256": "2a04342ee0e50e80f5de3d50071aa54d692435ef0f29adba791ddf58f30ba103",
+      "kubernetes": "v1.35.0",
+      "managed_certificate_revision": "24e17a0d19873e4154673c0c4d70216f903ed86a",
+      "gke_crd_catalog_revision": "b47880ea17febcd167ee477066b2dee882a5c37a",
+      "validated": [
+        "Service/backend",
+        "Service/frontend",
+        "Deployment/backend",
+        "Deployment/frontend",
+        "HorizontalPodAutoscaler/backend",
+        "HorizontalPodAutoscaler/frontend",
+        "BackendConfig/tastebridge-frontend",
+        "ManagedCertificate/tastebridge",
+        "FrontendConfig/tastebridge-https",
+        "Ingress/tastebridge"
+      ]
+    },
+    {
+      "manifest_sha256": "2a04342ee0e50e80f5de3d50071aa54d692435ef0f29adba791ddf58f30ba103",
+      "kubernetes": "v1.37.0",
+      "managed_certificate_revision": "24e17a0d19873e4154673c0c4d70216f903ed86a",
+      "gke_crd_catalog_revision": "b47880ea17febcd167ee477066b2dee882a5c37a",
+      "validated": [
+        "Service/backend",
+        "Service/frontend",
+        "Deployment/backend",
+        "Deployment/frontend",
+        "HorizontalPodAutoscaler/backend",
+        "HorizontalPodAutoscaler/frontend",
+        "BackendConfig/tastebridge-frontend",
+        "ManagedCertificate/tastebridge",
+        "FrontendConfig/tastebridge-https",
+        "Ingress/tastebridge"
+      ]
+    }
+  ],
+  "focused_test_command": "uv run --frozen --project src/backend pytest -q tools/tests/test_kubernetes_deployment.py",
+  "focused_test_result": "11 passed, 21 subtests passed in 3.65s"
+}

@@ -24,7 +24,7 @@ export GIT_COMMIT
 export MSYS_NO_PATHCONV := 1
 export MSYS2_ARG_CONV_EXCL := *
 
-.PHONY: pipeline sample data demo evaluate tune-hybrid train serve app test dvc-push clean-processed ci ci-lint ci-backend ci-frontend ci-smoke
+.PHONY: pipeline sample data demo evaluate tune-hybrid train serve app test dvc-push clean-processed ci ci-lint ci-backend ci-frontend ci-kubernetes ci-smoke
 
 # The compose service `pipeline` waits for embed and train (which wait for preprocess,
 # which waits for ingest), then evaluates; see docker-compose.yml.
@@ -83,15 +83,16 @@ test:
 	cd src/evaluation && uv run pytest -q
 
 # MS4 app checks: fixture only, no training, cloud access, or Docker required.
-# Node 24, Python 3.12 and uv must be available. See docs/ms4/testing.md.
+# Node 24, Python 3.12, uv and kubectl/Kustomize must be available. See docs/ms4/testing.md.
 ci:
 	$(MAKE) ci-lint
 	$(MAKE) ci-backend
 	$(MAKE) ci-frontend
+	$(MAKE) ci-kubernetes
 	$(MAKE) ci-smoke
 
 ci-lint:
-	uv tool run --from ruff==0.14.5 ruff check src/backend/app src/backend/tests tools/ci_smoke.py
+	uv tool run --from ruff==0.14.5 ruff check src/backend/app src/backend/tests tools/ci_smoke.py tools/kubernetes_sandbox.py deploy/kubernetes/render.py deploy/kubernetes/verify.py deploy/kubernetes/check_schemas.py tools/tests/test_kubernetes_deployment.py
 
 ci-backend:
 	mkdir -p .integration-runtime/ci
@@ -104,6 +105,10 @@ ci-frontend:
 	cd frontend/prototype && node scripts/build-prototype.mjs
 	cd frontend/prototype && node scripts/verify-release.mjs
 	cd frontend/prototype && node --test tools/verify-*.mjs
+
+# Offline renderer and preflight tests; never contacts a cluster or cloud service.
+ci-kubernetes:
+	uv run --frozen --project src/backend pytest -q tools/tests/test_kubernetes_deployment.py
 
 # Run after ci-backend and ci-frontend (or use make ci for the complete sequence).
 ci-smoke:

@@ -1,17 +1,17 @@
 /Library/Developer/CommandLineTools/usr/bin/make ci-lint
-uv tool run --from ruff==0.14.5 ruff check src/backend/app src/backend/tests tools/ci_smoke.py
+uv tool run --from ruff==0.14.5 ruff check src/backend/app src/backend/tests tools/ci_smoke.py tools/kubernetes_sandbox.py deploy/kubernetes/render.py deploy/kubernetes/verify.py deploy/kubernetes/check_schemas.py tools/tests/test_kubernetes_deployment.py
 INFO add_decision: Id::<PubGrubPackage>(0) @ 0a0.dev0 without checking dependencies    
 INFO add_decision: Id::<PubGrubPackage>(1) @ 0.14.5 without checking dependencies    
 All checks passed!
 /Library/Developer/CommandLineTools/usr/bin/make ci-backend
 mkdir -p .integration-runtime/ci
 uv sync --frozen --project src/backend
-Checked 33 packages in 5ms
+Checked 33 packages in 8ms
 cd src/backend && uv run --frozen pytest -q --cov=app --cov-report=term-missing \
 		--cov-report=xml:../../.integration-runtime/ci/coverage.xml \
 		--junitxml=../../.integration-runtime/ci/backend-junit.xml
-........................................................................ [ 54%]
-.............................................................            [100%]
+........................................................................ [ 51%]
+...................................................................      [100%]
 ================================ tests coverage ================================
 _______________ coverage: platform darwin, python 3.12.2-final-0 _______________
 
@@ -19,26 +19,26 @@ Name                       Stmts   Miss  Cover   Missing
 --------------------------------------------------------
 app/__init__.py                0      0   100%
 app/artifacts.py             116      3    97%   97, 106, 175
-app/config.py                 22      0   100%
+app/config.py                 26      1    96%   34
 app/dependencies.py            7      0   100%
 app/explanations.py           22      0   100%
 app/feedback.py               18      0   100%
-app/main.py                   49      0   100%
+app/main.py                   50      0   100%
 app/recommend_service.py      32      0   100%
 app/recommender.py            30      0   100%
 app/routers/__init__.py        0      0   100%
 app/routers/books.py          18      0   100%
 app/routers/feedback.py       23      0   100%
-app/routers/health.py          9      0   100%
+app/routers/health.py         19      3    84%   27-29
 app/routers/recommend.py      13      0   100%
 app/schemas.py                88      0   100%
 app/search.py                 43      0   100%
-app/sessions.py              159      8    95%   68-71, 96, 118, 165, 169
+app/sessions.py              178     10    94%   72-75, 100, 118, 126, 152, 193, 197
 --------------------------------------------------------
-TOTAL                        649     11    98%
+TOTAL                        683     17    98%
 Coverage XML written to file ../../.integration-runtime/ci/coverage.xml
-Required test coverage of 50.0% reached. Total coverage: 98.31%
-133 passed in 1.77s
+Required test coverage of 50.0% reached. Total coverage: 97.51%
+139 passed in 2.36s
 /Library/Developer/CommandLineTools/usr/bin/make ci-frontend
 cd frontend/prototype && node scripts/build-prototype.mjs
 Built A, B, and the project scope page from editable source.
@@ -48,171 +48,176 @@ dist/a/index.html: inline JavaScript, metadata, and hosted navigation verified
 dist/b/index.html: inline JavaScript, metadata, and hosted navigation verified
 dist/project/index.html: inline JavaScript, metadata, and hosted navigation verified
 cd frontend/prototype && node --test tools/verify-*.mjs
-✔ maps optional canonical artifact fingerprints in health and recommendations without inventing identity (2.697375ms)
-✔ rejects malformed, uppercase, truncated and structured artifact fingerprints (0.678666ms)
-✔ sends exactly five opaque IDs, supports overlap between readers, and normalizes aggregation (0.878333ms)
-✔ rejects incomplete picks, duplicate picks, oversized IDs and unknown modes (0.511875ms)
-✔ maps separate reasons, shelf evidence, top shelves and server coordinates without changing scores or input (0.214ms)
-✔ accepts fewer than five recommendations and an empty shortlist (0.299958ms)
-✔ rejects a reason pointing to the other reader and shelves absent from the recommendation (0.227291ms)
-✔ rejects seed recommendations, duplicate results, wrong aggregation and malformed scores (0.5915ms)
-✔ rejects missing seed points and mismatched positions instead of drawing a misleading galaxy (0.306ms)
-✔ handles absent years/covers and does not allow executable cover URLs (0.163458ms)
-✔ feedback keeps the returned model version and excludes individual votes and personal fields (0.121625ms)
-✔ explicit feedback sends the validated recommendation fingerprint and omits it for legacy responses (0.246708ms)
-✔ search URL-encodes input and preserves API IDs without sending cookies (0.18975ms)
-✔ POST recommend uses the correct contract and never puts reading lists in the URL (0.099375ms)
-✔ reports all unknown IDs from 404 responses and structured 422 validation failures (0.180041ms)
-✔ reports 503 without retrying append-only feedback (0.434084ms)
-✔ rejects malformed JSON and unexpected successful responses (0.440667ms)
-✔ reports network failure (0.104666ms)
-✔ keeps the native browser fetch receiver when the function is supplied as a dependency (0.372875ms)
-✔ service outages do not describe search or health failures as feedback failures (0.109458ms)
-✔ cancels a slow request on timeout (12.132958ms)
-✔ caller cancellation stays an AbortError so superseded searches can be ignored (0.579708ms)
-✔ reader handoff cancels an in-flight search and keeps the next reader idle after its late response (3.762708ms)
-✔ reader handoff clears old search errors and prevents a queued search from starting (18.249792ms)
-✔ a late response cannot replace a newer search even when its transport ignores abort (0.561458ms)
-✔ changing favorites cancels an outstanding recommendation (0.110542ms)
-✔ API metadata uses opaque IDs and a later search summary preserves full evidence (0.148042ms)
-✔ the API galaxy applies only viewport scaling and works without browser vectors (0.217667ms)
-✔ shared favorites draw one star and inconsistent coordinates are rejected (0.115458ms)
-✔ API books render safely without years/covers or fixture cover requests (0.165458ms)
-✔ negative scores stay signed and partial shortlists can be shared (0.164875ms)
-✔ opaque IDs named __proto__ remain ordinary per-book votes (0.118209ms)
-✔ showcase seeds require the exact serving identity and are distinct from the fixture (0.0745ms)
-✔ failed showcase metadata preserves shelves and lets a retry use the recommendation path (1.334333ms)
-✔ the welcome has one start action, discloses fixtures and stays compact for returning readers (0.520792ms)
-✔ explanatory artwork is bounded, accessible and self-contained rather than model evidence (0.166042ms)
-✔ the process diagram names both inputs and output without inventing books or model results (0.212041ms)
-✔ the results echo uses only returned books in their ranked order and adds no competing controls (0.992459ms)
-✔ scroll paint is coalesced, clamped and removable, without reading or writing content visibility (0.490625ms)
-✔ slash shortcut reaches selection search without stealing typing or dialog keys (1.731083ms)
-✔ mobile shortlist follows the desktop ready and pending state (0.965541ms)
-✔ mobile navigation closes before delegating to an already active shortlist (0.565917ms)
-✔ verified catalogue entry is opt-in, names both shelves and explains loading or retry (0.339292ms)
-✔ public entry offers its own 23-book example and manual selection above the shelves (2.069125ms)
-✔ coincident API books remain separately addressable without altering their coordinates (1.936041ms)
-✔ map roles distinguish ranked recommendations, separate favorites and shared favorites (0.264791ms)
-✔ directional map navigation prefers a nearby book along the intended direction (0.286541ms)
-✔ a favorite stays selected through a vote refresh but explicit result changes take priority (0.220083ms)
-✔ map selection shows context without opening a dialog or claiming a joint choice (0.514792ms)
-✔ only an inspector link moves focus to the replacement heading (0.319667ms)
-✔ numbered annotations separate dense phone clusters while the source points stay exact (2.551833ms)
-✔ map inspector escapes API titles, authors and reason references (1.445417ms)
-✔ named connections use each returned reference and themes without turning projection coordinates into claims (0.287125ms)
-✔ connections expose missing shared themes and escape untrusted API text (0.142209ms)
-✔ connection responses distinguish interest from an explicit shared choice and revoke stale confirmation (0.153542ms)
-✔ camera framing preserves source data and keeps the linked books visible (0.146292ms)
-✔ camera framing is immediate for a visitor who sets reduced motion (0.111625ms)
-✔ selecting a new book cancels the previous framing before any repositioning (0.0795ms)
-✔ a dense sky fits every book on entry with a uniform camera, leaving source coordinates intact (0.090334ms)
-✔ reader paths start and end at real points, including coincident points (0.095459ms)
-✔ pointer previews win over keyboard previews without replacing the selected book (0.039625ms)
-✔ a numbered callout avoids covering nearby favorite dots without moving any data point (0.095875ms)
-✔ SIGINT during API readiness aborts startup promptly without opening the frontend (121.9915ms)
-✔ a backend terminated by a signal aborts readiness promptly and reports failure (166.370583ms)
-✔ a backend exit after startup closes the frontend and fails the launcher (237.342417ms)
-✔ shutdown during a pending frontend listen closes it without reporting a connected app (77.079875ms)
-✔ the actual standalone entry bundles the comparison stylesheet and controls (15.027209ms)
-✔ review progress counts only current books and valid independent responses (0.502375ms)
-✔ comparison is bounded, supports removal when full, and rejects unavailable books (0.129666ms)
-✔ reranked or removed books cannot survive comparison reconciliation (0.050875ms)
-✔ opaque prototype-like book IDs remain ordinary books and never inherit responses (0.063875ms)
-✔ comparison cannot choose from one interested reader, and explicit confirmation can be revoked (0.42375ms)
-✔ comparison-rendered content escapes opaque IDs, book metadata and reasons (0.141959ms)
-✔ review summary exposes actual response counts and filter state (0.092542ms)
-✔ a choice made from comparison uses the existing fingerprint-bound session contract (0.837875ms)
-✔ phone comparison keeps the active book and its two attributed responses (0.392584ms)
-✔ retains every response for surviving candidates and counts removed reader responses (1.653416ms)
-✔ keeps an explicitly confirmed choice with two Interested responses after reordering (0.209625ms)
-✔ revokes a retained choice unless both readers remain Interested (0.327625ms)
-✔ drops an absent confirmed book without choosing another mutually Interested book (0.335916ms)
-✔ two retained Interested responses never create a new joint confirmation (0.158667ms)
-✔ falls back to the first new candidate when the selected book disappears (0.32575ms)
-✔ preserves decide-later unless a valid confirmed choice remains (0.316334ms)
-✔ empty results clear candidates and selection while retaining decide-later (0.208375ms)
-✔ copies vote containers and the ranking array without changing seeds or unrelated state (0.392417ms)
-✔ the first response always hands the same book to the other reader (2.742625ms)
-✔ two interests offer confirmation and a change of mind can restore the actual shared choice (0.369375ms)
-✔ a pass in either order skips completed books and never wraps past the last card (0.147ms)
-✔ uncertainty can stay open and a repeated response cannot replace its Undo (0.066792ms)
-✔ Undo respects the independently chosen book and any later explicit decision (0.091917ms)
-✔ refresh only restores an Undo matching both the current response and locked export (0.556541ms)
-✔ the card attributes real tags to each seed and exposes a textual result when there is no shared tag (12.406042ms)
-✔ a drag votes in the released direction, excludes controls, and cancels on vertical movement or capture loss (1.451917ms)
-✔ reduced motion retains both directional inputs without moving the card or emitting trails (0.609042ms)
-✔ handoff leans to the vote and returns while a completed pass exits at its own edge (0.54475ms)
-✔ same-origin API relay preserves IDs, JSON and backend validation without forwarding browser cookies (34.638583ms)
-✔ an unavailable API returns a recoverable JSON error (4.995208ms)
-✔ static serving defaults to connected A and never exposes files outside the built routes (10.388625ms)
-✔ frontend health has a namespaced external route and retains the internal startup probe (4.078042ms)
-✔ session relay forwards role capabilities in headers and blocks unlisted routes (7.993417ms)
-✔ refresh retains sent or uncertain delivery for the exact model, without payloads or another send (1.393875ms)
-✔ delivery restoration rejects malformed status, duplicate or non-candidate IDs (0.170875ms)
-✔ legacy sessions remain readable and removed candidates do not restore delivery (0.204666ms)
-✔ stores only bounded selection and decision fields, never query, catalogue data or feedback (0.119334ms)
-✔ restores an explicit choice only for surviving candidates with both readers Interested (0.161375ms)
-✔ two Interested responses alone never restore an unconfirmed joint choice (0.06525ms)
-✔ changed seeds, ranking or API model discard stale opinions and shared choice (0.291541ms)
-✔ the same model label with different artifact bytes never restores opinions or a joint choice (0.189542ms)
-✔ older sessions and responses without a fingerprint keep favorites but cannot verify opinions (0.458541ms)
-✔ malformed, oversized and unknown-schema saved sessions cannot enter application state (0.551541ms)
-✔ expires after 24 idle hours and rejects future timestamps (0.269167ms)
-✔ missing static catalogue books preserve other favorites and discard saved decisions (0.194875ms)
-✔ explicit URL shelves take priority even when empty, and do not read saved data (0.14275ms)
-✔ static and API sessions use separate keys and reject the opposite saved scope (0.364958ms)
-✔ damaged or expired storage is removed and unsupported storage never crashes (0.473541ms)
-✔ Start over removes this scope without changing another mode session (0.226708ms)
-✔ opaque __proto__ candidate IDs stay ordinary stored votes without prototype pollution (0.186167ms)
-✔ actual static page boot recovers both shelves and a completed mutual choice after refresh (11.561791ms)
-✔ actual API page boot keeps recovery pending and never overwrites it before model validation (0.843917ms)
-✔ actual API recovery uses the recommendation label and fingerprint, including absence, ahead of health (3.448333ms)
-✔ a changed response fingerprint also clears an existing in-page choice with an unchanged label (0.393375ms)
-✔ actual Start over cancels requests, clears URL shelves and saved choice, and resets readers (1.20225ms)
-✔ actual linked page takes URL shelves first and consumes them so later refresh can recover edits (0.802875ms)
-✔ static title/author search tolerates accents, combining marks, apostrophes and dashes (1.744167ms)
-✔ the real explicit feedback handler uses the current recommendation identity and sends once (0.770208ms)
-✔ a fresh checkout can use bundled samples without DVC access or writing runtime files (5.457625ms)
-✔ missing uv and unsupported Node are actionable failures (1.281458ms)
-✔ missing backend source fails instead of claiming the app can start (2.065459ms)
-✔ backend override follows the launcher precedence and repository-relative paths (2.793542ms)
-✔ port checks reject equal, out-of-range, nonnumeric and fractional values (2.87975ms)
-✔ custom artifacts use backend-relative paths and cloud URLs cannot pass as local folders (4.538458ms)
-✔ CLI options reject incomplete or unknown arguments (0.457458ms)
-✔ connected launcher rejects bad input before building or creating runtime files (293.099791ms)
-✔ preflight and launcher resolve the same bounded ports and backend configuration (1.295375ms)
-✔ standalone preview ignores ambient HOST while Docker explicitly binds to its network interface (0.948917ms)
-✔ the connected UI distinguishes trained synthetic data from the fixed fixture and other exports (1.628375ms)
-✔ connection, recommendation and pick loading each lock reader navigation while keeping cancellation available (2.600917ms)
-✔ clearing an API search cancels a late result, restores the catalogue and keeps both shelves (1.939875ms)
-✔ an idle render keeps intentionally unavailable actions disabled and restores editable search (0.776208ms)
-✔ reader switching is guarded during hydration, recommendation and connection, including calls outside disabled buttons (0.805375ms)
-✔ editing an empty shelf slot selects its reader and reveals search without losing the other shelf (0.455958ms)
-✔ editing the already active reader also closes a phone shelf and reveals search (0.341375ms)
-✔ leaving results cancels requests and restores the top of selection while same-stage editing preserves position (0.969709ms)
-✔ browsing a different book resets dialog position and does not carry the previous evidence disclosure (0.569875ms)
-✔ responding to the same book preserves dialog position and an expanded evidence disclosure (0.295709ms)
-✔ an empty recommendation response from map view reveals the shortlist recovery message and selects its tab (0.757542ms)
-✔ closing a book removed by a review filter ignores hidden map evidence and returns to review (0.333375ms)
-✔ Keep looking and closing a reviewed choice restore focus to the current visible results view (0.7565ms)
-✔ empty shelf slots expose five named actions for the correct reader (0.189125ms)
-✔ shortlist cards escape opaque IDs and all metadata while preserving signed model scores (0.279583ms)
-✔ an initial or one-sided response does not push an empty decision banner ahead of the books (0.406125ms)
-✔ closing Galaxy details restores the actual visible opener or a visible title (0.335125ms)
-✔ selected shelf rows have a separate labeled remove button and preserve pick order (0.349041ms)
-✔ Galaxy navigation never binds the root theme marker and a current-tab click does not reset the camera (1.11175ms)
-✔ Back and Forward restore the results view without losing votes or adding a history entry (0.541791ms)
-✔ results tabs receive unmodified navigation keys only, and disabled maps cannot take focus (0.680875ms)
-✔ pending rerank renders previous Galaxy topology but blocks interactions (0.669167ms)
-ℹ tests 157
+✔ maps optional canonical artifact fingerprints in health and recommendations without inventing identity (3.611125ms)
+✔ rejects malformed, uppercase, truncated and structured artifact fingerprints (2.908708ms)
+✔ sends exactly five opaque IDs, supports overlap between readers, and normalizes aggregation (1.097541ms)
+✔ rejects incomplete picks, duplicate picks, oversized IDs and unknown modes (0.120542ms)
+✔ maps separate reasons, shelf evidence, top shelves and server coordinates without changing scores or input (0.22ms)
+✔ accepts fewer than five recommendations and an empty shortlist (0.896541ms)
+✔ rejects a reason pointing to the other reader and shelves absent from the recommendation (2.2175ms)
+✔ rejects seed recommendations, duplicate results, wrong aggregation and malformed scores (0.185208ms)
+✔ rejects missing seed points and mismatched positions instead of drawing a misleading galaxy (0.109334ms)
+✔ handles absent years/covers and does not allow executable cover URLs (0.14225ms)
+✔ feedback keeps the returned model version and excludes individual votes and personal fields (0.119291ms)
+✔ explicit feedback sends the validated recommendation fingerprint and omits it for legacy responses (1.105958ms)
+✔ search URL-encodes input and preserves API IDs without sending cookies (0.618084ms)
+✔ POST recommend uses the correct contract and never puts reading lists in the URL (0.532834ms)
+✔ reports all unknown IDs from 404 responses and structured 422 validation failures (0.433583ms)
+✔ reports 503 without retrying append-only feedback (0.320458ms)
+✔ rejects malformed JSON and unexpected successful responses (0.5675ms)
+✔ reports network failure (0.234375ms)
+✔ keeps the native browser fetch receiver when the function is supplied as a dependency (0.125791ms)
+✔ service outages do not describe search or health failures as feedback failures (0.118083ms)
+✔ cancels a slow request on timeout (10.764041ms)
+✔ caller cancellation stays an AbortError so superseded searches can be ignored (1.0365ms)
+✔ reader handoff cancels an in-flight search and keeps the next reader idle after its late response (7.498333ms)
+✔ reader handoff clears old search errors and prevents a queued search from starting (22.444625ms)
+✔ a late response cannot replace a newer search even when its transport ignores abort (0.5545ms)
+✔ changing favorites cancels an outstanding recommendation (0.448625ms)
+✔ API metadata uses opaque IDs and a later search summary preserves full evidence (0.341125ms)
+✔ the API galaxy applies only viewport scaling and works without browser vectors (0.480583ms)
+✔ shared favorites draw one star and inconsistent coordinates are rejected (0.162ms)
+✔ API books render safely without years/covers or fixture cover requests (0.272833ms)
+✔ negative scores stay signed and partial shortlists can be shared (0.675833ms)
+✔ opaque IDs named __proto__ remain ordinary per-book votes (0.369584ms)
+✔ showcase seeds require the exact serving identity and are distinct from the fixture (0.194708ms)
+✔ failed showcase metadata preserves shelves and lets a retry use the recommendation path (1.298541ms)
+✔ the welcome has one start action, discloses fixtures and stays compact for returning readers (0.7555ms)
+✔ explanatory artwork is bounded, accessible and self-contained rather than model evidence (0.131917ms)
+✔ the process diagram names both inputs and output without inventing books or model results (0.087042ms)
+✔ the results echo uses only returned books in their ranked order and adds no competing controls (0.437ms)
+✔ scroll paint is coalesced, clamped and removable, without reading or writing content visibility (0.178292ms)
+✔ slash shortcut reaches selection search without stealing typing or dialog keys (2.3075ms)
+✔ mobile shortlist follows the desktop ready and pending state (0.758125ms)
+✔ mobile navigation closes before delegating to an already active shortlist (1.170042ms)
+✔ verified catalogue entry is opt-in, names both shelves and explains loading or retry (0.398083ms)
+✔ public entry offers its own 23-book example and manual selection above the shelves (1.619917ms)
+✔ coincident API books remain separately addressable without altering their coordinates (2.499125ms)
+✔ map roles distinguish ranked recommendations, separate favorites and shared favorites (0.150833ms)
+✔ directional map navigation prefers a nearby book along the intended direction (0.154667ms)
+✔ a favorite stays selected through a vote refresh but explicit result changes take priority (0.131333ms)
+✔ map selection shows context without opening a dialog or claiming a joint choice (0.254708ms)
+✔ only an inspector link moves focus to the replacement heading (0.14775ms)
+✔ numbered annotations separate dense phone clusters while the source points stay exact (0.601708ms)
+✔ map inspector escapes API titles, authors and reason references (2.089625ms)
+✔ named connections use each returned reference and themes without turning projection coordinates into claims (0.299833ms)
+✔ connections expose missing shared themes and escape untrusted API text (0.16725ms)
+✔ connection responses distinguish interest from an explicit shared choice and revoke stale confirmation (1.648375ms)
+✔ camera framing preserves source data and keeps the linked books visible (0.419041ms)
+✔ camera framing is immediate for a visitor who sets reduced motion (0.295375ms)
+✔ selecting a new book cancels the previous framing before any repositioning (0.457208ms)
+✔ a dense sky fits every book on entry with a uniform camera, leaving source coordinates intact (0.386958ms)
+✔ reader paths start and end at real points, including coincident points (0.342ms)
+✔ pointer previews win over keyboard previews without replacing the selected book (0.874333ms)
+✔ a numbered callout avoids covering nearby favorite dots without moving any data point (0.262041ms)
+✔ SIGINT during API readiness aborts startup promptly without opening the frontend (146.572083ms)
+✔ a backend terminated by a signal aborts readiness promptly and reports failure (178.51525ms)
+✔ a backend exit after startup closes the frontend and fails the launcher (247.684667ms)
+✔ shutdown during a pending frontend listen closes it without reporting a connected app (72.016292ms)
+✔ the actual standalone entry bundles the comparison stylesheet and controls (22.837083ms)
+✔ review progress counts only current books and valid independent responses (1.048708ms)
+✔ comparison is bounded, supports removal when full, and rejects unavailable books (0.35675ms)
+✔ reranked or removed books cannot survive comparison reconciliation (0.072709ms)
+✔ opaque prototype-like book IDs remain ordinary books and never inherit responses (0.080834ms)
+✔ comparison cannot choose from one interested reader, and explicit confirmation can be revoked (0.829666ms)
+✔ comparison-rendered content escapes opaque IDs, book metadata and reasons (0.447375ms)
+✔ review summary exposes actual response counts and filter state (0.768417ms)
+✔ a choice made from comparison uses the existing fingerprint-bound session contract (2.220791ms)
+✔ phone comparison keeps the active book and its two attributed responses (0.821459ms)
+✔ retains every response for surviving candidates and counts removed reader responses (9.040208ms)
+✔ keeps an explicitly confirmed choice with two Interested responses after reordering (0.125459ms)
+✔ revokes a retained choice unless both readers remain Interested (0.285292ms)
+✔ drops an absent confirmed book without choosing another mutually Interested book (1.084458ms)
+✔ two retained Interested responses never create a new joint confirmation (0.243791ms)
+✔ falls back to the first new candidate when the selected book disappears (0.735167ms)
+✔ preserves decide-later unless a valid confirmed choice remains (0.217833ms)
+✔ empty results clear candidates and selection while retaining decide-later (0.072959ms)
+✔ copies vote containers and the ranking array without changing seeds or unrelated state (0.151042ms)
+✔ the first response always hands the same book to the other reader (1.785416ms)
+✔ two interests offer confirmation and a change of mind can restore the actual shared choice (0.37075ms)
+✔ a pass in either order skips completed books and never wraps past the last card (0.209791ms)
+✔ uncertainty can stay open and a repeated response cannot replace its Undo (0.175833ms)
+✔ Undo respects the independently chosen book and any later explicit decision (0.116292ms)
+✔ refresh only restores an Undo matching both the current response and locked export (1.327792ms)
+✔ the card attributes real tags to each seed and exposes a textual result when there is no shared tag (12.5525ms)
+✔ a drag votes in the released direction, excludes controls, and cancels on vertical movement or capture loss (1.493042ms)
+✔ reduced motion retains both directional inputs without moving the card or emitting trails (0.5865ms)
+✔ handoff leans to the vote and returns while a completed pass exits at its own edge (0.226291ms)
+✔ same-origin API relay preserves IDs, JSON and backend validation without forwarding browser cookies (47.102541ms)
+✔ an unavailable API returns a recoverable JSON error (4.733834ms)
+✔ static serving defaults to connected A and never exposes files outside the built routes (25.568834ms)
+✔ frontend health has a namespaced external route and retains the internal startup probe (2.897584ms)
+✔ session relay forwards role capabilities in headers and blocks unlisted routes (4.892083ms)
+✔ production shared desks require GFE HTTPS while probes and same-device remain available (5.385666ms)
+✔ refresh retains sent or uncertain delivery for the exact model, without payloads or another send (2.904083ms)
+✔ delivery restoration rejects malformed status, duplicate or non-candidate IDs (0.186083ms)
+✔ legacy sessions remain readable and removed candidates do not restore delivery (1.136709ms)
+✔ stores only bounded selection and decision fields, never query, catalogue data or feedback (0.34975ms)
+✔ restores an explicit choice only for surviving candidates with both readers Interested (0.381458ms)
+✔ two Interested responses alone never restore an unconfirmed joint choice (0.253208ms)
+✔ changed seeds, ranking or API model discard stale opinions and shared choice (0.204791ms)
+✔ the same model label with different artifact bytes never restores opinions or a joint choice (0.070792ms)
+✔ older sessions and responses without a fingerprint keep favorites but cannot verify opinions (0.152333ms)
+✔ malformed, oversized and unknown-schema saved sessions cannot enter application state (0.355125ms)
+✔ expires after 24 idle hours and rejects future timestamps (0.093083ms)
+✔ missing static catalogue books preserve other favorites and discard saved decisions (0.075041ms)
+✔ explicit URL shelves take priority even when empty, and do not read saved data (0.185708ms)
+✔ static and API sessions use separate keys and reject the opposite saved scope (0.324625ms)
+✔ damaged or expired storage is removed and unsupported storage never crashes (0.2225ms)
+✔ Start over removes this scope without changing another mode session (0.077ms)
+✔ opaque __proto__ candidate IDs stay ordinary stored votes without prototype pollution (0.073166ms)
+✔ actual static page boot recovers both shelves and a completed mutual choice after refresh (13.611042ms)
+✔ actual API page boot keeps recovery pending and never overwrites it before model validation (1.122333ms)
+✔ actual API recovery uses the recommendation label and fingerprint, including absence, ahead of health (5.613792ms)
+✔ a changed response fingerprint also clears an existing in-page choice with an unchanged label (0.63625ms)
+✔ actual Start over cancels requests, clears URL shelves and saved choice, and resets readers (1.031125ms)
+✔ actual linked page takes URL shelves first and consumes them so later refresh can recover edits (0.4625ms)
+✔ static title/author search tolerates accents, combining marks, apostrophes and dashes (0.986458ms)
+✔ the real explicit feedback handler uses the current recommendation identity and sends once (0.465208ms)
+✔ a fresh checkout can use bundled samples without DVC access or writing runtime files (3.778125ms)
+✔ missing uv and unsupported Node are actionable failures (1.511ms)
+✔ missing backend source fails instead of claiming the app can start (2.385375ms)
+✔ backend override follows the launcher precedence and repository-relative paths (4.077ms)
+✔ port checks reject equal, out-of-range, nonnumeric and fractional values (4.36175ms)
+✔ custom artifacts use backend-relative paths and cloud URLs cannot pass as local folders (4.12475ms)
+✔ CLI options reject incomplete or unknown arguments (0.348084ms)
+✔ connected launcher rejects bad input before building or creating runtime files (330.3175ms)
+✔ preflight and launcher resolve the same bounded ports and backend configuration (1.451208ms)
+✔ standalone preview ignores ambient HOST while Docker explicitly binds to its network interface (1.016083ms)
+✔ the connected UI distinguishes trained synthetic data from the fixed fixture and other exports (1.643375ms)
+✔ connection, recommendation and pick loading each lock reader navigation while keeping cancellation available (3.182584ms)
+✔ clearing an API search cancels a late result, restores the catalogue and keeps both shelves (0.986167ms)
+✔ an idle render keeps intentionally unavailable actions disabled and restores editable search (0.640542ms)
+✔ reader switching is guarded during hydration, recommendation and connection, including calls outside disabled buttons (0.836375ms)
+✔ editing an empty shelf slot selects its reader and reveals search without losing the other shelf (0.370708ms)
+✔ editing the already active reader also closes a phone shelf and reveals search (0.256208ms)
+✔ leaving results cancels requests and restores the top of selection while same-stage editing preserves position (0.539709ms)
+✔ browsing a different book resets dialog position and does not carry the previous evidence disclosure (0.378791ms)
+✔ responding to the same book preserves dialog position and an expanded evidence disclosure (1.259ms)
+✔ an empty recommendation response from map view reveals the shortlist recovery message and selects its tab (1.365041ms)
+✔ closing a book removed by a review filter ignores hidden map evidence and returns to review (0.482667ms)
+✔ Keep looking and closing a reviewed choice restore focus to the current visible results view (0.679167ms)
+✔ empty shelf slots expose five named actions for the correct reader (0.172792ms)
+✔ shortlist cards escape opaque IDs and all metadata while preserving signed model scores (0.282041ms)
+✔ an initial or one-sided response does not push an empty decision banner ahead of the books (0.481625ms)
+✔ closing Galaxy details restores the actual visible opener or a visible title (0.324875ms)
+✔ selected shelf rows have a separate labeled remove button and preserve pick order (0.085375ms)
+✔ Galaxy navigation never binds the root theme marker and a current-tab click does not reset the camera (0.618ms)
+✔ Back and Forward restore the results view without losing votes or adding a history entry (0.3365ms)
+✔ results tabs receive unmodified navigation keys only, and disabled maps cannot take focus (0.87325ms)
+✔ pending rerank renders previous Galaxy topology but blocks interactions (1.221958ms)
+ℹ tests 158
 ℹ suites 0
-ℹ pass 157
+ℹ pass 158
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 656.412666
+ℹ duration_ms 733.140458
+/Library/Developer/CommandLineTools/usr/bin/make ci-kubernetes
+uv run --frozen --project src/backend pytest -q tools/tests/test_kubernetes_deployment.py
+...........                                         [100%]
+11 passed, 21 subtests passed in 3.71s
 /Library/Developer/CommandLineTools/usr/bin/make ci-smoke
 uv run --frozen --project src/backend python -m tools.ci_smoke
 PASS: 52-book toy-fixture HTTP smoke; real API + frontend relay; search, details, both ranking modes, full shelves, reasons, identity and feedback

@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "model": "b2-als-gr-317756d1a1ad",
+  "artifactFingerprint": "cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164",
+  "frontendRelease": "95b07e390b64963b8967dba57981009b962ad1e61bdd234aea45c070ba4b54a6",
+  "numBooks": 5000,
+  "database": "PostgreSQL",
+  "replicaHits": [
+    62,
+    61
+  ],
+  "kubernetes": null,
+  "checks": [
+    "Copy invite copies the full compact link; same-browser invitation guard and per-tab roles preserve the owner’s desk",
+    "Private owner return link reconstructs the same invitation from fresh browser storage; skip link preserves role",
+    "Public homepage → Start together → private invitation → separate mobile Reader B",
+    "Clipboard denial has a selectable manual fallback; a friend-progress refresh preserves focus and selection",
+    "A delayed older poll cannot overwrite a newer saved selection",
+    "Reader A saves five and leaves; Reader B starts later; refresh retains partial picks",
+    "Offline readiness shows recoverable failure, keeps saved picks, and succeeds after reconnect",
+    "Alternating backend replicas + replica restart retain progress and return identical shared shortlist",
+    "Independent votes produce same highest-ranked mutual yes; final result survives refresh; no mobile horizontal overflow",
+    "Duplicate invitation resumes Reader B; malformed and unknown invitations show recovery without losing the remembered pair",
+    "Bare /join reports a missing invitation without creating/resuming the wrong desk; legacy 43-character URLs still join",
+    "A second fragment invitation switches desks; Back restores the prior role and saves new picks to that desk",
+    "Incoming links scrub before offline joins; pending credentials survive reload; tab roles do not inherit another desk’s pending-create flag",
+    "Uncertain creation resumes after reload; polling clears recovered connection errors; new desks clear old copied/private-link state",
+    "Existing same-device verified example, both reader votes and explicit shared choice work through current UI"
+  ],
+  "browserErrors": []
+}

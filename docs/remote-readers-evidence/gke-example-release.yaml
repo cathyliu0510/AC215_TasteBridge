@@ -1,0 +1,286 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: tastebridge
+  name: backend
+  namespace: tastebridge
+spec:
+  ports:
+  - name: http
+    port: 9000
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: backend
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    cloud.google.com/backend-config: '{"default":"tastebridge-frontend"}'
+    cloud.google.com/neg: '{"ingress":true}'
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: tastebridge
+  name: frontend
+  namespace: tastebridge
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: frontend
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: tastebridge
+  name: backend
+  namespace: tastebridge
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: backend
+        app.kubernetes.io/part-of: tastebridge
+    spec:
+      containers:
+      - env:
+        - name: PORT
+          value: "9000"
+        - name: ARTIFACT_DIR
+          value: /artifacts/current
+        - name: SESSION_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: url
+              name: tastebridge-session-database
+        - name: REQUIRE_SHARED_SESSIONS
+          value: "1"
+        - name: FEEDBACK_PATH
+          value: /dev/stdout
+        image: registry.example.org/tastebridge/backend@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 20
+        name: backend
+        ports:
+        - containerPort: 9000
+          name: http
+        readinessProbe:
+          failureThreshold: 2
+          httpGet:
+            path: /ready
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 6
+        resources:
+          limits:
+            cpu: 500m
+            memory: 1Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsUser: 1000
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /var/run/tastebridge/postgres
+          name: database-ca
+          readOnly: true
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - name: database-ca
+        secret:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          optional: true
+          secretName: tastebridge-session-database
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: tastebridge
+  name: frontend
+  namespace: tastebridge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: frontend
+        app.kubernetes.io/part-of: tastebridge
+    spec:
+      containers:
+      - env:
+        - name: TASTEBRIDGE_HOST
+          value: 0.0.0.0
+        - name: PORT
+          value: "8080"
+        - name: API_BASE_URL
+          value: http://backend:9000
+        - name: REQUIRE_HTTPS
+          value: "1"
+        image: registry.example.org/tastebridge/frontend@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 20
+        name: frontend
+        ports:
+        - containerPort: 8080
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsUser: 1000
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: tastebridge
+  name: backend
+  namespace: tastebridge
+spec:
+  maxReplicas: 3
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 2
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: backend
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: tastebridge
+  name: frontend
+  namespace: tastebridge
+spec:
+  maxReplicas: 3
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 1
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: frontend
+---
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: tastebridge-frontend
+  namespace: tastebridge
+spec:
+  healthCheck:
+    port: 8080
+    requestPath: /healthz
+    type: HTTP
+---
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: tastebridge
+  namespace: tastebridge
+spec:
+  domains:
+  - read.example.org
+---
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: tastebridge-https
+  namespace: tastebridge
+spec:
+  redirectToHttps:
+    enabled: true
+    responseCodeName: MOVED_PERMANENTLY_DEFAULT
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: gce
+    kubernetes.io/ingress.global-static-ip-name: desk-ip
+    networking.gke.io/managed-certificates: tastebridge
+    networking.gke.io/v1beta1.FrontendConfig: tastebridge-https
+  name: tastebridge
+  namespace: tastebridge
+spec:
+  rules:
+  - host: read.example.org
+    http:
+      paths:
+      - backend:
+          service:
+            name: frontend
+            port:
+              number: 80
+        path: /
+        pathType: Prefix

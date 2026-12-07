@@ -16,7 +16,7 @@ import {matchesBookSearch} from './desk-search.mjs';
 import {reviewProgress,visibleReviews,toggleComparison,reconcileComparison,pairReviewHTML,comparisonTrayHTML,comparisonHTML} from './desk-pair-review.mjs';
 
 document.documentElement.dataset.embedded=String(window.parent!==window);
-const apiMode=new URLSearchParams(location.search).get('api')==='1';
+const apiMode=['/s','/join','/mine'].includes(location.pathname)||new URLSearchParams(location.search).get('api')==='1';
 if(apiMode)enableApiCatalogue();
 const api=apiMode&&/^https?:$/.test(location.protocol)?new ApiDesk(new URL('/api',location.href).href):null;
 const apiConnection={pending:apiMode,health:null,error:''};
@@ -87,7 +87,7 @@ function startOver(){
 
 function header(){
  const ready=state.a.length===5&&state.b.length===5;
- return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="./?v=20261201.1&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation">${apiMode?'<a href="/a/?api=1&amp;remote=1">Start together</a>':''}<button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation">${apiMode?'<a href="/a/?api=1&amp;remote=1">Start together</a>':''}<button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
+ return `<a class="skip-link" href="#main-content">Skip to book selection and results</a><header class="site-header"><a class="brand" href="./?v=20261201.1&api=${apiMode?1:0}" aria-label="TasteBridge home">${shopBrand}</a><nav class="site-nav" aria-label="Main navigation">${apiMode?'<a href="/s">Start together</a>':''}<button id="nav-select" class="${state.stage==='select'?'active':''}" ${state.stage==='select'?'aria-current="page"':''}>Pick books</button><button id="nav-results" class="${state.stage==='results'?'active':''}" ${state.stage==='results'?'aria-current="page"':''}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav><details class="mobile-navigation"><summary aria-label="Open navigation">${svg('menu')}<span>Menu</span></summary><nav aria-label="Mobile navigation">${apiMode?'<a href="/s">Start together</a>':''}<button data-shop-action="pick">Pick books</button><button data-shop-action="results" ${ready?'':'disabled'}>Our shortlist</button><button data-shop-action="how">How it works</button><a class="project-link" href="/project/">The project</a></nav></details><span class="reading-progress" aria-hidden="true"></span></header>`;
 }
 function footer(){return `<footer class="footer-line"><span>${apiMode?`Connected demo · ${apiConnection.health?.numBooks??'…'} books${apiConnection.health?.modelVersion?.startsWith('b2-als-synthetic-')?' · Synthetic training data':apiConnection.health?.modelVersion==='sample-shelf-toy-v1'?' · Sample model':''}`:`Frontend prototype · ${CATALOG.length} sample books`}</span><div class="footer-actions"><button id="motion-toggle" class="quiet" aria-pressed="${motionPreference()}">Reduce motion: ${motionPreference()?'on':'off'}</button><a class="project-link" href="/project/">About the project</a><a id="other-version" class="other-version" href="../b/?v=20261201.1&${apiMode?'':seedQuery(state.a,state.b,state.mode)}">Compare version B</a>${apiMode?'<a href="./?api=0">Use offline demo</a>':''}</div></footer>`;}
 function connectionHTML(){
@@ -767,7 +767,7 @@ installBridge({
 syncMotionControl();
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',syncMotionControl);
 startBookshopEffects();
-window.addEventListener('popstate',restoreResultsRoute);
+if(!['/s','/join','/mine'].includes(location.pathname)&&new URLSearchParams(location.search).get('remote')!=='1')window.addEventListener('popstate',restoreResultsRoute);
 document.addEventListener('keydown',event=>{if(event.key!=='/'||event.ctrlKey||event.metaKey||event.altKey||event.defaultPrevented||event.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;if(state.stage==='select'&&!$('#search')?.disabled){event.preventDefault();focusCatalogueSearch();}});
-if(new URLSearchParams(location.search).get('remote')==='1')startRemote();
+if(['/s','/join','/mine'].includes(location.pathname)||new URLSearchParams(location.search).get('remote')==='1')startRemote();
 else{recorder.record('start');render();if(apiMode)connectApi();}
