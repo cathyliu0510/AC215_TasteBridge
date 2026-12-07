@@ -248,13 +248,20 @@ test('an initial or one-sided response does not push an empty decision banner ah
  context.state.choice=null;context.state.deferred=true;assert.match(context.decisionHTML(),/Keep looking/);
 });
 
-test('closing connection details prefers the visible relation action to a collapsed projection node',()=>{
- const action={id:'relation-action'},nav={id:'title-navigation'},node={id:'collapsed-node'},container={};
- const context={$:()=>container,findData:attribute=>({'data-map-inspect':action,'data-map-pick':nav,'data-id':node}[attribute])};
+test('closing Galaxy details restores the actual visible opener or a visible title',()=>{
+ const target=(id,visible=true)=>({id,getClientRects:()=>visible?[{}]:[]});
+ const primary=target('inspector-action'),compact=target('summary-action'),hiddenCompact=target('hidden-summary',false);
+ const nav=target('title-navigation'),node=target('collapsed-node',false),summary={},inspector={};
+ const container={querySelector:selector=>selector==='.galaxy-selection-summary'?summary:inspector};
+ const context={$:()=>container,findData:(attribute,id,area)=>{
+  if(attribute==='data-map-inspect')return area===inspector?primary:compact;
+  return attribute==='data-map-pick'?nav:node;
+ }};
  runInNewContext(handlers('function mapNode(','function restoreDetailFocus('),context);
- assert.strictEqual(context.mapNode('book'),action);
- context.findData=attribute=>attribute==='data-map-pick'?nav:attribute==='data-id'?node:null;
- assert.strictEqual(context.mapNode('book'),nav);
+ assert.strictEqual(context.mapNode('book'),primary);
+ assert.strictEqual(context.mapNode('book','summary'),compact);
+ context.findData=(attribute,id,area)=>attribute==='data-map-pick'?nav:area===summary?hiddenCompact:node;
+ assert.strictEqual(context.mapNode('book','summary'),nav);
 });
 
 // The selected title is content; only the labeled remove control is an action.

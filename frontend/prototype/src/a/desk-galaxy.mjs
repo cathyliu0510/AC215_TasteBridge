@@ -142,12 +142,12 @@ export class DeskGalaxy{
   this.prefix=`${container.id||'taste-map'}-galaxy`;
   container.classList.add('galaxy-workbench');
   container.innerHTML=`<header class="galaxy-masthead"><div><p>Two readers · one shortlist</p><h1 id="galaxy-title" tabindex="-1">Taste galaxy</h1></div><p>Pick a numbered book. Follow the lines back to each reader’s favorites.</p></header>
-  <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-canvas">
+  <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-selection-summary"></div><div class="galaxy-canvas">
   ${skyArtwork()}
   <svg class="map-svg galaxy-svg" viewBox="0 0 760 430" role="group" aria-label="Book similarity map" aria-describedby="${this.prefix}-help"></svg><div class="galaxy-hover-title" role="tooltip" hidden></div>
   <div class="galaxy-view-controls" role="group" aria-label="Map camera"><button data-zoom="out" aria-label="Zoom out">−</button><output class="galaxy-zoom-level" aria-label="Zoom level">100%</output><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="reset" class="galaxy-fit" aria-label="Fit all books">${svg('reset')}<span>Fit all</span></button></div></div>
   <p class="galaxy-help" id="${this.prefix}-help">Distance approximates book similarity. Each line leads to a favorite named in the recommendation.</p>
-  <div class="galaxy-selection-summary"></div><details class="galaxy-all-books"><summary>Explore reader favorites</summary><div class="galaxy-book-groups"></div></details>
+  <details class="galaxy-all-books"><summary>Explore reader favorites</summary><div class="galaxy-book-groups"></div></details>
   </div><aside class="galaxy-inspector" aria-label="Selected book"><div class="galaxy-inspector-body"></div></aside></section><span class="galaxy-status sr-only" role="status" aria-live="polite"></span>`;
   this.canvas=container.querySelector('.galaxy-canvas');this.svg=container.querySelector('.galaxy-svg');this.tooltip=container.querySelector('.galaxy-hover-title');
   this.inspector=container.querySelector('.galaxy-inspector-body');this.status=container.querySelector('.galaxy-status');
@@ -174,12 +174,15 @@ export class DeskGalaxy{
    if(frame){this.frameSelection();return;}
    const showSelected=event.target.closest('[data-map-show-selected]');
    if(showSelected){
-    this.inspector.querySelector('h3')?.focus({preventScroll:true});
+    const heading=this.inspector.querySelector('h3');
     const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||this.container.ownerDocument.documentElement.classList.contains('reduce-motion');
-    this.inspector.parentElement.scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'});return;
+    this.inspector.parentElement.scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});heading?.focus({preventScroll:true});return;
    }
    const inspect=event.target.closest('[data-map-inspect]');
-   if(inspect){const id=inspect.dataset.mapInspect;this.resultLookup.has(id)?this.onInspect(id):this.onFavorite(id);}
+   if(inspect){
+    const id=inspect.dataset.mapInspect,source=inspect.closest('.galaxy-selection-summary')?'summary':'inspector';
+    this.resultLookup.has(id)?this.onInspect(id,source):this.onFavorite(id,source);
+   }
   });
   listen(this.svg,'pointerdown',event=>{
    // Keep one-finger page scrolling native. Panning is a mouse operation;
@@ -199,15 +202,11 @@ export class DeskGalaxy{
   listen(this.svg,'pointerup',release);listen(this.svg,'pointercancel',release);listen(this.svg,'lostpointercapture',release);
   listen(this.svg,'pointerleave',()=>this.hideHover());
   listen(this.svg,'keydown',event=>{
-   if(['+','=','-','0','Home'].includes(event.key)){
+   if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&['+','=','-','0','Home'].includes(event.key)){
     event.preventDefault();const action=event.key==='-'?'out':['0','Home'].includes(event.key)?'reset':'in';
     container.querySelector(`[data-zoom="${action}"]`).click();
    }
   });
-  listen(this.svg,'wheel',event=>{
-   if(!event.ctrlKey&&!event.metaKey)return;
-   event.preventDefault();this.setZoom(this.zoom+this.homeFrame.zoom*(event.deltaY<0?.12:-.12));
-  },{passive:false});
   if(typeof ResizeObserver==='function'){
    this.resizeObserver=new ResizeObserver(()=>this.updateHitTargets());this.resizeObserver.observe(this.svg);
   }
@@ -244,6 +243,7 @@ export class DeskGalaxy{
     this.selectBook(target);this.node(target)?.focus({preventScroll:true});
    });
    node.addEventListener('keydown',event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey)return;
     if(event.key==='Enter'||event.key===' '){event.preventDefault();this.selectBook(id);}
     else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){
      event.preventDefault();this.stopCamera();const next=neighboringBook(this.hitPositions||this.positions,id,event.key);
@@ -267,14 +267,13 @@ export class DeskGalaxy{
   if(this.resultLookup.has(id)){this.externalSelected=id;this.onSelect(id);}
  }
  renderNavigator(){
-  const selected=this.resultLookup.has(this.selected)?this.selected:this.externalSelected||this.results[0]?.book.id;
+  const selected=this.selected;
   this.container.querySelector('.galaxy-shortlist').innerHTML=this.results.map((result,index)=>`<button data-map-pick="${escape(result.book.id)}" aria-pressed="${selected===result.book.id}" title="${escape(result.book.title)}"><span class="galaxy-nav-rank">${index+1}</span><span class="galaxy-nav-title">${escape(result.book.title)}</span></button>`).join('');
   const groups=[['a','Reader 1 favorites',this.a],['b','Reader 2 favorites',this.b]];
   this.container.querySelector('.galaxy-book-groups').innerHTML=groups.map(([reader,label,ids])=>`<section class="galaxy-title-group reader-${reader}"><h3>${label}</h3>${ids.map(id=>`<button data-map-pick="${escape(id)}" aria-pressed="${id===this.selected}"><i aria-hidden="true"></i><span>${escape(this.book(id).title)}</span>${this.a.includes(id)&&this.b.includes(id)?'<small>Both</small>':''}</button>`).join('')}</section>`).join('');
  }
  syncNavigator(){
-  const recommendation=this.resultLookup.has(this.selected)?this.selected:this.externalSelected||this.results[0]?.book.id;
-  this.container.querySelectorAll('[data-map-pick]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mapPick===(button.closest('.galaxy-shortlist')?recommendation:this.selected))));
+  this.container.querySelectorAll('[data-map-pick]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mapPick===this.selected)));
   this.svg.querySelectorAll('.map-node').forEach(node=>{const selected=node.dataset.id===this.selected;node.setAttribute('aria-pressed',String(selected));node.setAttribute('tabindex',selected?'0':'-1');});
  }
  renderInspector(){
@@ -282,13 +281,16 @@ export class DeskGalaxy{
   if(!book){this.inspector.innerHTML='<p class="galaxy-empty">Find recommendations to explore your map.</p>';return;}
   const result=this.resultLookup.get(id),role=mapBookRole(id,this.a,this.b,this.results);
   const summary=this.container?.querySelector('.galaxy-selection-summary');
-  if(summary)summary.innerHTML=`<span><small>${escape(role.label)}</small><strong>${escape(book.title)}</strong></span><button data-map-show-selected>View selected book</button>`;
+  if(summary){
+   const action=result?connectionResponse(result,this.decision):null;
+   summary.innerHTML=`<span><small>${result?`Suggestion ${result.index+1} of ${this.results.length}`:escape(role.label)}</small><strong>${escape(book.title)}</strong></span><div class="galaxy-selection-actions"><button type="button" data-map-show-selected>${result?'See connections':'See this favorite'}</button>${result?`<button type="button" data-map-inspect="${escape(id)}">${action.chosen?'Review pick':action.ready?'Review & choose':'Review & respond'}</button>`:''}</div>`;
+  }
   const header=`<div class="galaxy-book-heading"><div class="galaxy-inspector-cover" aria-hidden="true">${bookTile(book,{compact:true})}</div><div><p class="galaxy-book-role">${result?`Suggestion ${result.index+1} of ${this.results.length}`:escape(role.label)}</p><h3 tabindex="-1">${escape(book.title)}</h3><p class="galaxy-book-author">${escape(book.author)}</p></div></div>`;
   if(result){
    const {votes,ready,chosen}=connectionResponse(result,this.decision);
    const response=chosen?'Chosen together':ready?'Both interested':'';
    const trail=['a','b'].map(reader=>{const reason=result.reasons[reader],label=votes[reader]?voteLabel(votes[reader]):'';
-    return `<section class="galaxy-reference reader-${reader}"><span class="galaxy-reference-reader"><i>${reader==='a'?'1':'2'}</i>Reader ${reader==='a'?'1':'2'}${label?`<span class="galaxy-vote">${escape(label)}</span>`:''}</span><button data-map-pick="${escape(reason.seedId)}">${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}<span aria-hidden="true">↗</span></button><p>${reason.tags.slice(0,3).map(escape).join(' · ')||'No shared themes'}</p></section>`;}).join('');
+    return `<section class="galaxy-reference reader-${reader}"><span class="galaxy-reference-reader"><i>${reader==='a'?'1':'2'}</i>Reader ${reader==='a'?'1':'2'}${label?`<span class="galaxy-vote">${escape(label)}</span>`:''}</span><button data-map-pick="${escape(reason.seedId)}" aria-label="Explore Reader ${reader==='a'?1:2} favorite: ${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}">${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}<span aria-hidden="true">↗</span></button><p>${reason.tags.slice(0,3).map(escape).join(' · ')||'No shared themes'}</p></section>`;}).join('');
    this.inspector.innerHTML=header+`${response?`<p class="galaxy-match-status">${response}</p>`:''}<div class="galaxy-reference-list">${trail}</div><div class="galaxy-inspector-actions"><button class="primary galaxy-inspect-action" data-map-inspect="${escape(id)}">${chosen?'Review shared pick':ready?'Review & choose':'Review & respond'}</button><button class="galaxy-focus-action" data-map-focus>Frame these connections <span aria-hidden="true">⌖</span></button></div>`;
   }else{
    const references=this.results.filter(item=>['a','b'].some(reader=>item.reasons[reader].seedId===id));

@@ -498,7 +498,7 @@ function bindResults(){
  $('#aggregation').onchange=event=>showResults({mode:event.target.value,rerank:true});
  resultMap=new DeskGalaxy($('#large-map'),{
   onSelect:id=>{state.selected=id;$$('.result-card[data-result]').forEach(card=>card.classList.toggle('selected',card.dataset.result===id));},
-  onInspect:id=>openDetail(id,{kind:'map',id}),onFavorite:id=>openFavorite(id,{kind:'favorite-map',id})
+  onInspect:(id,source)=>openDetail(id,{kind:'map',id,source}),onFavorite:(id,source)=>openFavorite(id,{kind:'favorite-map',id,source})
  });
  bindResultsTabs();
  $('#copy-shortlist').onclick=async()=>{
@@ -607,10 +607,17 @@ function refreshComparison(focus=null){
   select?.focus({preventScroll:true});
  }
 }
-function mapNode(id){const container=$('#large-map');return container?(findData('data-map-inspect',id,container)||findData('data-map-pick',id,container)||findData('data-id',id,container)):null;}
+function mapNode(id,source='inspector'){
+ const container=$('#large-map');if(!container)return null;
+ const live=(node)=>node?.getClientRects().length?node:null;
+ const favoriteAction=area=>area?live(findData('data-map-inspect',id,area)):null;
+ const summary=container.querySelector('.galaxy-selection-summary'),inspector=container.querySelector('.galaxy-inspector');
+ const review=source==='summary'?favoriteAction(summary)||favoriteAction(inspector):favoriteAction(inspector)||favoriteAction(summary);
+ return review||live(findData('data-map-pick',id,container))||live(findData('data-id',id,container));
+}
 function restoreDetailFocus(trigger){
  if(trigger?.kind==='receipt'){const undo=$('#pair-review [data-undo-vote]');if(undo){undo.focus();return;}}
- let target;if(trigger?.kind==='favorite-map'||trigger?.kind==='map'||state.view==='map')target=mapNode(trigger?.id||state.selected);else if($('#result-list'))target=findData('data-result',trigger?.id||state.selected,$('#result-list'));
+ let target;if(trigger?.kind==='favorite-map'||trigger?.kind==='map'||state.view==='map')target=mapNode(trigger?.id||state.selected,trigger?.source);else if($('#result-list'))target=findData('data-result',trigger?.id||state.selected,$('#result-list'));
  (target||$('#review-next')||$('#view-map')||$('#page-title'))?.focus({preventScroll:true});
 }
 function detailHTML(result,index){

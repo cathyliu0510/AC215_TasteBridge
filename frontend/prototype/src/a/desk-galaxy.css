@@ -468,3 +468,33 @@ html[data-results-view=map] .galaxy-inspector-actions .galaxy-focus-action>span{
 }
 @media(prefers-reduced-motion:reduce){.galaxy-workbench .evidence-line.is-active{animation:none}}
 html.reduce-motion .galaxy-workbench .evidence-line.is-active{animation:none}
+
+html[data-results-view=map] .reader-taste-summary :is(p,strong){color:#d6dede}
+html[data-results-view=map] .reader-taste-summary p{border-color:#a3d6ec}
+html[data-results-view=map] .reader-taste-summary p.reader-b{border-color:#f1b19b}
+html[data-results-view=map] .galaxy-inspector :is(button,summary):focus-visible{outline:2px solid #285975;outline-offset:3px}
+html[data-results-view=map] .galaxy-shortlist button:focus-visible{z-index:1;outline-offset:-4px}
+html[data-results-view=map] .footer-line :is(button,a):focus-visible{outline-color:#eed696}
+@media(max-width:760px){
+ html[data-results-view=map] .galaxy-map-column .galaxy-shortlist button{flex-basis:calc((100% - 8px)/3);min-width:104px}
+ html[data-results-view=map] .galaxy-inspector{scroll-margin-top:4px}
+ html[data-results-view=map] .galaxy-reference button,.galaxy-workbench .galaxy-view-controls .galaxy-fit{min-height:44px}
+ html[data-results-view=map] .galaxy-selection-summary{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:1px 0 8px;padding:8px 0 11px;
+ }
+ html[data-results-view=map] .galaxy-selection-summary>span{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center}
+ html[data-results-view=map] .galaxy-selection-actions{display:flex;flex-wrap:wrap;gap:7px}
+ html[data-results-view=map] .galaxy-selection-actions button{flex:1 0 auto;min-width:104px}
+ html[data-results-view=map] .galaxy-selection-actions button[data-map-inspect]{background:#e9d399;border-color:#e9d399;color:#18252b;font-weight:600}
+ html[data-results-view=map] .galaxy-selection-actions button[data-map-inspect]:hover{background:#f2e0ac}
+}
+@media(forced-colors:active){
+ .galaxy-workbench .galaxy-sky,.galaxy-workbench .galaxy-canvas::before,.galaxy-workbench .galaxy-canvas::after{display:none}
+ .galaxy-workbench .evidence-line.is-active{stroke:CanvasText;animation:none;stroke-dashoffset:0}
+ .galaxy-workbench .evidence-line.is-active[data-reader=b]{stroke-dasharray:.055 .035}
+ .galaxy-workbench .map-node .node-core{fill:Canvas;stroke:CanvasText}
+ .galaxy-workbench .map-node .node-number,.galaxy-workbench .map-node .node-label{fill:CanvasText}
+ .galaxy-workbench .map-node[data-selected=true] .node-core{fill:Highlight;stroke:Highlight}
+ .galaxy-workbench .map-node[data-selected=true] .node-number{fill:HighlightText}
+ .galaxy-workbench .map-node:focus-visible .node-hit{stroke:Highlight}
+}
