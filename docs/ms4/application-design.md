@@ -4,7 +4,10 @@ TasteBridge helps two readers choose a shared read. Each supplies five favorites
 reviews five recommendations and both readers' reasons, then explicitly confirms
 a shared choice. The API accepts one to five favorites per reader; the UI requires
 five. The app serves **B2 ALS**, not the separately trained two-tower or offline
-hybrid. This document describes the code on the MS4 integration branch.
+hybrid. The diagrams below document the November MS4 integration. See the
+[presentation handoff](submission-handoff.md#presentation-and-demo) for the demo
+and the [Taste Galaxy guide](../../README.md#2-taste-galaxy) for the December
+map update on `main`.
 
 ## Interface and primary journey
 
@@ -35,8 +38,8 @@ The original MS1 four-screen wireframe is on page 3 of the
 | Shared choice | Confirm a book, review it or undo the choice | Confirmation remains local; a separate button sends anonymous feedback |
 | Optional connections | Inspect returned book relationships / projection | Returned coordinates are similarity positions, not geographic or causal claims |
 
-Version A is the connected application. Version B and the public static Site are
-comparison/demo surfaces. The current same-tab session expires after 24 idle hours.
+Version A is the connected application. It runs locally and on Kubernetes.
+Version B and the standalone prototype are separate comparison/demo surfaces. The current same-tab session expires after 24 idle hours.
 Restoring opinions and a shared choice requires the same recommendation model and
 artifact fingerprint, and surviving shortlist IDs. Incoming URL shelves take
 precedence. Feedback delivery state is restored without automatic resending;
