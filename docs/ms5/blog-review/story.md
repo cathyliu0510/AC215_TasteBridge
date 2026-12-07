@@ -58,3 +58,9 @@ The demo runs on a method called alternating least squares (ALS). We also tested
 ### What we’d test next
 
 Finding an old favorite isn’t the same as choosing a new book. We’d try both rankings with a book club and see whether the shelf connections help readers make a choice when their tastes differ.
+
+## Technical notes
+
+The site uses HTML, CSS, and JavaScript. A Node.js relay forwards requests to the FastAPI recommendation service. Both run on Google Kubernetes Engine, and GitHub Actions runs the tests.
+
+Sources: [Goodreads Book Graph](https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html); [Implicit-feedback ALS](https://ieeexplore.ieee.org/abstract/document/4781121/); [UMAP](https://arxiv.org/abs/1802.03426); [Evaluation methods and results](https://github.com/cathyliu0510/AC215_TasteBridge/blob/main/docs/ms3/hybrid/README.md#goodreads-run).

@@ -1,6 +1,6 @@
 # TasteBridge MS5 blog review
 
-[Read the interactive web draft](https://tastebridge-blog-review.landenini.chatgpt.site) · [Edit the article with the team](https://docs.google.com/document/d/1Oiq_w7pSXh_QO7f6RFz2pAHkaNsMLNJEyNrcFPztxZ8/edit)
+[Read the interactive web draft](https://tastebridge-blog-review.landenini.chatgpt.site)
 
 - **Article copy:** `story.md`. Coordinate wording edits in the Google Doc, then sync accepted edits here and to the web draft. The Google Doc and the Site do not sync automatically.
 - **Interactive web source:** `review-site/`. To preview locally, run `python3 -m http.server 4175 --bind 127.0.0.1 --directory docs/ms5/blog-review/review-site` from the repo root, then open `http://127.0.0.1:4175/`. Open the reader figures and ranking controls to check that they still work.
