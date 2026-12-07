@@ -202,8 +202,8 @@ test('closing a book removed by a review filter ignores hidden map evidence and 
 test('Keep looking and closing a reviewed choice restore focus to the current visible results view',()=>{
  for(const view of ['shortlist','map']){
   const events=[],list={hidden:view!=='shortlist'},reopen={addEventListener(_type,listener){this.click=listener;}};
-  const card={focus(){assert.equal(list.hidden,false,'A hidden shortlist card cannot receive focus.');events.push('focus:card');}};
-  const node={focus(){assert.equal(view,'map');events.push('focus:map');}};
+  const card={getClientRects:()=>[{}],focus(){assert.equal(list.hidden,false,'A hidden shortlist card cannot receive focus.');events.push('focus:card');}};
+  const node={getClientRects:()=>[{}],focus(){assert.equal(view,'map');events.push('focus:map');}};
   const context={state:{view,selected:'opaque-book',deferred:true},
    $:selector=>selector==='#reopen-choice'?reopen:selector==='#result-list'?list:null,
    renderResultsContent:()=>events.push('render'),mapNode:id=>id==='opaque-book'?node:null,
@@ -212,7 +212,7 @@ test('Keep looking and closing a reviewed choice restore focus to the current vi
   context.bindDecision();reopen.click();
   assert.equal(context.state.deferred,false);
   assert.deepEqual(events,['render',view==='map'?'focus:map':'focus:card']);
-  events.length=0;context.restoreDetailFocus({kind:'result',id:'opaque-book'});
+  events.length=0;context.restoreDetailFocus({kind:view==='map'?'result':'map',id:'opaque-book'});
   assert.deepEqual(events,[view==='map'?'focus:map':'focus:card']);
  }
 });
@@ -322,4 +322,14 @@ test('results tabs receive unmodified navigation keys only, and disabled maps ca
  tabs[1].disabled=true; tabs[0].onkeydown(event);assert.equal(state.view,'shortlist');assert.deepEqual(focusNames,[]);
  tabs[1].disabled=false;tabs[0].onkeydown(event);assert.equal(state.view,'map');assert.deepEqual(focusNames,['map']);
  assert.equal(positions.length,1);
+});
+
+test('pending rerank renders previous Galaxy topology but blocks interactions',()=>{
+ const context={state:{stage:'results',view:'map',pending:true,results:[{book:{id:'old'}}],requestedMode:'average',mode:'least-misery',topShelves:null},apiMode:true,rankingNote:()=>'',rankingExplanation:()=>''};
+ runInNewContext(handlers('function resultsHTML(){','function resultsTabs(){'),context);
+ const markup=context.resultsHTML();
+ assert.match(markup,/id="taste-map-panel"[^>]* inert>/);
+ assert.doesNotMatch(markup,/id="taste-map-panel"[^>]* hidden/);
+ assert.match(markup,/value="average" selected/);
+ assert.match(markup,/aria-busy="true"/);
 });

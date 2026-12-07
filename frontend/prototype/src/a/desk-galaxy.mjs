@@ -142,7 +142,7 @@ export class DeskGalaxy{
   this.prefix=`${container.id||'taste-map'}-galaxy`;
   container.classList.add('galaxy-workbench');
   container.innerHTML=`<header class="galaxy-masthead"><div><p>Two readers · one shortlist</p><h1 id="galaxy-title" tabindex="-1">Taste galaxy</h1></div><p>Pick a numbered book. Follow the lines back to each reader’s favorites.</p></header>
-  <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-selection-summary"></div><div class="galaxy-canvas">
+  <section class="galaxy-layout" aria-label="Explore the taste galaxy"><div class="galaxy-map-column"><div class="galaxy-key" aria-label="Map legend: larger points are books"><span class="galaxy-key-a"><i></i>Reader 1</span><span class="galaxy-key-b"><i></i>Reader 2</span><span class="galaxy-key-bridge"><i>1</i>Shared suggestions</span></div><nav class="galaxy-shortlist" aria-label="Choose a recommendation"></nav><div class="galaxy-saved-pick" hidden></div><div class="galaxy-selection-summary"></div><div class="galaxy-canvas">
   ${skyArtwork()}
   <svg class="map-svg galaxy-svg" viewBox="0 0 760 430" role="group" aria-label="Book similarity map" aria-describedby="${this.prefix}-help"></svg><div class="galaxy-hover-title" role="tooltip" hidden></div>
   <div class="galaxy-view-controls" role="group" aria-label="Map camera"><button data-zoom="out" aria-label="Zoom out">−</button><output class="galaxy-zoom-level" aria-label="Zoom level">100%</output><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="reset" class="galaxy-fit" aria-label="Fit all books">${svg('reset')}<span>Fit all</span></button></div></div>
@@ -180,7 +180,7 @@ export class DeskGalaxy{
    }
    const inspect=event.target.closest('[data-map-inspect]');
    if(inspect){
-    const id=inspect.dataset.mapInspect,source=inspect.closest('.galaxy-selection-summary')?'summary':'inspector';
+    const id=inspect.dataset.mapInspect,source=inspect.closest('.galaxy-selection-summary')?'summary':inspect.closest('.galaxy-saved-pick')?'saved':'inspector';
     this.resultLookup.has(id)?this.onInspect(id,source):this.onFavorite(id,source);
    }
   });
@@ -200,6 +200,12 @@ export class DeskGalaxy{
   });
   const release=()=>{this.drag=null;this.svg.classList.remove('is-dragging');};
   listen(this.svg,'pointerup',release);listen(this.svg,'pointercancel',release);listen(this.svg,'lostpointercapture',release);
+  listen(this.svg,'pointermove',event=>{
+   if(this.drag||event.pointerType==='touch')return;
+   const hit=event.target.closest('.map-node');
+   const nearest=hit?this.pointerBook(event,hit.dataset.id):null;
+   if(nearest!==this.pointerPreview){if(nearest)this.showBook(nearest);else this.hideHover();}
+  });
   listen(this.svg,'pointerleave',()=>this.hideHover());
   listen(this.svg,'keydown',event=>{
    if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&['+','=','-','0','Home'].includes(event.key)){
@@ -250,10 +256,11 @@ export class DeskGalaxy{
      if(next){this.ensureVisible(next);this.node(next)?.focus({preventScroll:true});}
     }
    });
-   node.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')this.showBook(this.pointerBook(event,id));});
-   node.addEventListener('pointerleave',()=>this.hideHover());
    node.addEventListener('focus',()=>this.showBook(id,'keyboard'));node.addEventListener('blur',()=>this.hideHover('keyboard'));
   });
+  const saved=this.container.querySelector('.galaxy-saved-pick'),choice=this.resultLookup.get(this.decision.choice);
+  saved.hidden=!choice;
+  saved.innerHTML=choice?`<span>Chosen together</span><button data-map-inspect="${escape(choice.book.id)}">${escape(choice.book.title)} <i aria-hidden="true">↗</i></button>`:'';
   this.renderNavigator();this.renderInspector();this.syncNavigator();this.refreshPreview();
  }
  node(id){return [...this.svg.querySelectorAll('.map-node')].find(node=>node.dataset.id===id);}
@@ -291,7 +298,7 @@ export class DeskGalaxy{
    const response=chosen?'Chosen together':ready?'Both interested':'';
    const trail=['a','b'].map(reader=>{const reason=result.reasons[reader],label=votes[reader]?voteLabel(votes[reader]):'';
     return `<section class="galaxy-reference reader-${reader}"><span class="galaxy-reference-reader"><i>${reader==='a'?'1':'2'}</i>Reader ${reader==='a'?'1':'2'}${label?`<span class="galaxy-vote">${escape(label)}</span>`:''}</span><button data-map-pick="${escape(reason.seedId)}" aria-label="Explore Reader ${reader==='a'?1:2} favorite: ${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}">${escape(reason.seedTitle||this.book(reason.seedId)?.title||'Your favorite')}<span aria-hidden="true">↗</span></button><p>${reason.tags.slice(0,3).map(escape).join(' · ')||'No shared themes'}</p></section>`;}).join('');
-   this.inspector.innerHTML=header+`${response?`<p class="galaxy-match-status">${response}</p>`:''}<div class="galaxy-reference-list">${trail}</div><div class="galaxy-inspector-actions"><button class="primary galaxy-inspect-action" data-map-inspect="${escape(id)}">${chosen?'Review shared pick':ready?'Review & choose':'Review & respond'}</button><button class="galaxy-focus-action" data-map-focus>Frame these connections <span aria-hidden="true">⌖</span></button></div>`;
+   this.inspector.innerHTML=header+`${response?`<p class="galaxy-match-status">${response}</p>`:''}<div class="galaxy-inspector-actions"><button class="primary galaxy-inspect-action" data-map-inspect="${escape(id)}">${chosen?'Review shared pick':ready?'Review & choose':'Review & respond'}</button><button class="galaxy-focus-action" data-map-focus>Frame these connections <span aria-hidden="true">⌖</span></button></div><div class="galaxy-reference-list">${trail}</div>`;
   }else{
    const references=this.results.filter(item=>['a','b'].some(reader=>item.reasons[reader].seedId===id));
    this.inspector.innerHTML=header+`<div class="galaxy-favorite-context"><h4>${references.length?'Connected suggestions':'No direct connection'}</h4>${references.length?references.map(item=>`<button data-map-pick="${escape(item.book.id)}"><span>${this.resultLookup.get(item.book.id).index+1}</span>${escape(item.book.title)}</button>`).join(''):'<p>This favorite shapes your recommendations, even when it is not the direct reference in a reason.</p>'}</div><button class="secondary galaxy-inspect-action" data-map-inspect="${escape(id)}">Explore this favorite</button>`;
@@ -326,10 +333,12 @@ export class DeskGalaxy{
  paintHighlight(id){
   if(!this.resultLookup)return;
   const isBridge=this.resultLookup.has(id),related=new Set([id]);
+  const hasPreviewTrail=isBridge||this.results.some(result=>['a','b'].some(reader=>result.reasons[reader].seedId===id));
+  const trailId=hasPreviewTrail?id:this.selected;
   const point=this.positions.get(id);
   if(point&&this.canvas){this.canvas.style.setProperty('--light-x',`${clamp((380+this.offset.x+(point.x-380)*this.zoom)/7.6,12,88)}%`);this.canvas.style.setProperty('--light-y',`${clamp((215+this.offset.y+(point.y-215)*this.zoom)/4.3,12,88)}%`);}
   this.svg.querySelectorAll('.evidence-line').forEach(path=>{
-   const active=isBridge?path.dataset.result===id:path.dataset.seed===id;
+   const active=this.resultLookup.has(trailId)?path.dataset.result===trailId:path.dataset.seed===trailId;
    path.classList.toggle('is-active',active);path.setAttribute('opacity',active?'.8':'0');
    if(active){related.add(path.dataset.seed);related.add(path.dataset.result);}
   });
@@ -345,7 +354,7 @@ export class DeskGalaxy{
   const result=this.resultLookup.get(this.selected);
   if(!result)return;
   const points=[this.selected,result.reasons.a.seedId,result.reasons.b.seedId].map(id=>this.positions.get(id));
-  this.moveCamera(galaxyFrame(points,{padding:94,maxZoom:Math.min(MAX_ZOOM,this.homeFrame.zoom*1.55)}));
+  this.moveCamera(galaxyFrame(points,{padding:42,maxZoom:Math.min(MAX_ZOOM,this.homeFrame.zoom*1.55)}));
   this.status.textContent=`Framing ${this.book(this.selected).title} and its two reference books.`;
  }
  stopCamera(){
@@ -363,9 +372,9 @@ export class DeskGalaxy{
    start??=time;
    const progress=Math.min(1,(time-start)/460),ease=1-(1-progress)**3;
    this.zoom=from.zoom+(zoom-from.zoom)*ease;this.offset={x:from.x+(x-from.x)*ease,y:from.y+(y-from.y)*ease};
-   this.paintCamera();
+   this.transform();
    if(progress<1)this.cameraFrame=requestAnimationFrame(tick);
-   else{this.cameraFrame=0;this.transform();}
+   else this.cameraFrame=0;
   };
   this.cameraFrame=requestAnimationFrame(tick);
  }

@@ -30,3 +30,8 @@ The probe compares every raw API position and reference against the projection a
 3. Frame the selected suggestion, then use **Fit all**. Clicking the already active Galaxy tab must not reset a user-adjusted camera.
 4. Review a suggestion, mark Reader 1 **Interested**, and close the dialog. Switch views, then use browser Back and Forward. The heading focus should match the view; the vote must still be visible.
 5. At 390 and 320 pixels, check that the page has no horizontal overflow, camera targets are 44 pixels, and **See connections** reaches the inspector. Closing review opened from the compact summary should return focus to its own action. Turn on **Reduce motion** and repeat: the sky and reader-line animations should be disabled, while camera framing still works immediately.
+
+### Claude audit follow-through
+- Chrome Back while a map review is open returns to Shortlist; Escape focuses the visible shortlist book. Choose the same book for both readers, close with “Back to galaxy,” pick a different star, and reload: the shared pick stays visible without replacing the active selection.
+- At 1313 × 712, all five complete book titles were visible and the inspector actions ended at y=573. Focus framing showed 136% with both evidence paths and circular favorite stars (10 × 10 CSS pixels); Fit all returned to 100%.
+- The rerank panel retains the previous book geometry while busy and makes that panel inert. A dedicated status above the busy region names both readers. The exact real-model projection proofs still match in both rankings.
