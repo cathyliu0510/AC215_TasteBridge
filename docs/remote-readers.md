@@ -4,6 +4,8 @@ On the connected homepage, **Start together** opens a shared desk. **Copy invite
 
 Keep your own return link under **Switching browsers or devices?**; send only the invitation. Each link opens one side of the pair, which expires after seven days. **Use one device** still opens the original desk. Both flows use the same catalogue, ranking model and Taste Galaxy.
 
+If a saved link says this build supports one-device reading, keep the link. **Try again** reopens the same side when the shared store is available, provided the desk is still within its seven days.
+
 ## Run or test locally
 
 ```sh
@@ -39,4 +41,4 @@ The existing HTTP app can continue serving the one-device flow. **Start together
 3. Build the two images from the integrated Git revision, reuse the pinned 5,000-book model, and roll out the backend first. Verify `/api/health` reports 5,000 books and model fingerprint `cb4457b668e3…`, and the new HTTPS address returns `{"status":"ok","sessions":"postgresql"}` on `/api/ready`.
 4. Verify the HTTPS hostname in two independent browsers on separate networks: copy an invitation, save five favorites on each side at different times, reopen the invite and confirm the choices survived, then complete one shared shortlist and vote. Verify the original same-device flow still works before changing the public demo link.
 
-Roll back application images if needed without deleting the session database. Keep the database schema and backups access-controlled; pair content expires after seven days.
+Keep the session database across application rollbacks. Access ends seven days after creation. A new pair triggers cleanup of expired rows in `reading_sessions`. If retention must run on a fixed schedule, run that cleanup against the same database on a timer and retain the hashes in `reading_capabilities` so old links stay expired. Apply the operator’s retention policy to backups.

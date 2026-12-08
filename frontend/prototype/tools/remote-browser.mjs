@@ -73,6 +73,32 @@ try{
  assert.equal(new URL(invite).pathname,'/join');assert.equal(new URL(invite).hash.length,23);assert.equal(new URL(a.url()).hash,'');
  assert(!invite.includes('w_')&&!invite.includes('a=')&&!new URL(invite).searchParams.has('reader'));
  assert.notEqual(invite,returnA);assert.equal(new URL(returnA).pathname,'/mine');
+ // A previously issued invitation can be reopened during a rollout or rollback.
+ const pausedContext=await browser.newContext();
+ const paused=await pausedContext.newPage();
+ let storeState='disabled',sessionRequests=0;
+ await paused.route('**/api/ready',route=>{
+  if(storeState==='ready')return route.continue();
+  if(storeState==='unavailable')return route.fulfill({status:503,json:{detail:'Database unavailable'}});
+  return route.fulfill({json:{status:'ok',sessions:'disabled'}});
+ });
+ await paused.route('**/api/sessions/**',route=>{sessionRequests++;return route.continue();});
+ await paused.goto(invite);
+ await paused.getByText('This build currently supports one-device reading.',{exact:true}).waitFor();
+ await paused.getByRole('link',{name:'Open the one-device desk'}).waitFor();
+ assert.equal(new URL(paused.url()).hash,'');
+ await paused.reload();
+ await paused.getByText('Keep your link. You can reopen this desk when shared reading is available.').waitFor();
+ assert.equal(sessionRequests,0,'A disabled store must not receive a reader capability');
+ storeState='unavailable';
+ await paused.getByRole('button',{name:'Try again'}).click();
+ await paused.getByText('The shared desk is temporarily unavailable.',{exact:true}).waitFor();
+ assert.equal(sessionRequests,0);
+ storeState='ready';
+ await paused.getByRole('heading',{name:'Find a book together.',exact:true}).waitFor();
+ assert.equal(await paused.locator('#remote-invite').count(),0,'Reopen the invited reader’s side');
+ await pausedContext.close();
+ checks.push('An existing invitation remains recoverable across a disabled rollout and reload; requests resume on the correct side once storage is ready');
  const mobileOwnerContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const mobileOwner=await mobileOwnerContext.newPage();await mobileOwner.goto(returnA);await mobileOwner.locator('#remote-invite').waitFor({state:'attached'});await shot(mobileOwner,'00-invite-mobile');await mobileOwnerContext.close();
  await a.getByRole('button',{name:'Copy invite',exact:true}).click();assert.equal(await a.evaluate(()=>navigator.clipboard.readText()),invite);
  const ownInvite=await aContext.newPage();await ownInvite.goto(invite);await ownInvite.locator('#remote-resume-own').waitFor();assert.equal(new URL(ownInvite.url()).hash,'');await ownInvite.reload();await ownInvite.locator('#remote-resume-own').waitFor();await ownInvite.locator('#remote-resume-own').click();await ownInvite.locator('#remote-invite').waitFor({state:'attached'});assert.equal(await ownInvite.locator('#remote-return').inputValue(),returnA);await ownInvite.close();

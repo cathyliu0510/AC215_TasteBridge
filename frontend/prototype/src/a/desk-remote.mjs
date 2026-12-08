@@ -105,13 +105,21 @@ export function startRemote(){
   return part==='invite'?invitation:part==='return'?recovery:invitation+recovery;
  }
  function entryHTML(){
+  if(['invalid','expired'].includes(errorKind))return `<section class="remote-recovery"><h2>${errorKind==='expired'?'This desk has ended':'Check your invitation'}</h2><p>${errorKind==='expired'?'Ask your friend to start a new desk and send its invitation.':linkPath==='/mine'?'Open the full private return link you saved. Your friend’s invitation opens their side.':'Open the full link from your friend’s message. If it still fails, ask them to copy the invitation again.'}</p>${saved?.token&&saved.token!==token?'<button id="remote-resume-own" class="secondary">Back to my saved desk</button>':''}${saved?.token===token?'<button id="remote-start-again" class="primary">Start a new desk</button>':''}</section>`;
+  if(availability !== 'ready'){
+   const status = {
+    checking: 'Checking the shared desk…',
+    disabled: 'This build currently supports one-device reading.',
+    insecure: 'Use the HTTPS address to invite a friend.',
+    unavailable: 'The shared desk is temporarily unavailable.'
+   }[availability];
+   const canRetry = availability === 'unavailable' || (availability === 'disabled' && token);
+   const keepLink = availability === 'disabled' && token
+    ? '<p>Keep your link. You can reopen this desk when shared reading is available.</p>' : '';
+   return `<section class="remote-recovery"><p role="status">${status}</p>${keepLink}${canRetry?'<button id="remote-check-again" class="secondary">Try again</button>':''}<p><a href="/a/?api=1">Open the one-device desk</a></p></section>`;
+  }
   if(pendingSwitch)return '<section class="remote-recovery"><h2>This is the invitation you sent</h2><p>Your own books are still saved. Open the friend’s side only if you are the invited reader.</p><button id="remote-resume-own" class="primary">Back to my desk</button><button id="remote-join-other" class="secondary">I’m the invited friend</button></section>';
   if(token&&!snapshot&&!pendingCreate&&!invalidLink&&!pendingSwitch)return `<section class="remote-opening"><h2>Opening your books…</h2><p>${errorKind==='connection'?'Still connecting. We’ll keep trying.':'Your saved picks will appear when the connection is ready.'}</p></section>`;
-  if(['invalid','expired'].includes(errorKind))return `<section class="remote-recovery"><h2>${errorKind==='expired'?'This desk has ended':'Check your invitation'}</h2><p>${errorKind==='expired'?'Ask your friend to start a new desk and send its invitation.':linkPath==='/mine'?'Open the full private return link you saved. Your friend’s invitation opens their side.':'Open the full link from your friend’s message. If it still fails, ask them to copy the invitation again.'}</p>${saved?.token&&saved.token!==token?'<button id="remote-resume-own" class="secondary">Back to my saved desk</button>':''}${saved?.token===token?'<button id="remote-start-again" class="primary">Start a new desk</button>':''}</section>`;
-  if(availability!=='ready'){
-   const status=availability==='checking'?'Checking the shared desk…':availability==='disabled'?'This build currently supports one-device reading.':availability==='insecure'?'Use the HTTPS address to invite a friend.':'The shared desk is temporarily unavailable.';
-   return `<section class="remote-recovery"><p role="status">${status}</p>${availability==='unavailable'?'<button id="remote-check-again" class="secondary">Try again</button>':''}<p><a href="/a/?api=1">Open the one-device desk</a></p></section>`;
-  }
   return `<ol class="remote-steps"><li>Send an invitation</li><li>Pick five favorites each</li><li>Answer five suggestions independently</li><li>See your shared read</li></ol><button id="remote-create" class="primary" ${busy||!secure?'disabled':''}>${busy?'Starting…':'Start and invite a friend'}</button><p>No account needed. The desk lasts seven days. Once you’re both ready, explanations reference both readers’ favorites.</p><p>Were you invited? Open the link in your friend’s message.</p><p><a href="/a/?api=1">Sharing one device? Take turns at the desk</a></p>`;
  }
  async function copyValue(value,kind,button){
@@ -130,7 +138,7 @@ export function startRemote(){
   ${snapshot.role===0?linksHTML('invite'):''}${snapshot.result?resultsHTML():selectionHTML()}${!snapshot.result?progressHTML():''}${linksHTML('return')}<p class="remote-expiry">Finish picking and answering by ${dateLabel()}.</p>${snapshot.role===0?`<details><summary>Start a different pair</summary><p>Your current pair stays available through its private links until it expires. Save your return link first.</p><button id="remote-new" class="secondary" ${busy?'disabled':''}>Start a new pair</button></details>`:''}` : entryHTML()}</main>`;
   root.querySelector('.skip-link').onclick=event=>{event.preventDefault();const main=root.querySelector('#remote-main');main.focus();main.scrollIntoView();};
   root.querySelector('#remote-create')?.addEventListener('click',create);
-  root.querySelector('#remote-check-again')?.addEventListener('click',checkAvailability);
+  root.querySelector('#remote-check-again')?.addEventListener('click',()=>checkAvailability());
   root.querySelector('#remote-start-again')?.addEventListener('click',create);
   root.querySelector('#remote-resume-own')?.addEventListener('click',()=>{const mine=saved.token;clearView();token=mine;pendingSwitch=false;pendingCreate=Boolean(saved.pendingCreate);invalidLink=false;if(pendingCreate)create();else refresh({join:true});});
   root.querySelector('#remote-join-other')?.addEventListener('click',()=>{clearView();preserveRemembered=true;pendingSwitch=false;pendingCreate=false;refresh({join:true});});
@@ -167,25 +175,41 @@ export function startRemote(){
   }
   if(focusId){const next=root.querySelector(`#${focusId}`);if(next){next.focus({preventScroll:true});if(selection!=null&&typeof next.setSelectionRange==='function')next.setSelectionRange(selection,selectionEnd);}}
  }
- async function checkAvailability(){
-  const epoch=++availabilityEpoch;availability='checking';render();
+ async function checkAvailability({background=false}={}){
+  const epoch=++availabilityEpoch;
+  if(!background){availability='checking';render();}
   const next=await remoteAvailability();
   if(epoch!==availabilityEpoch)return;
-  availability=next;render();
+  if(background && next===availability)return;
+  availability=next;
+  if(next === 'ready' && token && !snapshot && !pendingSwitch && !invalidLink){
+   if(pendingCreate)await create();
+   else await refresh({join:true});
+  }else render();
  }
  if(!secure){error='Private desks need a secure connection. Open TasteBridge using its HTTPS address.';token=null;invite=null;}
- render();if(token&&!pendingSwitch){if(pendingCreate)create();else refresh({join:true});}
+ render();
  if(secure)checkAvailability();
  client.health().then(health=>{catalogueLabel=`Connected catalogue · ${health.numBooks.toLocaleString()} books${health.modelVersion.includes('sample')?' · Sample model':health.modelVersion.includes('synthetic')?' · Synthetic training data':''}`;const label=root.querySelector('.remote-catalogue');if(label)label.textContent=catalogueLabel;}).catch(()=>{catalogueLabel='The catalogue is currently unavailable. Try reconnecting.';const label=root.querySelector('.remote-catalogue');if(label)label.textContent=catalogueLabel;});
  setInterval(async()=>{
-  if(!token||busy||polling||document.hidden||pendingSwitch)return;
+  if(!token || busy || polling || document.hidden || invalidLink)return;
+  if(!snapshot && availability !== 'ready'){
+   if(availability === 'unavailable')await checkAvailability({background:true});
+   return;
+  }
+  if(pendingSwitch)return;
   if(!snapshot){if(errorKind==='connection'){if(pendingCreate)await create();else await refresh({join:true});}return;}
   const epoch=operationEpoch,requestToken=token;polling=true;
   try{const value=await api('/current');if(epoch!==operationEpoch||requestToken!==token||busy)return;const changed=JSON.stringify(value)!==JSON.stringify(snapshot);snapshot=value;if(errorKind==='connection'){if(retry){const again=retry;retry=null;await run(again,'Reconnected. Your progress is saved.');}else{error='';errorKind='';notice='Reconnected. Your progress is saved.';toast(notice);render();}}else if(changed){notice='Your friend’s progress updated.';toast(notice);render();}}
   catch(e){if(epoch===operationEpoch&&requestToken===token&&!busy&&!error){error=e.message;errorKind=e.status===410?'expired':e.status===404?'invalid':!e.status||e.status>=500?'connection':'action';if([404,410].includes(e.status))invalidLink=true;render();}}
   finally{polling=false;}
  },3000);
- window.addEventListener('online',()=>{if(!pendingSwitch){if(pendingCreate)create();else refresh({join:true});}});
+ window.addEventListener('online',()=>{
+  if(!secure || invalidLink)return;
+  if(availability !== 'ready'){checkAvailability();return;}
+  if(pendingSwitch)return;
+  if(pendingCreate)create();else refresh({join:true});
+ });
  window.addEventListener('hashchange',()=>location.reload());
  window.addEventListener('popstate',()=>location.reload());
 }

@@ -27,11 +27,13 @@ class Settings:
                 "CORS_ORIGINS is set but empty; use '*' or a comma-separated list of origins"
             )
         session_database_url = os.getenv("SESSION_DATABASE_URL")
-        if (os.getenv("K_SERVICE") or os.getenv("KUBERNETES_SERVICE_HOST")) and session_database_url and not session_database_url.startswith(("postgresql://", "postgres://")):
-            raise ValueError("Cloud shared sessions require a PostgreSQL SESSION_DATABASE_URL; SQLite is local-only")
         require_shared_sessions = os.getenv("REQUIRE_SHARED_SESSIONS", "0") == "1"
         if require_shared_sessions and not session_database_url:
             raise ValueError("REQUIRE_SHARED_SESSIONS needs a PostgreSQL SESSION_DATABASE_URL")
+        cloud_runtime = os.getenv("K_SERVICE") or os.getenv("KUBERNETES_SERVICE_HOST")
+        if session_database_url and (require_shared_sessions or cloud_runtime):
+            if not session_database_url.startswith(("postgresql://", "postgres://")):
+                raise ValueError("Shared session deployments require PostgreSQL; SQLite is local-only")
         return cls(
             session_database_url=session_database_url,
             require_shared_sessions=require_shared_sessions,
