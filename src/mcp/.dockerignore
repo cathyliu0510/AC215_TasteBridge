@@ -1,0 +1,7 @@
+.venv
+.pytest_cache
+.coverage
+coverage.xml
+pytest-report.xml
+tests
+**/__pycache__
