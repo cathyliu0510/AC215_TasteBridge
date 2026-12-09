@@ -165,19 +165,51 @@
 .flow-reveal.in-view .logic-nodes li{animation:reader-node 330ms ease-out both}.flow-reveal.in-view .logic-nodes li:nth-child(2){animation-delay:85ms}.flow-reveal.in-view .logic-nodes li:nth-child(3){animation-delay:170ms}.flow-reveal.in-view .mini-meter i{animation:measure 520ms ease-out both}
 @media(max-width:560px){.logic-nodes{grid-template-columns:1fr;gap:.55rem}.logic-nodes li:not(:last-child)::after{content:"↓";right:auto;left:1.23rem;top:auto;bottom:-.72rem;transform:none}.logic-nodes li{min-height:2.85rem}.pair-logic>div{padding:.55rem .42rem}.approved-wordmark{max-width:62%}}
 @media(prefers-reduced-motion:reduce){.visual-update,.flow-reveal.in-view .logic-nodes li,.flow-reveal.in-view .mini-meter i{animation:none!important}.interactive-figure button,.ranking-example label,.ballot-reader button,.bridge-lines path,.galaxy-ring{transition:none!important}}
+.playable{scroll-margin-top:1.5rem;margin:1.7rem 0 2rem;background:#fefbf2;border:1px solid #acb9ac;border-top:5px solid #315444;border-radius:.72rem;padding:clamp(1rem,4vw,1.8rem)}
+.play-intro h2{font:700 clamp(1.6rem,4vw,2.25rem)/1.15 Georgia,serif;margin:.35rem 0 .7rem;letter-spacing:-.022em}
+.play-eyebrow{font-size:.86rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#3e6353;margin:0}
+.play-intro p{margin-top:.5rem;margin-bottom:.65rem}.play-note{font-size:.93rem;color:#43544f}
+#playable{margin-top:1rem;border-top:1px solid #c3cec2;padding-top:1rem}
+#playable [hidden]{display:none!important}
+.play-modes,.play-actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+#playable button{font:inherit;padding:.65rem .86rem;min-height:44px;border:1px solid #678272;border-radius:.42rem;background:#fffefa;color:#224337}
+#playable button[aria-pressed=true],#playable .play-primary,.start-play{background:#264e3e;color:#fffdf5;border-color:#264e3e;font-weight:700}
+#playable button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.start-play{display:inline-block;padding:.68rem 1rem;border-radius:.38rem;margin:.3rem 0 .8rem;text-decoration:none}
+#play-progress{color:#284e41;font-weight:700;font-size:.93rem;margin:.85rem 0 .55rem}
+#playable [data-step]{border-left:3px solid #91a694;padding:.15rem 0 .15rem .9rem}
+#playable h3{margin:.2rem 0 .55rem;font:700 1.25rem/1.25 Georgia,serif}
+#playable h3:focus{outline:none}.play-books{display:flex;flex-wrap:wrap;padding:0;list-style:none;gap:.36rem}
+.play-books li,.play-reasons div{border:1px solid #c6d4c5;background:#eff4e9;border-radius:.35rem;padding:.25rem .5rem;font-size:.93rem}
+.play-reasons{display:flex;gap:.6rem;flex-wrap:wrap}.play-reasons dt{font-weight:700}.play-reasons dd{margin:0;color:#344f44}
 </style></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="wordmark approved-wordmark" href="#main" aria-label="TasteBridge"><svg viewBox="279 105 560 103" width="222" height="41" aria-hidden="true"><image href="assets/approved-logo.png" width="1200" height="760"/></svg></a><nav aria-label="Project links"><a href="https://github.com/cathyliu0510/AC215_TasteBridge">Code on GitHub</a></nav>
 </header>
 <main class="essay" id="main"><h1>TasteBridge: How Two Readers Pick One Book</h1>
 <p class="edition byline">Jenny Zhu, Anhad Ahluwalia, Cathy Liu, Nikhil Babani, YiTong Li</p>
 <p class="lead">Say you read Agatha Christie and your friend reads Tolkien. TasteBridge puts <em>The Name of the Rose</em> on your shared shortlist. You both vote yes.</p>
 <p>Now rewind. Why did that book rise to the top? Start with two shelves, five favorites on each. TasteBridge makes one shortlist. In the example below, you can try the vote and then change the rule that put Eco’s novel first.</p>
+<p><a class="start-play" href="#try-demo">Play the two-reader prototype</a></p><section id="try-demo" class="playable" aria-labelledby="play-title">
+  <header class="play-intro"><p class="play-eyebrow">Playable prototype</p><h2 id="play-title">Try both sides of a reading desk</h2><p>Pick a mode. Add the two sample shelves, see why <em>The Name of the Rose</em> comes up, then vote as both readers.</p><p class="play-note">Uses preset books and runs entirely on this page. No account or real invite needed.</p></header>
+  <div id="playable">
+    <div class="play-modes" role="group" aria-label="Choose a demo mode"><button type="button" data-play-mode="screen" aria-pressed="true">One screen</button><button type="button" data-play-mode="invite" aria-pressed="false">Separate browsers</button></div>
+    <p id="play-mode-explanation" aria-live="polite"></p>
+    <p id="play-progress" role="status" aria-live="polite"></p>
+    <div data-step="a"><h3 tabindex="-1">Reader A: Mystery shelf</h3><ul data-books="a" class="play-books"></ul><button class="play-primary" type="button" data-act="a">Use Reader A’s five books</button></div>
+    <div data-step="b" hidden><h3 tabindex="-1">Reader B: Fantasy shelf</h3><p id="play-handoff"></p><ul data-books="b" class="play-books"></ul><button class="play-primary" type="button" data-act="b">Use Reader B’s five books</button></div>
+    <div data-step="review" hidden><h3 tabindex="-1">Sample suggestion: <em>The Name of the Rose</em></h3><dl class="play-reasons"><div><dt>Reader A</dt><dd>Mystery, crime, classics</dd></div><div><dt>Reader B</dt><dd>Classics</dd></div></dl><button class="play-primary" type="button" data-act="start-vote">Vote on this book</button></div>
+    <div data-step="vote-a" hidden><h3 tabindex="-1">Reader A: Would you read it?</h3><div class="play-actions"><button class="play-primary" type="button" data-act="vote-a" data-value="yes">Yes</button><button type="button" data-act="vote-a" data-value="pass">Pass</button></div></div>
+    <div data-step="vote-b" hidden><h3 tabindex="-1">Reader B: Would you read it?</h3><div class="play-actions"><button class="play-primary" type="button" data-act="vote-b" data-value="yes">Yes</button><button type="button" data-act="vote-b" data-value="pass">Pass</button></div></div>
+    <div data-step="outcome" hidden><h3 tabindex="-1" id="play-result-title"></h3><p id="play-result-copy"></p><div class="play-actions"><button type="button" data-act="reset">Start over</button><a href="#ranking">Try changing the ranking rule</a></div></div>
+  </div>
+  <noscript><p>Enable JavaScript to try the prototype. You can still read the article below.</p></noscript>
+</section>
 <h2 id="pick" tabindex="-1">Two ways to read together</h2>
 <div class="mode-grid">
 <article class="mode-card"><span class="mode-state">Available now</span><h3>Share one screen</h3>
 <p><strong>Start:</strong> Open the public app together on one device.</p>
 <p><strong>Choose:</strong> Take turns picking five favorites each.</p>
 <p><strong>Vote:</strong> Take turns voting on the same shortlist.</p>
-<a class="go" href="http://34.28.165.5/a/?api=1">Try the one-screen demo →</a></article>
+<a class="go" href="http://34.28.165.5/a/?api=1">Open the live one-screen app</a></article>
 <article class="mode-card"><span class="mode-state">Tested locally, not live yet</span><h3>Use separate browsers</h3>
 <p><strong>Start:</strong> One reader starts a shared desk and sends an invite. The other opens it in their own browser, even if they join later.</p>
 <p><strong>Choose:</strong> Each reader picks their own five favorites.</p>
@@ -381,4 +413,4 @@ const io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isInters
 document.querySelectorAll('.flow-reveal').forEach(el=>io.observe(el));
 }
 })();
-</script></body></html>
+</script><script src="prototype.js" defer></script></body></html>
