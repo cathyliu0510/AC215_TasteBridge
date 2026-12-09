@@ -341,3 +341,5 @@ html[data-shop-stage="results"] .session-recovery>button{flex:none;padding:4px 0
   .decision-strip.confirmed { grid-template-columns: 48px minmax(0,1fr); }
   .saved-jacket .book-object { width: 44px; height: 66px; }
 }
+
+.site-header .brand-icon{color:#244a3d}

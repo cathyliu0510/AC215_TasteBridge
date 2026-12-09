@@ -1,6 +1,6 @@
 # Frontend / backend integration
 
-Version A connects to the backend for book search, recommendations, separate reader reasons, galaxy coordinates, and explicit anonymous feedback. B and the public hosted prototype remain independent frontend demos.
+Version A connects to the backend for book search, recommendations, separate reader reasons, galaxy coordinates, and explicit anonymous feedback. Version B and the standalone prototype are independent frontend demos. The [root README](../README.md#quick-start) distinguishes the current connected frontend from the deployed Kubernetes image.
 
 ## Run
 
@@ -50,7 +50,7 @@ TASTEBRIDGE_ARTIFACT_DIR=/absolute/path/to/data/artifacts/current \
 
 The override mounts those files **read-only** at `/artifacts/current`. A missing path fails instead of creating an empty folder or falling back to the toy model. It does not run training or modify the backend code.
 
-Use the same app URL and check **http://127.0.0.1:4176/api/health**. For the current export, expect model `b2-als-gr-317756d1a1ad`, data version `gr-317756d1a1ad` and 5,000 books. The current backend reports `data_version` from `meta.json`. The dated October 18 check used an earlier backend and recorded that value separately.
+Use the same app URL and check **http://127.0.0.1:4176/api/health**. For the current export, expect model `b2-als-gr-317756d1a1ad`, data version `gr-317756d1a1ad` and 5,000 books. The current backend reports `data_version` from `meta.json`. The dated October 18 check used an earlier backend and recorded that value separately. On the current frontend, **Shortlist → Explore the Galaxy map** opens the trained export’s UMAP projection. To check the browser map against the actual API positions and reference links, run the [Galaxy probe](../frontend/prototype/docs/galaxy-review-20261206.md#repeat-the-checks).
 
 If port 4176 is occupied, set `TASTEBRIDGE_UI_PORT=4186` and use that port. To test a separate backend checkout without changing its code, also set `TASTEBRIDGE_BACKEND_DIR=/absolute/path/to/src/backend`. Record both source commits when doing so.
 

@@ -85,8 +85,8 @@ test('mobile navigation closes before delegating to an already active shortlist'
 test('verified catalogue entry is opt-in, names both shelves and explains loading or retry',()=>{
  const landing=welcomeHTML({api:true,showcase:true});
  assert.match(landing,/id="showcase-pair"/);
- assert.match(landing,/Christie mysteries/);
- assert.match(landing,/Tolkien adventures/);
+ assert.match(landing,/mythic fantasy/);
+ assert.match(landing,/epic fantasy/);
  assert.match(welcomeHTML({api:true,connecting:true}),/Connecting to the book catalogue/);
  assert.match(welcomeHTML({api:true,disconnected:true}),/Retry connection below/);
  assert.match(landing,/5,000-book Goodreads/);

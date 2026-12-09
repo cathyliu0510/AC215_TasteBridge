@@ -2,8 +2,7 @@ import {DEMO,byId} from './shared/engine.mjs';
 import {bookTile,escape} from './shared/ui.mjs';
 
 // Original, local artwork. Abstract books explain the process, not model results.
-export const bookBridgePaths='<path d="M6 31V11c10-3 18 1 18 8v21C20 33 13 30 6 31Z"/><path d="M42 31V11c-10-3-18 1-18 8v21c4-7 11-10 18-9Z"/><path d="M6 31c8-7 28-7 36 0M24 19v21"/>';
-export const bookBridgeMark=`<svg class="brand-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${bookBridgePaths}</svg>`;
+export const bookBridgeMark=`<svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6 14Q20 10 32 20Q44 10 58 14V51H45V46A13 13 0 0 0 19 46V51H6ZM12 19V30Q20 28 29 31V24Q21 17 12 19ZM52 19V30Q44 28 35 31V24Q43 17 52 19Z"/></svg>`;
 export const shopBrand=`${bookBridgeMark}<span class="brand-name">TasteBridge</span>`;
 
 export function convergenceArt(){
@@ -33,11 +32,11 @@ export function welcomeHTML({engaged=false,api=false,fixture=false,showcase=fals
  if(connecting) context='Connecting to the book catalogue…';
  if(disconnected) context='The book catalogue is unavailable. Use Retry connection below.';
  if(showcase){
-  context='Five Christie mysteries for one reader. Five Tolkien adventures for the other. Find their shared reads in the 5,000-book Goodreads catalogue.';
+  context='One reader likes mythic fantasy, the other epic fantasy. See what they might read together from the 5,000-book Goodreads catalogue.';
   if(loadingExample) context='Loading both example shelves…';
   if(exampleFailed) context='The example shelves could not be loaded. Try again or choose your own books.';
  }
- return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button>${showcase?'<button id="showcase-pair" class="secondary" aria-describedby="example-context">Try Christie + Tolkien</button>':'<button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button>'}</div><p class="hero-footnote" id="example-context" role="status">${context}</p></div>${convergenceArt()}</section>`;
+ return `<section class="shop-hero" aria-labelledby="page-title"><div class="hero-copy"><h1 id="page-title" tabindex="-1">Different tastes.<br>Find a book to share.</h1><p>Choose five favorites each. Explore five suggestions, with a reason for every reader.</p><div class="hero-actions"><button id="shop-start" class="primary">Choose your books <span aria-hidden="true">↗</span></button>${showcase?'<button id="showcase-pair" class="secondary" aria-describedby="example-context">Try two fantasy readers</button>':'<button class="hero-how" data-shop-action="how">How it works <span aria-hidden="true">↓</span></button>'}</div><p class="hero-footnote" id="example-context" role="status">${context}</p></div>${convergenceArt()}</section>`;
 }
 export function howItWorksHTML(){return `<details id="how-it-works" class="how-it-works"><summary>How TasteBridge works</summary><ol><li><span class="how-number">1</span><div><h2>Bring your favorites</h2><p>Take turns choosing five books each on this device. It’s fine to pick the same book.</p></div></li><li><span class="how-number">2</span><div><h2>Find common ground</h2><p>Compare five suggestions and the reference book for each reader. Model similarities aren’t promises of enjoyment.</p></div></li><li><span class="how-number">3</span><div><h2>Choose together</h2><p>Mark each reader’s interest, then confirm a shared choice. Anonymous feedback is a separate, optional action.</p></div></li></ol></details>`;}
 
