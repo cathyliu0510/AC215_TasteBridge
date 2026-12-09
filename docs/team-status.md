@@ -1,4 +1,6 @@
-# Team status
+# Team status: October 2026 archive
+
+For the current implementation and demo, see the [root README](../README.md) and [MS4 handoff](ms4/submission-handoff.md). Dates in this archive reflect the October plan.
 
 November 4 continuation: the [root README](../README.md) and [MS2 app evidence](ms2/frontend-api/real-model-20261018/) establish the later 5,000-work trained-model integration. The work-split notes below are the October snapshot; the [MS3 runbook](ms3/README.md) records the current requirements, repository state, tests and remaining evidence.
 
@@ -28,7 +30,7 @@ Cathy and YiTong's workstreams are now confirmed by their own messages. Project-
 
 Bring slides for a **15-minute presentation** and be ready to discuss repository files during group and individual Q&A. The TF's comment about simple slides and avoiding a code walkthrough does not remove these requirements. [Course policy](https://harvard-iacs.github.io/2026-AC215/#team-projects) requires every member to understand the whole project.
 
-The proposal's later dates match the current course pages: [MS3 Nov 12](https://harvard-iacs.github.io/2026-AC215/milestone3/), [MS4 Dec 1](https://harvard-iacs.github.io/2026-AC215/milestone4/), and [MS5 Dec 11, showcase Dec 10](https://harvard-iacs.github.io/2026-AC215/milestone5/). All milestone submissions are due at 10pm ET. Exact graded-meeting times remain unconfirmed.
+In the October plan, the later milestone dates were: [MS3 Nov 12](https://harvard-iacs.github.io/2026-AC215/milestone3/), [MS4 Dec 1](https://harvard-iacs.github.io/2026-AC215/milestone4/), and [MS5 Dec 11, showcase Dec 10](https://harvard-iacs.github.io/2026-AC215/milestone5/). All milestone submissions are due at 10pm ET. See the linked course pages for the current schedule.
 
 ## October 7 meeting follow-up
 

@@ -1,6 +1,11 @@
 # MS4 first-reader journey
 
-Latest local visual iteration: [compact shelf fix, process diagram and measured browser checks](compact-shelf.md).
+[Presentation links and deployment status](submission-handoff.md#presentation-and-demo) ·
+[Current Taste Galaxy workflow](../../README.md#2-taste-galaxy)
+
+## November interface archive
+
+Compact-shelf iteration: [compact shelf fix, process diagram and measured browser checks](compact-shelf.md).
 Previous signature iteration: [shared shelf signature, motion and verified comparison](shared-shelf.md).
 Previous visual iteration: [bookshop product polish, inventory and rendered evidence](bookshop-polish.md).
 The notes below record the earlier `6558cfa` functional baseline.
@@ -24,7 +29,7 @@ This is frontend work, not a complete MS4 submission or a deployment.
   Only candidate IDs and `sent`/`unknown` status are added to the bounded existing tab
   snapshot; no feedback payload, new reading history, account or external storage.
 
-No API, eligibility (UI five each; API one to five), scorer, backend, cloud configuration,
+In this iteration, no API, eligibility (UI five each; API one to five), scorer, backend, cloud configuration,
 or deployment policy changed. B and the project page build hashes match the baseline.
 
 ## Evidence
@@ -81,7 +86,7 @@ node scripts/verify-release.mjs
 node --test tools/verify-*.mjs
 ```
 
-## Remaining limits
+## What the November review did not cover
 
 - No approved real B2 export was present in the two known checkouts. No private data fetched.
 - Direct staging browser access returned 403. No permission or cloud changes attempted.
@@ -90,8 +95,4 @@ node --test tools/verify-*.mjs
 - Feedback protection is bounded to this tab and current candidates; it is not server
   idempotency or a cross-tab guarantee. Existing same-tab TTL remains 24 hours.
 - Browser Back was checked from Project to the app. No step-history routing was added.
-- No Docker rebuild or new CI workflow. The current MS4 CI/integration and submission
-  plan still needs team ownership. No push, PR, merge, deployment or course submission.
-
-Prepared with Codex assistance. Jenny should review the changes and evidence before
-team integration and be able to explain the delivery-state restoration contract.
+- No Docker rebuild or new CI workflow. The later [integration record](submission-handoff.md) covers team CI and the presentation demo.

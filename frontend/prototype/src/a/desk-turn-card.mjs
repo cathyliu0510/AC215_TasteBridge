@@ -57,7 +57,7 @@ export function turnCardHTML(state, result, active) {
     <div class="turn-readers" role="group" aria-label="Reader responding">${readerButtons}</div>
    </div><div class="turn-actions" role="group" aria-label="${who}’s response">${buttons}</div>
    <div class="turn-choice" ${mutual?'':'hidden'}>${chosen
-    ? '<button id="return-to-shortlist" class="primary">Back to shortlist</button>'
+    ? `<button id="return-to-results" class="primary">Back to ${state.view==='map'?'galaxy':'shortlist'}</button>`
     : '<button id="confirm-choice" class="primary">Choose this book together</button>'}</div></div>
    <span class="drag-cue drag-no" aria-hidden="true">← Not interested</span>
    <span class="drag-cue drag-yes" aria-hidden="true">Interested →</span>

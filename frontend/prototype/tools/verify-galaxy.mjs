@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DeskGalaxy,bookConnectionsHTML,galaxyLayout,galaxySelection,mapBookRole,neighboringBook,packMapCallouts} from '../src/a/desk-galaxy.mjs';
+import {DeskGalaxy,bookConnectionsHTML,galaxyEvidencePath,galaxyFrame,galaxyHighlight,galaxyHomeFrame,galaxyLayout,galaxySelection,mapBookRole,neighboringBook,packMapCallouts} from '../src/a/desk-galaxy.mjs';
 import {enableApiCatalogue,cacheApiBooks} from '../src/a/shared/catalog.mjs';
 
 test('coincident API books remain separately addressable without altering their coordinates',()=>{
@@ -14,8 +14,8 @@ test('coincident API books remain separately addressable without altering their 
 test('map roles distinguish ranked recommendations, separate favorites and shared favorites',()=>{
  const results=[{book:{id:'result'}}];
  assert.deepEqual(mapBookRole('result',['first','shared'],['second','shared'],results),{kind:'recommendation',label:'Recommendation 1',rank:1});
- assert.deepEqual(mapBookRole('first',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'a',label:'Reader 1 favorite'});
- assert.deepEqual(mapBookRole('second',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'b',label:'Reader 2 favorite'});
+ assert.deepEqual(mapBookRole('first',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'a',label:'Reader A favorite'});
+ assert.deepEqual(mapBookRole('second',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'b',label:'Reader B favorite'});
  assert.deepEqual(mapBookRole('shared',['first','shared'],['second','shared'],results),{kind:'favorite',reader:'both',label:'Both readers’ favorite'});
 });
 
@@ -126,4 +126,81 @@ test('connection responses distinguish interest from an explicit shared choice a
  assert.match(chosen,/Chosen together/);assert.match(chosen,/Review choice/);
  const changed=render({votes:{book:{a:'yes',b:'no'}},choice:'book'});
  assert.match(changed,/Reader 2: Not interested/);assert.doesNotMatch(changed,/Chosen together|Review choice/);
+});
+
+test('camera framing preserves source data and keeps the linked books visible',()=>{
+ const points=[{x:390,y:162},{x:435,y:178},{x:485,y:206}],before=structuredClone(points);
+ const camera=galaxyFrame(points);
+ assert(camera.zoom>1);
+ for(const point of points){
+  const x=380+camera.x+(point.x-380)*camera.zoom,y=215+camera.y+(point.y-215)*camera.zoom;
+  assert(x>=45&&x<=715&&y>=45&&y<=385);
+ }
+ assert.deepEqual(points,before);
+ assert.deepEqual(galaxyFrame([]),{zoom:1,x:0,y:0});
+ assert.deepEqual(galaxyFrame([{x:80,y:80},{x:690,y:330}]),{zoom:1,x:0,y:0});
+});
+
+test('camera framing is immediate for a visitor who sets reduced motion',()=>{
+ const old=globalThis.matchMedia;
+ globalThis.matchMedia=()=>({matches:true});
+ try {
+  let draws=0;
+  const map=Object.assign(Object.create(DeskGalaxy.prototype),{
+   container:{ownerDocument:{documentElement:{classList:{contains:()=>false}}}},
+   zoom:1,offset:{x:0,y:0},transform(){draws++;}
+  });
+  map.moveCamera({zoom:2,x:30,y:-50});
+  assert.equal(draws,1);assert.equal(map.zoom,2);assert.deepEqual(map.offset,{x:30,y:-50});
+  assert(!map.cameraFrame);
+ }finally{if(old)globalThis.matchMedia=old;else delete globalThis.matchMedia;}
+});
+
+test('selecting a new book cancels the previous framing before any repositioning',()=>{
+ const steps=[];
+ const map=Object.assign(Object.create(DeskGalaxy.prototype),{
+  positions:new Map([['new',{x:1,y:2}]]),a:['new'],b:[],results:[],resultLookup:new Map(),
+  status:{textContent:''},book:id=>({title:id}),stopCamera(){steps.push('cancel');},
+  hideHover(){},ensureVisible(){steps.push('reposition');},paintHighlight(){},renderInspector(){},syncNavigator(){}
+ });
+ map.selectBook('new');
+ assert.deepEqual(steps,['cancel','reposition']);
+});
+
+test('a dense sky fits every book on entry with a uniform camera, leaving source coordinates intact',()=>{
+ const points=new Map([['a',{x:224.9,y:189.8}],['b',{x:347.7,y:284.1}],['bridge',{x:340,y:212}]]);
+ const before=structuredClone(points),home=galaxyHomeFrame(points);
+ assert(home.zoom>2);
+ const fitted=[...points.values()].map(({x,y})=>({x:380+home.x+(x-380)*home.zoom,y:215+home.y+(y-215)*home.zoom}));
+ assert(fitted.every(({x,y})=>x>=70&&x<=690&&y>=60&&y<=370));
+ assert(fitted[1].x-fitted[0].x>320);
+ assert.deepEqual(points,before);
+});
+
+test('reader paths start and end at real points, including coincident points',()=>{
+ const a={x:3.25,y:4.25},b={x:7.25,y:8.5};
+ const one=galaxyEvidencePath(a,b,'a'),two=galaxyEvidencePath(a,b,'b');
+ for(const path of [one,two]){
+  assert(path.startsWith('M3.25,4.25 '));
+  assert(path.endsWith('7.25,8.5'));
+ }
+ assert.notEqual(one,two);
+ const same=['a','b'].map(reader=>galaxyEvidencePath(a,a,reader));
+ assert(same.every(path=>path.startsWith('M3.25,4.25 C')&&path.endsWith('3.25,4.25')));
+ assert.notEqual(...same);
+});
+
+test('pointer previews win over keyboard previews without replacing the selected book',()=>{
+ const positions=new Map([['selected',{}],['pointer',{}],['keyboard',{}]]);
+ assert.equal(galaxyHighlight('selected','pointer','keyboard',positions),'pointer');
+ assert.equal(galaxyHighlight('selected','missing','keyboard',positions),'keyboard');
+ assert.equal(galaxyHighlight('selected',null,null,positions),'selected');
+});
+
+test('a numbered callout avoids covering nearby favorite dots without moving any data point',()=>{
+ const points=[{id:'bridge',x:110,y:100}],obstacles=[{x:112,y:102},{x:136,y:107}];
+ const before=structuredClone({points,obstacles});
+ const chosen=packMapCallouts(points,{width:220,height:210,obstacles}).get('bridge');
+ assert(obstacles.every(point=>Math.hypot(point.x-chosen.x,point.y-chosen.y)>=23));
+ assert.deepEqual({points,obstacles},before);
 });

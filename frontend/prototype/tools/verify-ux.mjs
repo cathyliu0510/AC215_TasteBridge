@@ -172,13 +172,13 @@ test('responding to the same book preserves dialog position and an expanded evid
 test('an empty recommendation response from map view reveals the shortlist recovery message and selects its tab',()=>{
  const list={hidden:true,innerHTML:''},map={hidden:false},decision={innerHTML:'old decision'},edit={},review={hidden:false},comparison={hidden:false};let edits=0;
  const tabs=['shortlist','map'].map(view=>({dataset:{resultsView:view},attributes:{},setAttribute(name,value){this.attributes[name]=value;}}));
- const context={state:{view:'map',pending:false,results:[]},persistSession(){},editPicks(){edits++;},
-  $:selector=>({'#result-list':list,'#taste-map-panel':map,'#decision-panel':decision,'#empty-edit-picks':edit,'#pair-review':review,'#comparison-tray':comparison}[selector]||null),
-  $$:selector=>selector==='[data-results-view]'?tabs:[],recorder:{record(){}},
+ const context={document:{documentElement:{dataset:{resultsView:'map'}}},state:{view:'map',pending:false,results:[]},persistSession(){},editPicks(){edits++;},
+  $:selector=>({'#result-list':list,'#taste-map-panel':map,'#decision-panel':decision,'#empty-edit-picks':edit,'#pair-review':review,'#comparison-tray':comparison,'#view-shortlist':tabs[0],'#view-map':tabs[1]}[selector]||null),
+  recorder:{record(){}},
   resultMap:{update(){assert.fail('An empty response must not initialize map geometry.');}}};
- runInNewContext(handlers('function setResultsView(','function rankingNote(){')+'\n'+handlers('function renderResultsContent(','function mapNode('),context);
+ runInNewContext(handlers('function resultsTabs(','function rankingNote(){')+'\n'+handlers('function renderResultsContent(','function mapNode('),context);
  context.renderResultsContent();
- assert.equal(context.state.view,'shortlist');assert.equal(list.hidden,false);assert.equal(map.hidden,true);
+ assert.equal(context.state.view,'shortlist');assert.equal(context.document.documentElement.dataset.resultsView,'shortlist');assert.equal(list.hidden,false);assert.equal(map.hidden,true);
  assert.equal(review.hidden,true);assert.equal(comparison.hidden,true,'An empty response must hide stale pair controls.');
  assert.match(list.innerHTML,/No new books/);assert.match(list.innerHTML,/Your favorites are kept/);
  assert.equal(decision.innerHTML,'');
@@ -202,8 +202,8 @@ test('closing a book removed by a review filter ignores hidden map evidence and 
 test('Keep looking and closing a reviewed choice restore focus to the current visible results view',()=>{
  for(const view of ['shortlist','map']){
   const events=[],list={hidden:view!=='shortlist'},reopen={addEventListener(_type,listener){this.click=listener;}};
-  const card={focus(){assert.equal(list.hidden,false,'A hidden shortlist card cannot receive focus.');events.push('focus:card');}};
-  const node={focus(){assert.equal(view,'map');events.push('focus:map');}};
+  const card={getClientRects:()=>[{}],focus(){assert.equal(list.hidden,false,'A hidden shortlist card cannot receive focus.');events.push('focus:card');}};
+  const node={getClientRects:()=>[{}],focus(){assert.equal(view,'map');events.push('focus:map');}};
   const context={state:{view,selected:'opaque-book',deferred:true},
    $:selector=>selector==='#reopen-choice'?reopen:selector==='#result-list'?list:null,
    renderResultsContent:()=>events.push('render'),mapNode:id=>id==='opaque-book'?node:null,
@@ -212,7 +212,7 @@ test('Keep looking and closing a reviewed choice restore focus to the current vi
   context.bindDecision();reopen.click();
   assert.equal(context.state.deferred,false);
   assert.deepEqual(events,['render',view==='map'?'focus:map':'focus:card']);
-  events.length=0;context.restoreDetailFocus({kind:'result',id:'opaque-book'});
+  events.length=0;context.restoreDetailFocus({kind:view==='map'?'result':'map',id:'opaque-book'});
   assert.deepEqual(events,[view==='map'?'focus:map':'focus:card']);
  }
 });
@@ -248,13 +248,20 @@ test('an initial or one-sided response does not push an empty decision banner ah
  context.state.choice=null;context.state.deferred=true;assert.match(context.decisionHTML(),/Keep looking/);
 });
 
-test('closing connection details prefers the visible relation action to a collapsed projection node',()=>{
- const action={id:'relation-action'},nav={id:'title-navigation'},node={id:'collapsed-node'},container={};
- const context={$:()=>container,findData:attribute=>({'data-map-inspect':action,'data-map-pick':nav,'data-id':node}[attribute])};
+test('closing Galaxy details restores the actual visible opener or a visible title',()=>{
+ const target=(id,visible=true)=>({id,getClientRects:()=>visible?[{}]:[]});
+ const primary=target('inspector-action'),compact=target('summary-action'),hiddenCompact=target('hidden-summary',false);
+ const nav=target('title-navigation'),node=target('collapsed-node',false),summary={},inspector={};
+ const container={querySelector:selector=>selector==='.galaxy-selection-summary'?summary:inspector};
+ const context={$:()=>container,findData:(attribute,id,area)=>{
+  if(attribute==='data-map-inspect')return area===inspector?primary:compact;
+  return attribute==='data-map-pick'?nav:node;
+ }};
  runInNewContext(handlers('function mapNode(','function restoreDetailFocus('),context);
- assert.strictEqual(context.mapNode('book'),action);
- context.findData=attribute=>attribute==='data-map-pick'?nav:attribute==='data-id'?node:null;
- assert.strictEqual(context.mapNode('book'),nav);
+ assert.strictEqual(context.mapNode('book'),primary);
+ assert.strictEqual(context.mapNode('book','summary'),compact);
+ context.findData=(attribute,id,area)=>attribute==='data-map-pick'?nav:area===summary?hiddenCompact:node;
+ assert.strictEqual(context.mapNode('book','summary'),nav);
 });
 
 // The selected title is content; only the labeled remove control is an action.
@@ -265,4 +272,64 @@ test('selected shelf rows have a separate labeled remove button and preserve pic
  assert.match(html,/data-remove="name-wind" aria-label="Remove The Name of the Wind from Reader 1 favorites"/);
  assert(html.indexOf('The Name of the Wind')<html.indexOf('The Hobbit'));
  assert(!html.includes('<button class="seed-slot filled"'));
+});
+
+function resultNavigationView(){
+ const state={stage:'results',pending:false,view:'shortlist',a:['a'],b:['b'],results:[{book:{id:'bridge'}}],selected:'bridge',galaxy:{},votes:{bridge:{a:'yes'}},choice:null};
+ const root={dataset:{resultsView:'shortlist'}},location={href:'http://localhost/a/?api=1',search:'?api=1'},positions=[],renders=[],events=[];
+ const focusNames=[];
+ const tabs=['shortlist','map'].map(view=>({dataset:{resultsView:view},attributes:{},setAttribute(name,value){this.attributes[name]=value;},focus(){focusNames.push(view);}}));
+ const views={list:{},map:{},review:{},comparison:{}};
+ const page={document:{documentElement:root,querySelector:()=>null},state,location,URL,URLSearchParams,
+  history:{state:null,pushState(_state,_title,url){positions.push(url.href);location.href=url.href;location.search=url.search;},replaceState(_state,_title,url){positions.push(url.href);location.href=url.href;location.search=url.search;}},
+  window:{scrollTo(){events.push('scroll');}},titleFocus(){focusNames.push(`heading:${state.view}`);},
+  persistSession(){events.push('save');},recorder:{record(){events.push('tracked');}},
+  $:selector=>({'#view-shortlist':tabs[0],'#view-map':tabs[1],'#result-list':views.list,'#taste-map-panel':views.map,'#pair-review':views.review,'#comparison-tray':views.comparison}[selector]||null),
+  $$:()=>[root,...tabs],resultMap:{update(...args){renders.push(args);}}};
+ runInNewContext(handlers('function resultsTabs(','function rankingNote(){'),page);
+ page.bindResultsTabs();
+ return {page,state,root,location,positions,renders,events,focusNames,tabs,views};
+}
+
+test('Galaxy navigation never binds the root theme marker and a current-tab click does not reset the camera',()=>{
+ const {state,root,positions,renders,events,tabs,views}=resultNavigationView();
+ assert.equal(root.onclick,undefined);assert.equal(root.onkeydown,undefined);
+ tabs[1].onclick();assert.equal(state.view,'map');assert.equal(root.dataset.resultsView,'map');
+ assert.equal(views.map.hidden,false);assert.equal(views.list.hidden,true);
+ assert.equal(positions.length,1);assert.match(positions[0],/api=1&view=map$/);
+ assert.equal(renders.length,1);
+ tabs[1].onclick();
+ assert.equal(positions.length,1);assert.equal(renders.length,1);assert.deepEqual(events,['save','scroll','tracked']);
+ assert.deepEqual(state.votes,{bridge:{a:'yes'}});
+});
+
+test('Back and Forward restore the results view without losing votes or adding a history entry',()=>{
+ const {page,state,location,positions,renders,focusNames,tabs,views}=resultNavigationView();
+ tabs[1].onclick();
+ location.href='http://localhost/a/?api=1';location.search='?api=1';page.restoreResultsRoute();
+ assert.equal(state.view,'shortlist');assert.equal(views.list.hidden,false);
+ location.href=positions[0];location.search='?api=1&view=map';page.restoreResultsRoute();
+ assert.equal(state.view,'map');assert.equal(views.map.hidden,false);
+ assert.equal(positions.length,1);assert.equal(renders.length,2);
+ assert.deepEqual(focusNames,['heading:shortlist','heading:map']);
+ assert.deepEqual(state.votes,{bridge:{a:'yes'}});
+});
+
+test('results tabs receive unmodified navigation keys only, and disabled maps cannot take focus',()=>{
+ const {state,tabs,focusNames,positions}=resultNavigationView();let prevented=0;
+ const event={key:'ArrowRight',preventDefault(){prevented++;}};
+ tabs[0].onkeydown({...event,altKey:true});assert.equal(state.view,'shortlist');assert.equal(prevented,0);
+ tabs[1].disabled=true; tabs[0].onkeydown(event);assert.equal(state.view,'shortlist');assert.deepEqual(focusNames,[]);
+ tabs[1].disabled=false;tabs[0].onkeydown(event);assert.equal(state.view,'map');assert.deepEqual(focusNames,['map']);
+ assert.equal(positions.length,1);
+});
+
+test('pending rerank renders previous Galaxy topology but blocks interactions',()=>{
+ const context={state:{stage:'results',view:'map',pending:true,results:[{book:{id:'old'}}],requestedMode:'average',mode:'least-misery',topShelves:null},apiMode:true,rankingNote:()=>'',rankingExplanation:()=>''};
+ runInNewContext(handlers('function resultsHTML(){','function resultsTabs(){'),context);
+ const markup=context.resultsHTML();
+ assert.match(markup,/id="taste-map-panel"[^>]* inert>/);
+ assert.doesNotMatch(markup,/id="taste-map-panel"[^>]* hidden/);
+ assert.match(markup,/value="average" selected/);
+ assert.match(markup,/aria-busy="true"/);
 });

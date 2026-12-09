@@ -19,8 +19,8 @@ export class LatestRequests{
 export const API_SAMPLE={a:['w_1001','w_1002','w_1003','w_1004','w_1005'],b:['w_2001','w_2002','w_2003','w_2004','w_2005']};
 // Only the two shelves are preset. The connected backend supplies every result.
 const showcasePair = {
- a: ['3038872', '2285570', '3366260', '1073110', '3038762'],
- b: ['1540236', '3204327', '2963845', '2964424', '4733799']
+ a: ['1540236', '113603', '1322146', '902304', '3921305'],
+ b: ['1466917', '8134945', '171715', '1476156', '2502879']
 };
 export function connectedExample(health) {
  if (health?.modelVersion === 'sample-shelf-toy-v1') return API_SAMPLE;

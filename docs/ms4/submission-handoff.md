@@ -1,10 +1,21 @@
 # MS4 integration and submission handoff
 
-The team must submit the **full commit hash from `milestone4` on Canvas by
-December 1, 2026, 10 p.m. ET** ([official requirements](https://harvard-iacs.github.io/2026-AC215/milestone4/)).
-Creating or pushing the branch is not a Canvas submission receipt.
+## Presentation and demo
 
-## Integrated scope
+[MS4 deck, slide 5](https://docs.google.com/presentation/d/1qi4Es0ppFQaT7Cue53LxEb0dV5zhqnfPf4E4GMjitpc/edit#slide=id.p2) ·
+[Drive video backup](https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view) ·
+[Appendix A4: Taste Galaxy](https://docs.google.com/presentation/d/1qi4Es0ppFQaT7Cue53LxEb0dV5zhqnfPf4E4GMjitpc/edit#slide=id.ms4_appendix_galaxy)
+
+Slide 5 and the Drive backup play the same two-chapter video (1:34). The first chapter shows two readers choosing a book on Kubernetes; the second shows Taste Galaxy using the same 5,000-book B2 export. Slide 4 explains Taste Galaxy in five annotated steps; appendix A4 shows the full map.
+
+On December 6 (ET), the [public Kubernetes app](http://34.28.165.5/a/?api=1) was still serving the earlier frontend. After rollout, complete both shelves and look for **Explore the Galaxy map** on **Shortlist**.
+
+## Submission and integration record
+
+The [course requirements](https://harvard-iacs.github.io/2026-AC215/milestone4/)
+called for the full `milestone4` commit hash on Canvas by December 1, 2026,
+10 p.m. ET. The [GitHub branch](https://github.com/cathyliu0510/AC215_TasteBridge/tree/milestone4) and Canvas
+submission are separate.
 
 The appropriate shared baseline is `milestone3` at
 `b7f9fcee3b8d259aa173b4db4b4987f32fed45cd`: it contains `main` and is 37 commits
@@ -92,7 +103,7 @@ The override rejects a missing source directory instead of creating an empty one
 | Unit/integration/system checks; API/backend coverage ≥50% | [Testing guide](testing.md), backend coverage/JUnit reports from Actions | Native API + relay system test is network-level; browser evidence is separate |
 | Manual test instructions and current evidence | This runbook and [testing guide](testing.md) | Final branch SHA and Actions result must be checked together |
 | Screenshot/demo of end-to-end model interaction | Existing labeled fixture captures; real-export local captures in the verification record | Never substitute the hosted 23-book static demo for a connected prediction |
-| Submission on milestone4 and full SHA on Canvas | Remote branch / Actions links supplied in the final integration receipt | Jenny submits after team review; no Canvas action was performed |
+| Submission on milestone4 and full SHA on Canvas | Remote branch / Actions links supplied in the final integration receipt | This record does not include a Canvas receipt |
 
 ## Verification record
 
@@ -152,5 +163,3 @@ YiTong reported a successful real-export Compose run on a fresh clone of
 point. She verified health with 5,000 books and `/api/recommend` in both
 ranking modes. In the browser she checked recommendations, reader reasons,
 Interested and refresh, switching modes, and editing favorites.
-
-Jenny owns the final team review, presentation and full-SHA Canvas submission.
