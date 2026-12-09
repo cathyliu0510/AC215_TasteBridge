@@ -34,7 +34,7 @@ jobs:
         run: uv python install 3.12
       - name: Lint backend and CI smoke runner
         run: make ci-lint
-      - name: Backend unit and API integration tests (coverage >= 50%)
+      - name: Backend unit and API integration tests (coverage >= 70%)
         run: make ci-backend
       - name: Build frontend and run frontend tests
         run: make ci-frontend

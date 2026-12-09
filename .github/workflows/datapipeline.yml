@@ -1,0 +1,91 @@
+# Data pipeline CI: lint, unit tests and coverage for the ingest, preprocess and embed
+# containers (src/datapipeline/{ingest,preprocess,embed}). MS5 requires unit tests in every
+# container; App CI, Evaluation CI and Two-tower CI cover the others.
+# Action pins, runner, uv and ruff versions match app-ci.yml.
+# Reproduce locally from each stage folder:
+#   uv tool run --from ruff==0.14.5 ruff check .
+#   uv run pytest --cov=<module> --cov-fail-under=70
+name: Data pipeline CI
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "src/datapipeline/ingest/**"
+      - "src/datapipeline/preprocess/**"
+      - "src/datapipeline/embed/**"
+      - ".github/workflows/datapipeline.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/datapipeline/ingest/**"
+      - "src/datapipeline/preprocess/**"
+      - "src/datapipeline/embed/**"
+      - ".github/workflows/datapipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: datapipeline-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stage:
+    name: Lint, test and coverage (src/datapipeline/${{ matrix.stage }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # cov lists the source modules measured (tests excluded so the % is honest)
+          - stage: ingest
+            cov: --cov=ingest
+          - stage: preprocess
+            cov: --cov=preprocess --cov=quality --cov=synthetic_raw
+          # embed: CPU-only torch from the pytorch index (see pyproject); the real-model
+          # test is marked slow and skipped by the stage's default addopts
+          - stage: embed
+            cov: --cov=embed
+    defaults:
+      run:
+        working-directory: src/datapipeline/${{ matrix.stage }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.12.10"
+          enable-cache: false
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      - name: Lint (ruff, same version as App CI)
+        run: uv tool run --from ruff==0.14.5 ruff check .
+      - name: Install (exact versions from uv.lock)
+        run: uv sync --locked
+      - name: Unit tests (coverage >= 70%)
+        run: >-
+          uv run pytest
+          ${{ matrix.cov }} --cov-report=term-missing --cov-report=xml
+          --cov-fail-under=70
+          --junitxml=pytest-report.xml
+      - name: Coverage summary
+        if: always()
+        run: |
+          {
+            echo "## ${{ matrix.stage }} coverage"
+            uv run coverage report --format=markdown
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain coverage and test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.stage }}-coverage-and-tests
+          path: |
+            src/datapipeline/${{ matrix.stage }}/coverage.xml
+            src/datapipeline/${{ matrix.stage }}/pytest-report.xml
+          if-no-files-found: ignore
+          retention-days: 7
