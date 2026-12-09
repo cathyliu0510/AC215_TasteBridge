@@ -4,7 +4,8 @@ from collections.abc import Sequence
 
 from app.artifacts import ModelArtifacts
 from app.explanations import build_reason, closest_seed_row, top_shelves
-from app.recommender import ScoredBook, rank_bridges
+from app.reader import ReaderClient, ReaderUnavailable
+from app.recommender import ScoredBook, multi_interest_fit, rank_bridges
 from app.schemas import (
     Galaxy,
     GalaxyPoint,
@@ -24,13 +25,21 @@ class UnknownBooksError(LookupError):
         self.unknown_ids = unknown_ids
 
 
-def recommend(artifacts: ModelArtifacts, request: RecommendRequest) -> RecommendResponse:
+def recommend(
+    artifacts: ModelArtifacts, request: RecommendRequest, reader: ReaderClient | None = None
+) -> RecommendResponse:
     _ensure_known(artifacts, [*request.reader_a, *request.reader_b])
     rows_a = [artifacts.index[book_id] for book_id in request.reader_a]
     rows_b = [artifacts.index[book_id] for book_id in request.reader_b]
 
+    fits = None
+    if reader is not None:
+        fits = (
+            _reader_fit(artifacts, reader, request.reader_a),
+            _reader_fit(artifacts, reader, request.reader_b),
+        )
     scored = rank_bridges(
-        artifacts.embeddings, rows_a, rows_b, request.k, request.aggregation
+        artifacts.embeddings, rows_a, rows_b, request.k, request.aggregation, fits
     )
     recommendations = [
         _to_recommendation(artifacts, rank, item, rows_a, rows_b)
@@ -52,6 +61,18 @@ def recommend(artifacts: ModelArtifacts, request: RecommendRequest) -> Recommend
         recommendations=recommendations,
         galaxy=galaxy,
     )
+
+
+def _reader_fit(artifacts: ModelArtifacts, reader: ReaderClient, favorites: Sequence[str]):
+    """One reader's two-tower score per book, refusing a reader that serves another model."""
+    taste = reader.taste(favorites)
+    if taste.model_version != artifacts.model_version:
+        raise ReaderUnavailable(
+            f"reader serves {taste.model_version}, backend loaded {artifacts.model_version}"
+        )
+    if taste.interests.shape[1] != artifacts.embeddings.shape[1]:
+        raise ReaderUnavailable("reader vectors and item vectors have different dimensions")
+    return multi_interest_fit(artifacts.embeddings, taste.interests, taste.tau)
 
 
 def _ensure_known(artifacts: ModelArtifacts, book_ids: Sequence[str]) -> None:
