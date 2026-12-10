@@ -186,10 +186,10 @@
 </header>
 <main class="essay" id="main"><h1>TasteBridge: How Two Readers Pick One Book</h1>
 <p class="edition byline">Jenny Zhu, Anhad Ahluwalia, Cathy Liu, Nikhil Babani, YiTong Li</p>
-<p class="lead">One of you reads Agatha Christie. The other reads Tolkien. What could you read together? Pick five favorites each. TasteBridge suggests five books, with a reason for each reader. You choose a book only when you both vote yes.</p>
+<p class="lead">One of you reads Agatha Christie. The other reads Tolkien. What could you read together? Pick five favorites each. TasteBridge then suggests five books, with a reason for each reader. You choose a book only when you both vote yes.</p>
 <p>Umberto Eco’s <em>The Name of the Rose</em> comes first for these shelves. The Christie reader gets a murder mystery. The only tag Eco’s novel shares with the Tolkien pick is “classics.” Would you both say yes?</p>
 <p><a class="start-play" href="#try-demo">Play the two-reader prototype</a></p><section id="try-demo" class="playable" aria-labelledby="play-title">
-  <header class="play-intro"><p class="play-eyebrow">Playable prototype</p><h2 id="play-title">Try both sides of a reading desk</h2><p>Pick a mode. Add the two sample shelves, see why <em>The Name of the Rose</em> comes up, then vote as both readers.</p><p class="play-note">Both modes use sample books and run in this tab. The separate-browser mode simulates an invitation.</p></header>
+  <header class="play-intro"><p class="play-eyebrow">Playable prototype</p><h2 id="play-title">Try both sides of a reading desk</h2><p>Pick a mode, add the two shelves and see why <em>The Name of the Rose</em> comes up. Then cast a vote for each reader.</p><p class="play-note">Try both roles here with sample books. The browser invitation is simulated.</p></header>
   <div id="playable">
     <div class="play-modes" role="group" aria-label="Choose a demo mode"><button type="button" data-play-mode="screen" aria-pressed="true">One screen</button><button type="button" data-play-mode="invite" aria-pressed="false">Separate browsers</button></div>
     <p id="play-mode-explanation" aria-live="polite"></p>
@@ -221,7 +221,7 @@
 <figcaption><strong>Same steps, either way</strong></figcaption>
 <ol class="journey logic-nodes"><li><span class="step-num" aria-hidden="true">1</span><div><strong>Pick five each</strong><span>Reader A + Reader B</span></div></li><li><span class="step-num" aria-hidden="true">2</span><div><strong>Get five suggestions</strong><span>One shared shortlist</span></div></li><li><span class="step-num" aria-hidden="true">3</span><div><strong>Both readers vote yes</strong><span>Both on the same book</span></div></li></ol>
 </figure>
-<p>In the one-screen walkthrough, the readers chose Eco’s novel. If either reader passes, the app shows the next suggestion. Undo brings the previous book back and keeps the other reader’s vote.</p>
+<p>In the one-screen walkthrough, the readers chose Eco’s novel. If either reader passes, the app shows the next suggestion. If one reader presses Undo, the previous book comes back and the other reader’s vote stays.</p>
 <details class="blog-disclosure vote-demo" id="vote-demo">
 <summary><span>Open the vote demo: would you both read <em>The Name of the Rose</em>?</span></summary>
 <div class="disclosure-body">
@@ -235,10 +235,10 @@
 </noscript>
 </div></details>
 <nav class="essay-toc" aria-labelledby="toc-title"><p id="toc-title">On this page</p>
-<ol><li><a href="#pick"><strong>Two ways to read together</strong><span>Choose one screen or two</span></a></li><li><a href="#ranking"><strong>Why this book rose to the top</strong><span>Flip the rule and change the order</span></a></li><li><a href="#results"><strong>What the test actually measured</strong><span>See which books we recovered</span></a></li><li><a href="#galaxy"><strong>Explore the two shelves</strong><span>Read the Taste Galaxy map</span></a></li><li><a href="#try"><strong>Watch the walkthrough</strong><span>See the app and read the technical notes</span></a></li></ol>
+<ol><li><a href="#pick"><strong>Two ways to read together</strong><span>Choose one screen or two</span></a></li><li><a href="#ranking"><strong>Why this book rose to the top</strong><span>Flip the rule and change the order</span></a></li><li><a href="#results"><strong>How often did we find a favorite?</strong><span>See which books we recovered</span></a></li><li><a href="#galaxy"><strong>Explore the two shelves</strong><span>Read the Taste Galaxy map</span></a></li><li><a href="#try"><strong>Watch the walkthrough</strong><span>See the app and read the technical notes</span></a></li></ol>
 </nav>
 <h2 id="ranking" tabindex="-1">Why this book rose to the top</h2>
-<p>Tap the two shelves below. Eco’s novel shares mystery, crime and classics with Christie’s <em>The Mysterious Affair at Styles</em>. Only classics connects it to Tolkien’s <em>The Silmarillion</em>.</p>
+<p>Tap the two shelves below. Eco’s novel shares mystery, crime and classics with Christie’s <em>The Mysterious Affair at Styles</em>. With Tolkien’s <em>The Silmarillion</em>, only the classics tag overlaps.</p>
 <p>The public app uses alternating least squares (ALS) to learn from Goodreads ratings and score each book for each reader. Tags explain the connection. We also trained a two-tower neural network on the ratings. One tower represents books. The other can capture several interests from five favorites, so a mystery fan’s taste for fantasy still counts.</p>
 <figure class="bridge-example interactive-figure" data-explorer="bridge" data-view="both" aria-labelledby="bridge-figure-title">
 <figcaption class="explorer-head"><strong id="bridge-figure-title">One book, two reasons</strong><span class="interactive-label">Interactive figure</span><span class="explorer-instruction">Select <b>Reader A</b> or <b>Reader B</b> below to trace one shelf’s connection. Select <b>The Name of the Rose</b> to see both.</span></figcaption>
@@ -250,7 +250,7 @@
 <button type="button" class="bridge-pick" data-view-button="both" aria-pressed="true" aria-controls="bridge-reading"><img src="assets/tastebridge-mark.svg" alt="" width="38" height="38"><span><span>Top shared suggestion: Show both shelves</span><strong>The Name of the Rose</strong></span></button>
 <p class="explorer-note" id="bridge-reading" aria-live="polite">Eco’s novel shares three tags with the Christie book and one with the Tolkien book.</p>
 </figure>
-<p>The two scores stay fixed. The default, <strong>Balance both readers</strong>, uses the lower one and puts Eco first. Switch to <strong>Highest average match</strong> below. One reader’s enthusiasm can offset the other’s weaker match. Now <em>Evil Under the Sun</em> leads.</p>
+<p>Each book’s two match scores, one per reader, stay fixed. <strong>Balance both readers</strong>, the default, ranks by the lower score and puts Eco first. Switch to <strong>Highest average match</strong> below. One reader’s strong match can offset the other’s weaker one, and <em>Evil Under the Sun</em> takes the lead.</p>
 <div class="ranking-stage"><fieldset class="ranking-example">
 <legend>Try both ranking settings</legend><p class="click-guide"><strong>Start here:</strong> Select <b>Highest average match</b> to change the top book. Select <b>Balance both readers</b> to switch back.</p>
 <input type="radio" id="rank-balance" name="rank-mode" checked><label for="rank-balance">Balance both readers</label>
@@ -259,13 +259,13 @@
 <div><span>Top suggestion for the shelves above</span><strong>The Name of the Rose</strong></div></div>
 <div class="rank-example rank-average"><p>Take the <strong>average</strong>. A strong match for one reader can lift the book.</p>
 <div><span>Top suggestion for the same shelves</span><strong>Evil Under the Sun</strong></div></div>
-<p class="rank-note">The two match scores stay the same. Only the ranking rule changes.</p>
+<p class="rank-note">Same shelves, same scores.</p>
 <p id="ranking-change" class="visually-hidden" role="status" aria-live="polite"></p>
 </fieldset>
-</div><h2 id="results" tabindex="-1">What the test actually measured</h2>
-<p>Could the suggestions recover books people already liked? We held Goodreads readers out of training and formed 300 simulated pairs. Each method saw five favorites per reader. It had ten guesses to recover the rest, though the app shows just five suggestions.</p>
-<p>We kept the lower recovery rate for each pair. That way, many hits for one reader can’t mask a miss for the other. Recovering past favorites still leaves open whether two people would choose a new book together.</p>
-<ul class="test-setup" aria-label="How the comparison worked"><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 20v-2a6 6 0 0 1 12 0v2m3-6a4 4 0 0 1 5 4v2"/></svg><div><strong>300 reader pairs</strong><br>Half similar, half different</div></li><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"/></svg><div><strong>Five favorites per person</strong><br>Other favorites held back</div></li><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><div><strong>Ten suggestions per pair</strong><br>Score the lower share found</div></li></ul><p>Under Balance both readers, the two-tower model scored <strong>4.7%</strong>, clearing the pipeline’s 4.2% threshold, set from the strongest baseline under that rule. The ALS model in the public app scored 2.4%. Under Highest average match, those scores rose to <strong>6.2%</strong> and 4.3%. Looking at which books readers liked together did better on that setting (7.1%). Combining that method with ALS reached 7.4%, but the difference from 7.1% was inconclusive.</p>
+</div><h2 id="results" tabindex="-1">How often did we find a favorite?</h2>
+<p>We formed 300 simulated pairs from Goodreads readers held out of training. Each method saw five favorites per reader and got ten guesses per pair to find other books they liked. The app shows five suggestions.</p>
+<p>Each pair’s score is the lower of its two readers’ recovery rates. Find favorites for only one reader and the pair scores zero. Choosing a new book still takes two votes.</p>
+<ul class="test-setup" aria-label="How the comparison worked"><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 20v-2a6 6 0 0 1 12 0v2m3-6a4 4 0 0 1 5 4v2"/></svg><div><strong>300 reader pairs</strong><br>Half similar, half different</div></li><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"/></svg><div><strong>Five favorites per person</strong><br>Other favorites held back</div></li><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><div><strong>Ten suggestions per pair</strong><br>Score the lower share found</div></li></ul><p>Under Balance both readers, the two-tower model scored <strong>4.7%</strong>, clearing the pipeline’s 4.2% threshold, set from the strongest baseline under that rule. We refitted ALS on training readers using the public app’s settings. That fit scored 2.4%. Under Highest average match, the two-tower score rose to <strong>6.2%</strong> and the ALS refit to 4.3%. The method based on books people liked together reached 7.1% under that rule. Combining it with ALS reached 7.4%, an inconclusive difference.</p>
 <figure class="results-chart" aria-labelledby="chart-title"><div class="chart-header"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V5m5 11v-4"/></svg><div><h3 id="chart-title">Hidden favorites recovered</h3>
 <p>Average of the lower recovery rate in each pair. <strong>Higher is better.</strong></p>
 </div></div>
@@ -277,31 +277,31 @@
 <p>If the same ten guesses recover 30% of one reader’s hidden favorites and 10% of the other’s, the pair scores 10%. Each bar averages that lower share across the 300 pairs.</p>
 </div><ul class="bar-list" aria-label="Highest average match results">
 <li class="baseline"><span>Most popular books</span><strong>3.8%</strong><div class="bar" aria-hidden="true"><i style="--length:47.50%"></i></div></li>
-<li class="served"><span>ALS (public app)</span><strong>4.3%</strong><div class="bar" aria-hidden="true"><i style="--length:53.75%"></i></div></li>
+<li class="served"><span>ALS refit with app settings</span><strong>4.3%</strong><div class="bar" aria-hidden="true"><i style="--length:53.75%"></i></div></li>
 <li class=""><span>Refined ALS</span><strong>5.9%</strong><div class="bar" aria-hidden="true"><i style="--length:73.75%"></i></div></li>
 <li class=""><span>Books read together</span><strong>7.1%</strong><div class="bar" aria-hidden="true"><i style="--length:88.75%"></i></div></li>
 <li class=""><span>Combined approach</span><strong>7.4%</strong><div class="bar" aria-hidden="true"><i style="--length:92.50%"></i></div></li>
 <li><span>Two-tower (pipeline run)</span><strong>6.2%</strong><div class="bar" aria-hidden="true"><i style="--length:77.50%"></i></div></li>
-</ul><div aria-hidden="true" class="bar-scale"><span>0%</span><span>2%</span><span>4%</span><span>6%</span><span>8%</span></div><figcaption>All six bars show Highest average match. Open the table below to compare the same methods under both rules. <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md#results-against-the-gate">See the evaluation results</a>.</figcaption></figure>
+</ul><div aria-hidden="true" class="bar-scale"><span>0%</span><span>2%</span><span>4%</span><span>6%</span><span>8%</span></div><figcaption>The bars show the highest-average ranking. The table compares both rules. <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md#results-against-the-gate">See the evaluation results</a>.</figcaption></figure>
 <details class="blog-disclosure results-table" id="results-table">
 <summary><span>Compare both ranking settings</span></summary>
 <div class="disclosure-body"><div class="table-frame">
 <table><caption>Share of hidden favorites recovered for the reader with the lower recovery rate, averaged over 300 pairs. Higher is better; compare methods within the same column.</caption>
 <thead><tr><th scope="col">Method</th><th scope="col">Balance both<br><span>App default</span></th><th scope="col">Highest average</th></tr></thead><tbody>
 <tr class=""><th scope="row">Most popular books</th><td>3.8%</td><td>3.8%</td></tr>
-<tr class="served-row"><th scope="row">ALS (public app)</th><td>2.4%</td><td>4.3%</td></tr>
+<tr class="served-row"><th scope="row">ALS refit with app settings</th><td>2.4%</td><td>4.3%</td></tr>
 <tr class=""><th scope="row">Refined ALS</th><td>2.7%</td><td>5.9%</td></tr>
 <tr class=""><th scope="row">Books read together</th><td>4.2%</td><td>7.1%</td></tr>
 <tr class=""><th scope="row">Combined approach</th><td>3.8%</td><td>7.4%</td></tr>
 <tr><th scope="row">Two-tower (pipeline run)</th><td>4.7%</td><td>6.2%</td></tr>
 </tbody></table>
 </div>
-<p class="table-note">The “most popular books” list stays the same in both columns because it does not use either reader’s picks.</p>
+<p class="table-note">The popularity list ignores both shelves, so it scores 3.8% under either rule.</p>
 </div>
 </details>
 <h2 id="galaxy" tabindex="-1">Explore the two shelves</h2>
 <p>Taste Galaxy uses UMAP to map 5,000 books in two dimensions. Blue and coral mark the readers’ picks. <strong>Five gold points show the ranked suggestions.</strong> Tap a reader to find <em>The Tombs of Atuan</em> or <em>Ship of Magic</em> near the first suggestion, <em>The Dragonbone Chair</em>.</p>
-<p>Flattening the book profiles changes which dots look close together. Follow the gold numbers for the shortlist order. The walkthrough shows Taste Galaxy in use. The public one-screen app uses the earlier “Book connections” view.</p>
+<p>Flattening the book profiles into a map changes which dots look close together. Follow the gold numbers for the shortlist order. The walkthrough shows Taste Galaxy. The public one-screen app uses the earlier “Book connections” view.</p>
 <figure class="galaxy-explorer interactive-figure" data-explorer="galaxy" data-view="pick" aria-labelledby="galaxy-figure-title">
 <figcaption class="explorer-head"><strong id="galaxy-figure-title">The Dragonbone Chair on the map</strong><span class="interactive-label">Interactive figure</span><span class="explorer-instruction">Select <b>Reader A</b>, <b>Reader B</b>, or <b>Shared pick</b> below. The outlined point moves to the book you chose.</span></figcaption>
 <div class="galaxy-controls" role="group" aria-label="Choose a map highlight">
