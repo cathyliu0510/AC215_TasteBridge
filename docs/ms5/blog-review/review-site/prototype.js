@@ -25,18 +25,18 @@
   const modeBtns=Array.from(pane.querySelectorAll('[data-play-mode]'));
   const out=pane.querySelector('#play-progress');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const nextTitles={a:'Reader A: Add a sample shelf',b:'Reader B: Add a sample shelf',review:'Both shelves are ready', 'vote-a':'Reader A: Cast a vote','vote-b':'Reader B: Cast a vote',outcome:'See what happens'};
+  const nextTitles={a:'Add Reader A’s favorites',b:'Add Reader B’s favorites',review:'Both shelves are ready', 'vote-a':'Reader A: Cast a vote','vote-b':'Reader B: Cast a vote',outcome:'See what happens'};
   function render(focus=false){
     for(const btn of modeBtns) btn.setAttribute('aria-pressed',String(btn.dataset.playMode===state.mode));
     groups.forEach(g=>{g.hidden=g.dataset.step!==state.phase});
     const active=groups.find(g=>!g.hidden);
-    pane.querySelector('#play-handoff').textContent=state.mode==='screen'?'Same screen: hand the device to Reader B.':'Separate browsers: now play Reader B, joining by invitation.';
-    pane.querySelector('#play-mode-explanation').textContent=state.mode==='screen'?'The public app lets you pass one device between readers.':'In this simulation, you play both sides of a browser invitation in one tab.';
+    pane.querySelector('#play-handoff').textContent=state.mode==='screen'?'Pass the screen to Reader B to add the second shelf.':'You’re the invited reader now. Add your five books.';
+    pane.querySelector('#play-mode-explanation').textContent=state.mode==='screen'?'Start with Reader A’s books, then pass the screen to Reader B.':'Start with Reader A. After the first shelf, you’ll take the invited reader’s turn here.';
     out.textContent='Step '+(phases.indexOf(state.phase)+1)+' of '+phases.length+': '+nextTitles[state.phase];
     if(state.phase==='outcome') {
       const both=state.votes.length===2&&state.votes.every(x=>x==='yes');
       pane.querySelector('#play-result-title').textContent=both?'You both said yes':'Not a match this round';
-      pane.querySelector('#play-result-copy').textContent=both?'The Name of the Rose is your shared pick.':'In the app, a pass brings up the next book. Start over to try this sample again.';
+      pane.querySelector('#play-result-copy').textContent=both?'The Name of the Rose is your shared pick.':'In the app, a pass brings up the next book. Choose Start over to vote again.';
     }
     if(focus){
       if(!reduced.matches&&active.animate)active.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:225,easing:'ease-out'});

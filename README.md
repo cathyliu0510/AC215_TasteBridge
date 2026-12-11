@@ -4,7 +4,7 @@
 
 TasteBridge helps two readers choose a book by turning five favorites each into a shared shortlist, with a reason for each reader.
 
-[Watch the demo](https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view) · [Run locally](#run-the-app) · [Deployment and slides](docs/ms4/submission-handoff.md#presentation-and-demo)
+[Watch the six-minute MS5 demo](https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk) · [Run locally](#run-the-app) · [MS4 walkthrough](https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view) · [MS4 deployment and slides](docs/ms4/submission-handoff.md#presentation-and-demo)
 
 ## Quick start
 
