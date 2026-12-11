@@ -182,14 +182,27 @@
 #playable h3:focus{outline:none}.play-books{display:flex;flex-wrap:wrap;padding:0;list-style:none;gap:.36rem}
 .play-books li,.play-reasons div{border:1px solid #c6d4c5;background:#eff4e9;border-radius:.35rem;padding:.25rem .5rem;font-size:.93rem}
 .play-reasons{display:flex;gap:.6rem;flex-wrap:wrap}.play-reasons dt{font-weight:700}.play-reasons dd{margin:0;color:#344f44}
+.demo-actions{display:flex;align-items:baseline;flex-wrap:wrap;gap:.35rem 1rem}
+.demo-player{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:8px;background:#13221c}
 </style></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="wordmark approved-wordmark" href="#main" aria-label="TasteBridge"><svg viewBox="279 105 560 103" width="222" height="41" aria-hidden="true"><image href="assets/approved-logo.png" width="1200" height="760"/></svg></a><nav aria-label="Project links"><a href="https://github.com/cathyliu0510/AC215_TasteBridge">Code on GitHub</a></nav>
 </header>
 <main class="essay" id="main"><h1>TasteBridge: How Two Readers Pick One Book</h1>
 <p class="edition byline">Jenny Zhu, Anhad Ahluwalia, Cathy Liu, Nikhil Babani, YiTong Li</p>
 <p class="lead">One of you reads Agatha Christie. The other reads Tolkien. What could you read together? Pick five favorites each. TasteBridge then suggests five books, with a reason for each reader. You choose a book only when you both vote yes.</p>
 <p>Umberto Eco’s <em>The Name of the Rose</em> comes first for these shelves. The Christie reader gets a murder mystery. The only tag Eco’s novel shares with the Tolkien pick is “classics.” Would you both say yes?</p>
-<p><a class="start-play" href="#try-demo">Play the two-reader prototype</a></p><section id="try-demo" class="playable" aria-labelledby="play-title">
+<nav class="demo-actions" aria-label="Watch or try TasteBridge"><a class="start-play" href="#try">Watch the six-minute demo</a><a href="#try-demo">Play the two-reader prototype</a></nav>
+<section id="try-demo" class="playable" aria-labelledby="play-title">
   <header class="play-intro"><p class="play-eyebrow">Playable prototype</p><h2 id="play-title">Try both sides of a reading desk</h2><p>Pick a mode, add the two shelves and see why <em>The Name of the Rose</em> comes up. Then cast a vote for each reader.</p><p class="play-note">Try both roles here with sample books. The browser invitation is simulated.</p></header>
+  <details class="blog-disclosure short-walkthrough" id="walkthrough">
+    <summary>Watch the one-screen walkthrough (1:34)</summary>
+    <figure>
+      <video class="demo-player" aria-label="One-screen walkthrough" controls playsinline preload="none" width="1280" height="720" poster="assets/walkthrough-poster.webp">
+        <source src="assets/walkthrough.mp4" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="assets/walkthrough.en.vtt">
+      </video>
+      <figcaption>Two readers vote on Eco’s novel. The closing scene previews Taste Galaxy. <a href="assets/walkthrough.mp4">Open the walkthrough video</a></figcaption>
+    </figure>
+  </details>
   <div id="playable">
     <div class="play-modes" role="group" aria-label="Choose a demo mode"><button type="button" data-play-mode="screen" aria-pressed="true">One screen</button><button type="button" data-play-mode="invite" aria-pressed="false">Separate browsers</button></div>
     <p id="play-mode-explanation" aria-live="polite"></p>
@@ -235,7 +248,7 @@
 </noscript>
 </div></details>
 <nav class="essay-toc" aria-labelledby="toc-title"><p id="toc-title">On this page</p>
-<ol><li><a href="#pick"><strong>Two ways to read together</strong><span>Choose one screen or two</span></a></li><li><a href="#ranking"><strong>Why this book rose to the top</strong><span>Flip the rule and change the order</span></a></li><li><a href="#results"><strong>How often did we find a favorite?</strong><span>See which books we recovered</span></a></li><li><a href="#galaxy"><strong>Explore the two shelves</strong><span>Read the Taste Galaxy map</span></a></li><li><a href="#try"><strong>Watch the walkthrough</strong><span>See the app and read the technical notes</span></a></li></ol>
+<ol><li><a href="#pick"><strong>Two ways to read together</strong><span>Choose one screen or two</span></a></li><li><a href="#ranking"><strong>Why this book rose to the top</strong><span>Flip the rule and change the order</span></a></li><li><a href="#results"><strong>How often did we find a favorite?</strong><span>See which books we recovered</span></a></li><li><a href="#galaxy"><strong>Explore the two shelves</strong><span>Read the Taste Galaxy map</span></a></li><li><a href="#try"><strong>Watch the six-minute demo</strong><span>See how TasteBridge makes a recommendation</span></a></li></ol>
 </nav>
 <h2 id="ranking" tabindex="-1">Why this book rose to the top</h2>
 <p>Tap the two shelves below. Eco’s novel shares mystery, crime and classics with Christie’s <em>The Mysterious Affair at Styles</em>. With Tolkien’s <em>The Silmarillion</em>, only the classics tag overlaps.</p>
@@ -250,7 +263,7 @@
 <button type="button" class="bridge-pick" data-view-button="both" aria-pressed="true" aria-controls="bridge-reading"><img src="assets/tastebridge-mark.svg" alt="" width="38" height="38"><span><span>Top shared suggestion: Show both shelves</span><strong>The Name of the Rose</strong></span></button>
 <p class="explorer-note" id="bridge-reading" aria-live="polite">Eco’s novel shares three tags with the Christie book and one with the Tolkien book.</p>
 </figure>
-<p>Each book’s two match scores, one per reader, stay fixed. <strong>Balance both readers</strong>, the default, ranks by the lower score and puts Eco first. Switch to <strong>Highest average match</strong> below. One reader’s strong match can offset the other’s weaker one, and <em>Evil Under the Sun</em> takes the lead.</p>
+<p>Each book’s two match scores, one per reader, stay fixed. <strong>Balance both readers</strong>, the default, ranks by the lower score and puts Eco first. Switch to <strong>Highest average match</strong> below. One reader’s strong match can offset the other’s weaker one, and <em>Death on the Nile</em> takes the lead.</p>
 <div class="ranking-stage"><fieldset class="ranking-example">
 <legend>Try both ranking settings</legend><p class="click-guide"><strong>Start here:</strong> Select <b>Highest average match</b> to change the top book. Select <b>Balance both readers</b> to switch back.</p>
 <input type="radio" id="rank-balance" name="rank-mode" checked><label for="rank-balance">Balance both readers</label>
@@ -258,7 +271,7 @@
 <div class="rank-example rank-balance"><p>Use the <strong>lower</strong> match score. A poor fit for either reader moves the book down.</p>
 <div><span>Top suggestion for the shelves above</span><strong>The Name of the Rose</strong></div></div>
 <div class="rank-example rank-average"><p>Take the <strong>average</strong>. A strong match for one reader can lift the book.</p>
-<div><span>Top suggestion for the same shelves</span><strong>Evil Under the Sun</strong></div></div>
+<div><span>Top suggestion for the same shelves</span><strong>Death on the Nile</strong></div></div>
 <p class="rank-note">Same shelves, same scores.</p>
 <p id="ranking-change" class="visually-hidden" role="status" aria-live="polite"></p>
 </fieldset>
@@ -301,7 +314,7 @@
 </details>
 <h2 id="galaxy" tabindex="-1">Explore the two shelves</h2>
 <p>Taste Galaxy uses UMAP to map 5,000 books in two dimensions. Blue and coral mark the readers’ picks. <strong>Five gold points show the ranked suggestions.</strong> Tap a reader to find <em>The Tombs of Atuan</em> or <em>Ship of Magic</em> near the first suggestion, <em>The Dragonbone Chair</em>.</p>
-<p>Flattening the book profiles into a map changes which dots look close together. Follow the gold numbers for the shortlist order. The walkthrough shows Taste Galaxy. The public one-screen app uses the earlier “Book connections” view.</p>
+<p>Flattening book profiles onto a map changes which dots look close together, so follow the gold numbers for the shortlist order. This preview shows Taste Galaxy. The public one-screen app uses the earlier “Book connections” view.</p>
 <figure class="galaxy-explorer interactive-figure" data-explorer="galaxy" data-view="pick" aria-labelledby="galaxy-figure-title">
 <figcaption class="explorer-head"><strong id="galaxy-figure-title">The Dragonbone Chair on the map</strong><span class="interactive-label">Interactive figure</span><span class="explorer-instruction">Select <b>Reader A</b>, <b>Reader B</b>, or <b>Shared pick</b> below. The outlined point moves to the book you chose.</span></figcaption>
 <div class="galaxy-controls" role="group" aria-label="Choose a map highlight">
@@ -313,9 +326,15 @@
 <span class="galaxy-ring" aria-hidden="true"></span></div>
 <p class="explorer-note" id="galaxy-reading" aria-live="polite">The Dragonbone Chair came first on this pair’s shortlist. Its gold label shows that rank, not a distance score.</p>
 <div class="galaxy-static-key"><ul class="map-key" aria-label="Taste Galaxy legend"><li class="reader-a"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"/></svg><div><strong>Reader A’s favorite</strong><br><em>The Tombs of Atuan</em></div></li><li class="reader-b"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"/></svg><div><strong>Reader B’s favorite</strong><br><em>Ship of Magic</em></div></li><li class="both"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20m-17-7 14 14M19 5 5 19"/></svg><div><strong>Top shared suggestion</strong><br><em>The Dragonbone Chair</em></div></li></ul></div><figcaption><strong>Distance is not rank.</strong> The gold numbers show the recommendation order.</figcaption></figure>
-<h2 id="try" tabindex="-1">Watch the walkthrough</h2>
-<section class="demo-section" aria-labelledby="demo"><h3 id="demo" class="visually-hidden">Short walkthrough video</h3>
-<figure><video aria-label="TasteBridge short walkthrough" controls playsinline width="1280" height="720" preload="none" poster="assets/cover.jpg" style="width:100%;height:auto;border-radius:8px;background:#13221c"><source src="assets/walkthrough.mp4" type="video/mp4"></video><figcaption><a href="https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view">Open the short walkthrough in Google Drive</a></figcaption></figure>
+<h2 id="try" tabindex="-1">Watch the six-minute demo</h2>
+<section class="demo-section" aria-labelledby="try" id="demo">
+<figure>
+  <video class="demo-player" aria-label="TasteBridge project demo, six minutes" controls playsinline preload="none" width="1280" height="720" poster="assets/cover.jpg">
+    <source src="assets/project-demo.mp4" type="video/mp4">
+    <track kind="captions" srclang="en" label="English" src="assets/project-demo.en.vtt">
+  </video>
+  <figcaption><a href="https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk">Watch the full demo on Google Drive</a></figcaption>
+</figure>
 </section>
 <details class="blog-disclosure" id="technical-notes"><summary><span>Technical notes and sources</span></summary><div class="disclosure-body"><p>The public app runs on <strong>Google Kubernetes Engine</strong>. A Node.js relay forwards requests to FastAPI, which loads the 5,000-book ALS model before serving recommendations. We <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/ms5/kubernetes/docs/ms5/kubernetes/scaling-record.txt">scaled the service from one ready copy to three and back</a> and checked the model at each step.</p>
 <p>The site uses HTML, CSS and JavaScript. GitHub Actions runs the tests. <a href="https://github.com/cathyliu0510/AC215_TasteBridge/pull/25">Automatic app deployment</a> is under review.</p>
@@ -418,10 +437,10 @@ const vote=document.querySelector('#vote-status');
 if(vote)new MutationObserver(()=>cue(vote)).observe(vote,{childList:true,characterData:true,subtree:true});
 for(const el of document.querySelectorAll('.explorer-note')) new MutationObserver(()=>cue(el)).observe(el,{childList:true,characterData:true,subtree:true});
 for(const input of document.querySelectorAll('input[name="rank-mode"]')) input.addEventListener('change',()=>{
-const average=input.id==='rank-average';
-const name=average?'Evil Under the Sun':'The Name of the Rose';
-document.querySelector('#ranking-change').textContent='Top suggestion: '+name+'. The two match scores did not change.';
-cue(document.querySelector(average?'.rank-average':'.rank-balance'));
+  const example = document.querySelector('.rank-example.' + input.id);
+  const book = example.querySelector('div > strong').textContent;
+  document.querySelector('#ranking-change').textContent = 'Top suggestion: ' + book + '. The two match scores did not change.';
+  cue(example);
 });
 if('IntersectionObserver'in window && !reduced.matches){
 const io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target);}}, {threshold:.3});

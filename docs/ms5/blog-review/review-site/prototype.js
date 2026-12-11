@@ -3,7 +3,24 @@
   if (!pane) return;
   const state = {mode:'screen', phase:'a', submitted:[], votes:[]};
   const phases=['a','b','review','vote-a','vote-b','outcome'];
-  const readers={a:{label:'Reader A',shelf:'Mystery',books:['The Mysterious Affair at Styles','Murder on the Orient Express','And Then There Were None','The Murder of Roger Ackroyd','Death on the Nile']},b:{label:'Reader B',shelf:'Fantasy',books:['The Silmarillion','The Hobbit','The Fellowship of the Ring','A Wizard of Earthsea','The Tombs of Atuan']}};
+  const readers = {
+    a: {
+      label: 'Reader A',
+      shelf: 'Mystery',
+      books: [
+        'And Then There Were None', 'Murder on the Orient Express', 'The Mysterious Affair at Styles',
+        'The Murder of Roger Ackroyd', 'Murder at the Vicarage'
+      ]
+    },
+    b: {
+      label: 'Reader B',
+      shelf: 'Fantasy',
+      books: [
+        'The Hobbit', 'The Fellowship of the Ring', 'The Return of the King',
+        'The Two Towers', 'The Silmarillion'
+      ]
+    }
+  };
   const groups=Array.from(pane.querySelectorAll('[data-step]'));
   const modeBtns=Array.from(pane.querySelectorAll('[data-play-mode]'));
   const out=pane.querySelector('#play-progress');
