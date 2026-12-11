@@ -71,7 +71,7 @@ The gate is only as good as the evaluator. These unit tests run in
 
 The pipeline steps are tested too:
 - `src/models/twotower/tests/test_steps.py` covers `check_data`, `evaluate` and `publish`. It runs in [Two-tower CI](../../.github/workflows/twotower.yml).
-- `deploy/twotower/tests/test_pipeline.py::test_gate_compares_least_misery_with_the_threshold` compiles the pipeline. It then asserts that the gate compares `min_recall_lm` with `>=`, that the default threshold is 0.042, and that `publish` sits inside the gate.
+- `deploy/twotower/tests/test_pipeline.py::test_gate_compares_least_misery_with_the_threshold` compiles the pipeline. It then asserts that the gate compares `min_recall_lm` with `>=`, that the default threshold is 0.042, and that `publish` sits inside the gate. It runs in [Pipeline CI](../../.github/workflows/pipeline-ci.yml) on every push and pull request that touches `deploy/twotower/`, and again before each automatic retraining run.
 
 The pipeline is deterministic. Its baseline scores in both pipeline runs matched the standalone
 runs to the last digit.
@@ -82,8 +82,12 @@ runs to the last digit.
   `gs://tastebridge-twotower/models/`. The app does not pick it up automatically. The app still
   serves B2 ALS, which scores *below* the threshold. Connecting "passed the gate" to "deployed" is
   open MS5 work.
-- **No automatic retraining yet.** The pipeline is started by hand (`uv run python pipeline.py --run`).
-  Nothing triggers it on a data or code change.
+- **Retraining is triggered through `pipeline.py`, not by every source edit.**
+  [Retrain on Vertex AI](../../.github/workflows/retrain.yml) runs when `deploy/twotower/pipeline.py`
+  changes on `main`. That file pins the training image (code), the data snapshot and the threshold.
+  A change to `src/models/twotower` or a new DVC snapshot is picked up once the image is rebuilt
+  or the snapshot is uploaded and its digest or path is updated in `pipeline.py`. Rebuilding the
+  image and uploading the snapshot are still manual.
 - **The gate scores TEST, which is also used for reporting.** The threshold and gate were fixed
   before any pipeline run, and models were tuned on TUNE. Still, repeated gated runs on the
   same TEST pairs slowly turn TEST into a tuning set. A fresh holdout would be needed before
@@ -91,8 +95,6 @@ runs to the last digit.
 - **ALS is scored as a refit.** For the ALS branch, the evaluator refits ALS on TRAIN readers
   with the same settings, rather than scoring the exported file, which was fitted on all readers.
   See the [pipeline README](../../deploy/twotower/README.md#ml-pipeline-vertex-ai-pipelines).
-- **The pipeline gate test is not in CI.** `deploy/twotower/tests/test_pipeline.py` runs locally
-  but no workflow runs it yet.
 - **The hybrid is not in the pipeline, and it would not pass the gate.** It has no pipeline branch. It
   leads on the average score (0.0738) but scores 0.0379 on least misery, below 0.042. Its blend
   weight was tuned for the average setting, so a least-misery-tuned version may do better.
