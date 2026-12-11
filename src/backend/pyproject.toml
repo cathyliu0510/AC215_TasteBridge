@@ -22,7 +22,7 @@ pythonpath = ["."]
 source = ["app"]
 
 [tool.coverage.report]
-fail_under = 50
+fail_under = 70
 
 [dependency-groups]
 dev = [

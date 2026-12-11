@@ -130,9 +130,11 @@ def test_two_editions_become_one_row_with_best_rating(tmp_path):
     raw = tmp_path / "raw"
     raw.mkdir()
     shelves = [{"count": "10", "name": "fantasy"}]
-    ed = lambda b, w, rc: {"book_id": b, "work_id": w, "title": f"T{w}", "ratings_count": rc,
-                           "authors": [{"author_id": "1", "role": ""}], "popular_shelves": shelves,
-                           "description": "A long enough invented description for the quality check."}
+    def ed(b, w, rc):
+        # One raw edition record; editions sharing a work_id should collapse into one row
+        return {"book_id": b, "work_id": w, "title": f"T{w}", "ratings_count": rc,
+                "authors": [{"author_id": "1", "role": ""}], "popular_shelves": shelves,
+                "description": "A long enough invented description for the quality check."}
     _write(raw / "books_fantasy.json.gz", [ed("1", "W1", "100"), ed("2", "W1", "5"), ed("3", "W2", "1")])
     _write(raw / "books_mystery.json.gz", [])
     # user u1 rates both editions of W1 (3 and 5): one row with rating 5 must remain.

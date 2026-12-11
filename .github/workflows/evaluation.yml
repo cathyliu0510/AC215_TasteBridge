@@ -4,7 +4,7 @@
 # Action pins, runner, uv and ruff versions match app-ci.yml.
 # Reproduce locally from src/evaluation/:
 #   uv tool run --from ruff==0.14.5 ruff check evaluation tests
-#   uv run pytest --cov --cov-fail-under=50
+#   uv run pytest --cov --cov-fail-under=70
 name: Evaluation CI
 
 on:
@@ -50,11 +50,11 @@ jobs:
         run: uv tool run --from ruff==0.14.5 ruff check evaluation tests
       - name: Install (exact versions from uv.lock)
         run: uv sync --locked
-      - name: Unit and integration tests (coverage >= 50%)
+      - name: Unit and integration tests (coverage >= 70%)
         run: >-
           uv run pytest
           --cov --cov-report=term --cov-report=xml
-          --cov-fail-under=50
+          --cov-fail-under=70
           --junitxml=pytest-report.xml
       - name: Coverage summary
         if: always()

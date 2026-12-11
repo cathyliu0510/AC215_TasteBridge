@@ -1,0 +1,321 @@
+WEBVTT
+
+00:00.235 --> 00:01.985
+Jenny: Now, here’s two friends,
+
+00:02.340 --> 00:04.245
+Jenny: but we have different tastes in books.
+
+00:04.570 --> 00:05.820
+Jenny: What should we read together?
+
+00:06.375 --> 00:07.515
+Jenny: We’ll start on one screen,
+
+00:07.515 --> 00:09.750
+Jenny: then explore Taste Galaxy like a game
+
+00:09.750 --> 00:11.845
+Jenny: to find a book we both like.
+
+00:12.315 --> 00:15.385
+Jenny: And next, we’ll try an invite on separate screens
+
+00:15.390 --> 00:17.925
+Jenny: and see how we rank and test suggestions,
+
+00:17.955 --> 00:20.170
+Jenny: and we’ll reveal our picks.
+
+00:24.185 --> 00:27.942
+Cathy: Say you love Agatha Christie
+and I keep going back to Tolkien.
+
+00:28.549 --> 00:30.828
+Cathy: What would we both pick for a book club?
+
+00:31.497 --> 00:34.700
+Cathy: With TasteBridge, we each bring five favorites.
+
+00:35.090 --> 00:37.062
+Cathy: We get five suggestions back,
+
+00:37.246 --> 00:40.326
+Cathy: and we can see how each
+book connects to our shelves.
+
+00:41.227 --> 00:42.808
+Cathy: Here are two of those favorites.
+
+00:43.424 --> 00:48.188
+Cathy: One reader chose The Mysterious
+Affair at Styles, a Christie mystery.
+
+00:48.188 --> 00:50.953
+Cathy: The other chose Tolkien’s The Silmarillion.
+
+00:51.877 --> 00:54.013
+Cathy: Look at the book underneath them.
+
+00:54.280 --> 00:55.471
+Cathy: Neither reader picked it,
+
+00:55.656 --> 00:57.853
+Cathy: but it came first on their shared list.
+
+00:58.654 --> 01:01.343
+Cathy: Jenny will show you what happens when they open it.
+
+01:07.333 --> 01:11.153
+Jenny: Here’s our public demo,
+where two readers share one screen.
+
+01:11.573 --> 01:15.253
+Jenny: I’ll take the first shelf and
+pick five Agatha Christie books.
+
+01:16.553 --> 01:19.313
+Jenny: Here’s my list on the right, and now it’s your turn.
+
+01:21.433 --> 01:24.853
+Jenny: You search for Tolkien and
+add five of your own favorites.
+
+01:26.013 --> 01:28.553
+Jenny: You see The Silmarillion goes on your shelf.
+
+01:29.333 --> 01:31.953
+Jenny: And now we’ve got two full shelves.
+
+01:32.813 --> 01:36.853
+Jenny: Let’s see what comes up
+when I click Find our shared reads.
+
+01:38.693 --> 01:39.693
+Jenny: There are five suggestions.
+
+01:39.893 --> 01:42.073
+Jenny: First up is The Name of the Rose.
+
+01:42.633 --> 01:45.353
+Jenny: On my side, it connects to a Christie mystery.
+
+01:46.073 --> 01:48.573
+Jenny: And on yours, it connects to The Silmarillion.
+
+01:48.873 --> 01:51.853
+Jenny: So we each get a reason to try it.
+
+01:53.573 --> 01:54.853
+Jenny: And I’ll choose Interested.
+
+01:55.373 --> 01:57.333
+Jenny: And now it’s waiting for your answer.
+
+01:59.233 --> 02:00.333
+Jenny: You’re interested too.
+
+02:00.333 --> 02:02.713
+Jenny: So with both votes in,
+
+02:03.473 --> 02:05.153
+Jenny: we can choose the book together.
+
+02:08.073 --> 02:09.893
+Jenny: So I click Choose this book together,
+
+02:10.553 --> 02:12.293
+Jenny: and there’s our pick.
+
+02:14.373 --> 02:16.093
+Jenny: And I’ll refresh this page.
+
+02:16.373 --> 02:19.353
+Jenny: You can see it’s still marked Chosen together.
+
+02:25.653 --> 02:28.113
+Jenny: Our Taste Galaxy preview uses different shelves.
+
+02:28.113 --> 02:30.133
+Jenny: Blue dots mark the first shelf,
+
+02:30.593 --> 02:32.493
+Jenny: and coral dots mark the second,
+
+02:33.013 --> 02:36.113
+Jenny: and the five gold numbers are our ranked suggestions.
+
+02:37.753 --> 02:39.773
+Jenny: Click one to see both shelf connections.
+
+02:47.433 --> 02:50.963
+YiTong: We tested invitations in
+two browsers on one computer.
+
+02:51.983 --> 02:53.903
+YiTong: I start a desk and copy the invite.
+
+02:54.683 --> 02:57.043
+YiTong: I save five favorites and close my tab.
+
+02:58.323 --> 03:00.283
+YiTong: The other reader opens the link later.
+
+03:02.306 --> 03:05.129
+Nikhil: Both browsers get the same five suggestions.
+
+03:06.026 --> 03:08.645
+Nikhil: The second reader votes yes on Tigana and saves.
+
+03:09.553 --> 03:12.202
+Nikhil: The first reader comes back and saves a yes as well.
+
+03:13.025 --> 03:14.809
+Nikhil: Only Tigana got two yeses.
+
+03:14.960 --> 03:16.443
+Nikhil: It’s still there after a refresh.
+
+03:18.484 --> 03:21.024
+Cathy: The books came from the fantasy and mystery
+
+03:21.024 --> 03:24.055
+Cathy: collections in the UC San
+Diego Goodreads Book Graph.
+
+03:24.545 --> 03:26.245
+Cathy: We grouped editions of the same book.
+
+03:26.245 --> 03:30.256
+Cathy: That left five thousand works and
+nearly half a million reader interactions.
+
+03:31.085 --> 03:33.853
+Cathy: Patterns in which books
+people liked give each book a profile.
+
+03:35.000 --> 03:39.369
+Jenny: Our recommendation model
+uses ALS, or Alternating Least Squares.
+
+03:39.369 --> 03:42.552
+Jenny: It learns from past likes
+by reducing prediction errors.
+
+03:42.552 --> 03:45.014
+Jenny: It updates reader profiles with books fixed,
+
+03:45.014 --> 03:47.995
+Jenny: and then book profiles with reader fixed.
+
+03:47.995 --> 03:50.229
+Jenny: We save the book vectors,
+
+03:50.229 --> 03:53.122
+Jenny: and each candidate gets two scores,
+
+03:53.122 --> 03:55.595
+Jenny: one of each shelf with five favorites.
+
+03:55.595 --> 03:57.817
+Jenny: The lower score sets its rank.
+
+03:57.817 --> 04:00.613
+Jenny: And later, Anhad compares
+how many hidden favorites
+
+04:00.613 --> 04:03.190
+Jenny: ALS and a popularity baseline recovered.
+
+04:05.384 --> 04:07.056
+Nikhil: Here’s how a request works.
+
+04:07.384 --> 04:10.615
+Nikhil: The website takes both shelves from the browser
+
+04:10.686 --> 04:13.545
+Nikhil: and passes them to a
+separate recommendation service.
+
+04:14.087 --> 04:17.168
+Nikhil: Both services run on Google Kubernetes Engine.
+
+04:17.504 --> 04:19.027
+Nikhil: We train the model ahead of time.
+
+04:19.189 --> 04:21.296
+Nikhil: The engine loads the saved book profiles,
+
+04:21.694 --> 04:24.199
+Nikhil: then returns five titles and their shelf connections.
+
+04:26.820 --> 04:31.080
+Anhad: To test the suggestions, we paired
+readers whose histories we had held back.
+
+04:32.300 --> 04:36.150
+Anhad: Each method saw five favorites
+from each person and got ten guesses.
+
+04:38.470 --> 04:41.240
+Anhad: Say we find 30% of my hidden favorites
+
+04:41.240 --> 04:44.970
+Anhad: and 10% of yours. Our pair scores 10%.
+
+04:45.680 --> 04:48.630
+Anhad: We averaged the lowest score across 300 pairs.
+
+04:50.410 --> 04:52.950
+Anhad: Here we rank by the average match.
+
+04:52.950 --> 04:59.760
+Anhad: Popular books found just under 4% of
+the lower-scoring reader’s hidden favorites.
+
+04:59.760 --> 05:02.020
+Anhad: The app found just over 4%.
+
+05:02.020 --> 05:06.170
+Anhad: Books liked by the same
+people did better, at just over 7%.
+
+05:07.160 --> 05:11.920
+Anhad: Combining methods edged a little bit higher,
+but we couldn’t tell whether it helped that much.
+
+05:13.650 --> 05:18.500
+Anhad: The app’s default scored 2.4%, below popular books.
+
+05:18.800 --> 05:21.380
+Anhad: This chart tells us about old favorites.
+
+05:21.380 --> 05:23.780
+Anhad: Agreeing on the next book is a different question.
+
+05:27.370 --> 05:29.330
+Anhad: Here’s the public demo on the left.
+
+05:30.100 --> 05:33.300
+Anhad: Both readers chose The
+Name of the Rose on one screen.
+
+05:34.920 --> 05:37.620
+YiTong: On the right is our two-browser test.
+
+05:38.060 --> 05:42.080
+YiTong: Tigana was the only book with
+two yeses, even after we refreshed.
+
+05:44.380 --> 05:47.400
+YiTong: We can try the one-screen version from this code.
+
+05:48.120 --> 05:50.960
+YiTong: Sit down with someone
+and choose five favorites each.
+
+05:52.180 --> 05:55.980
+YiTong: Open a suggestion and look at the books beside it.
+
+05:55.980 --> 05:57.480
+YiTong: Would you read that one together?
