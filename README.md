@@ -4,7 +4,7 @@
 
 TasteBridge helps two readers choose a book by turning five favorites each into a shared shortlist, with a reason for each reader.
 
-[Read the project blog](https://tastebridge-playable-review.landenini.chatgpt.site/) · [Watch the six-minute MS5 demo](https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk) · [Run locally](#run-the-app) · [MS4 walkthrough](https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view) · [MS4 deployment and slides](docs/ms4/submission-handoff.md#presentation-and-demo)
+**[Live app on Kubernetes](http://34.28.165.5/a/?api=1)** · [Watch the six-minute MS5 demo](https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk) · [Run locally](#run-the-app) · [MS4 walkthrough](https://drive.google.com/file/d/1oV40dlAJ3EnOUnfmwx3ULndbGtDBgNGS/view) · [MS4 deployment and slides](docs/ms4/submission-handoff.md#presentation-and-demo)
 
 ## Quick start
 
@@ -38,6 +38,16 @@ Open **http://127.0.0.1:4176/a/?api=1**. [API health](http://127.0.0.1:4176/api/
 
 For a 52-book sample run, use `docker compose -f compose.integration.yml up --build --wait`. See the [integration guide](docs/backend-integration.md) for PowerShell and alternate model paths, or the [data pipeline](docs/ms2/datapipeline/) to rebuild the export from Goodreads.
 
+## Live deployment (Kubernetes)
+
+TasteBridge runs on **GKE Autopilot** (`us-central1`) with the full 5,000-book model:
+**http://34.28.165.5/a/?api=1**. The frontend and backend run as separate pods behind a public
+load balancer, and only the frontend is exposed. Every deploy checks that the live site serves the
+expected model fingerprint and 5,000 books. Merges to `main` redeploy automatically once App CI
+passes. See the [deployment, scaling and rollback runbook](deploy/kubernetes/README.md), the
+[deploy workflow](.github/workflows/deploy-gke.yml) and the
+[scaling record](docs/ms5/kubernetes/scaling-record.txt).
+
 ## How recommendations and the map work
 
 **Ranking.** B2 is an [implicit-feedback alternating least squares (ALS) model](https://ieeexplore.ieee.org/abstract/document/4781121/) with 128-dimensional book vectors. Each reader is represented by the L2-normalized mean of their five L2-normalized book vectors. Candidates are scored by cosine similarity to each reader. **Balance both readers** (the default) ranks by the lower score; **Highest average match** ranks by their mean. The five best candidates outside both shelves form the shortlist. [Ranking code](src/backend/app/recommender.py)
@@ -69,7 +79,7 @@ Run `make ci` for lint, the build, and the app suite. The latest check passed **
 | Topic | Reference |
 | --- | --- |
 | Frontend development | [Build and test the prototype](frontend/prototype/README.md) |
-| API and deployment | [API contract](src/backend/SPEC.md) · [Docker integration](docs/backend-integration.md) · [Cloud Run](deploy/cloud-run/README.md) |
+| API and deployment | [API contract](src/backend/SPEC.md) · [Docker integration](docs/backend-integration.md) · [Kubernetes (GKE)](deploy/kubernetes/README.md) · [Cloud Run](deploy/cloud-run/README.md) |
 | Model training | [Vertex AI and two-tower experiments](deploy/twotower/README.md) · [Hybrid experiments](docs/ms3/hybrid/README.md) |
 | Course milestones | [MS1 proposal](milestones/ms1/) · [MS2 app evidence](docs/ms2/frontend-api/) · [MS3 runbook](docs/ms3/) · [MS4 evidence](docs/ms4/submission-handoff.md) |
 | Earlier README | [Milestone archive](https://github.com/cathyliu0510/AC215_TasteBridge/blob/871db8b/README.md#milestone-3-archive) |

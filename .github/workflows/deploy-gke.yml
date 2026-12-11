@@ -1,0 +1,54 @@
+# Deploy to GKE when a change merges into main, but only after App CI passed on that commit.
+# Builds both images, rolls them out by digest and checks the public app serves the locked
+# 5,000-book model (deploy/kubernetes/deploy.sh). Google access is keyless: GitHub's OIDC
+# token is exchanged through Workload Identity Federation, which trusts only this
+# repository's main branch (deploy/kubernetes/admin-setup.sh). No secrets are stored.
+name: Deploy to GKE
+
+on:
+  workflow_run:
+    workflows: ["App CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-gke
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, deploy and verify on GKE
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Authenticate to Google Cloud (keyless)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/790138140892/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: github-deployer@tastebridge-511403.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          install_components: gke-gcloud-auth-plugin,kubectl
+      - name: Build, push, roll out and verify
+        run: deploy/kubernetes/deploy.sh deploy
+      - name: Record the running deployment
+        if: always()
+        run: |
+          {
+            echo "## GKE deployment"
+            echo '```'
+            deploy/kubernetes/deploy.sh status 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

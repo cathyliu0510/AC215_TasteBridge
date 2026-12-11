@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# Deploy TasteBridge (frontend + backend with the locked 5,000-book model) to GKE Autopilot.
+#
+#   deploy/kubernetes/deploy.sh cluster   # one-time: create the Autopilot cluster (costs money while it exists)
+#   deploy/kubernetes/deploy.sh deploy    # build + push both images, pin them by digest, apply, wait, verify
+#   deploy/kubernetes/deploy.sh build     # only build + push both images; prints their digest references
+#   deploy/kubernetes/deploy.sh verify    # check the public app serves the expected model
+#   deploy/kubernetes/deploy.sh status    # pods, autoscalers, services and the public URL
+#
+# Needs gcloud (signed in), kubectl, gke-gcloud-auth-plugin, curl, python3 and Docker with
+# buildx using the `docker` driver. Settings can be overridden with environment variables.
+set -euo pipefail
+
+PROJECT="${PROJECT:-tastebridge-511403}"
+REGION="${REGION:-us-central1}"
+CLUSTER="${CLUSTER:-tastebridge}"
+NAMESPACE="tastebridge"
+REGISTRY="${REGION}-docker.pkg.dev/${PROJECT}/tastebridge-app"
+# Verified MS3 release image that contains the locked B2 ALS export. Only its four model files
+# are reused (see Dockerfile.backend); the backend code is rebuilt from this checkout.
+MODEL_IMAGE="${MODEL_IMAGE:-${REGISTRY}/backend@sha256:ac3cf6866345d7f195dc8a690054837185de06abe73ee68b60198af6c9737d0a}"
+EXPECTED_FINGERPRINT="${EXPECTED_FINGERPRINT:-cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164}"
+EXPECTED_BOOKS="${EXPECTED_BOOKS:-5000}"
+ROLLOUT_TIMEOUT="${ROLLOUT_TIMEOUT:-600s}"
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "${HERE}/../.." && pwd)"
+OVERLAY="${HERE}/.overlay"
+DOCKER_CONFIG_DIR=""
+
+log() { printf '\n==> %s\n' "$*" >&2; }
+die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+require() { for tool in "$@"; do command -v "$tool" >/dev/null || die "$tool is not on PATH"; done; }
+cleanup() { [[ -n "$DOCKER_CONFIG_DIR" ]] && rm -rf "$DOCKER_CONFIG_DIR"; return 0; }
+trap cleanup EXIT
+
+create_cluster() {
+  require gcloud
+  if gcloud container clusters describe "$CLUSTER" --region "$REGION" --project "$PROJECT" >/dev/null 2>&1; then
+    log "Cluster $CLUSTER already exists in $REGION"
+  else
+    log "Creating GKE Autopilot cluster $CLUSTER in $REGION (takes ~5-10 minutes)"
+    gcloud container clusters create-auto "$CLUSTER" --region "$REGION" --project "$PROJECT"
+  fi
+}
+
+connect() {
+  require gcloud kubectl gke-gcloud-auth-plugin
+  gcloud container clusters get-credentials "$CLUSTER" --region "$REGION" --project "$PROJECT" >/dev/null
+}
+
+# A throwaway Docker config that adds only the registry login helper, so the user's
+# ~/.docker/config.json is never changed. Keeps the current Docker endpoint and buildx plugin.
+docker_cmd() {
+  if [[ -z "$DOCKER_CONFIG_DIR" ]]; then
+    require docker docker-credential-gcloud
+    DOCKER_CONFIG_DIR="$(mktemp -d)"
+    [[ -d "${HOME}/.docker/cli-plugins" ]] && ln -s "${HOME}/.docker/cli-plugins" "${DOCKER_CONFIG_DIR}/cli-plugins"
+    printf '{"credHelpers":{"%s-docker.pkg.dev":"gcloud"},"cliPluginsExtraDirs":[%s]}\n' "$REGION" \
+      '"/opt/homebrew/lib/docker/cli-plugins","/usr/local/lib/docker/cli-plugins","/usr/libexec/docker/cli-plugins"' \
+      > "${DOCKER_CONFIG_DIR}/config.json"
+    export DOCKER_HOST="${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}')}"
+  fi
+  DOCKER_CONFIG="$DOCKER_CONFIG_DIR" docker "$@"
+}
+
+release_tag() {
+  local tag
+  tag="$(git -C "$ROOT" rev-parse --short=12 HEAD)"
+  if [[ -n "$(git -C "$ROOT" status --porcelain -- frontend/prototype src/backend deploy/kubernetes)" ]]; then
+    tag="${tag}-dirty"
+    printf 'warning: uncommitted app or deploy changes; tagging %s\n' "$tag" >&2
+  fi
+  printf '%s\n' "$tag"
+}
+
+pushed_digest() {  # image name, tag -> full reference pinned by digest
+  local digest
+  digest="$(gcloud artifacts docker images describe "${REGISTRY}/$1:$2" --project "$PROJECT" \
+    --format='value(image_summary.digest)')"
+  [[ "$digest" == sha256:* ]] || die "could not read the pushed $1 digest"
+  printf '%s/%s@%s\n' "$REGISTRY" "$1" "$digest"
+}
+
+push_frontend() {
+  local tag="$1"
+  log "Building frontend (linux/amd64) -> ${REGISTRY}/frontend:${tag}"
+  docker_cmd buildx build --platform linux/amd64 --push --tag "${REGISTRY}/frontend:${tag}" \
+    "${ROOT}/frontend/prototype" >&2
+  pushed_digest frontend "$tag"
+}
+
+push_backend() {
+  local tag="$1" base="tastebridge-backend-base:$1"
+  log "Building backend code (linux/amd64)"
+  docker_cmd buildx build --platform linux/amd64 --load --tag "$base" "${ROOT}/src/backend" >&2
+  log "Adding the locked model from ${MODEL_IMAGE%@*} -> ${REGISTRY}/backend:${tag}"
+  docker_cmd buildx build --platform linux/amd64 --push --tag "${REGISTRY}/backend:${tag}" \
+    --build-arg "BASE_IMAGE=${base}" --build-arg "MODEL_IMAGE=${MODEL_IMAGE}" \
+    --file "${HERE}/Dockerfile.backend" "$HERE" >&2
+  pushed_digest backend "$tag"
+}
+
+image_entry() {  # name, full image reference pinned by digest
+  local name="$1" ref="$2"
+  [[ "$ref" == *@sha256:* ]] || die "$name image must be pinned by digest: $ref"
+  printf '  - name: %s\n    newName: %s\n    digest: %s\n' "$name" "${ref%@*}" "${ref#*@}"
+}
+
+apply_manifests() {
+  local backend_image="$1" frontend_image="$2"
+  mkdir -p "$OVERLAY"
+  {
+    printf 'apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\n'
+    printf 'resources:\n  - ../manifests\nimages:\n'
+    image_entry backend "$backend_image"
+    image_entry frontend "$frontend_image"
+  } > "${OVERLAY}/kustomization.yaml"
+
+  log "Applying manifests"
+  kubectl apply -k "$OVERLAY" >&2
+  log "Waiting for the rollout (backend loads and validates the model at startup)"
+  kubectl -n "$NAMESPACE" rollout status deployment/backend --timeout "$ROLLOUT_TIMEOUT" >&2
+  kubectl -n "$NAMESPACE" rollout status deployment/frontend --timeout "$ROLLOUT_TIMEOUT" >&2
+}
+
+external_ip() {
+  local ip=""
+  for _ in $(seq 1 60); do
+    ip="$(kubectl -n "$NAMESPACE" get service frontend -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
+    [[ -n "$ip" ]] && { printf '%s\n' "$ip"; return; }
+    sleep 5
+  done
+  die "the load balancer has no external IP yet; run '$0 status' again shortly"
+}
+
+# The public app must serve the expected model through the frontend relay, and a real
+# five-favorites-per-reader recommendation must succeed.
+verify() {
+  require curl python3
+  local base="http://$(external_ip)" health
+  log "Verifying ${base}"
+  for _ in $(seq 1 30); do
+    health="$(curl -fsS --max-time 10 "${base}/api/health" 2>/dev/null)" && break
+    sleep 5
+  done
+  [[ -n "${health:-}" ]] || die "${base}/api/health did not answer"
+  EXPECTED_FINGERPRINT="$EXPECTED_FINGERPRINT" EXPECTED_BOOKS="$EXPECTED_BOOKS" BASE="$base" HEALTH="$health" \
+  python3 - <<'PY'
+import json, os, urllib.request
+
+health = json.loads(os.environ["HEALTH"])
+assert health["artifact_fingerprint"] == os.environ["EXPECTED_FINGERPRINT"], f"wrong model: {health}"
+assert health["num_books"] == int(os.environ["EXPECTED_BOOKS"]), f"wrong catalogue size: {health}"
+
+def get(path):
+    with urllib.request.urlopen(os.environ["BASE"] + path, timeout=15) as reply:
+        return json.load(reply)
+
+ids = [book["book_id"] for book in get("/api/books/search?q=the&limit=10")]
+assert len(ids) == 10, f"search returned {len(ids)} books"
+request = urllib.request.Request(
+    os.environ["BASE"] + "/api/recommend", method="POST", headers={"Content-Type": "application/json"},
+    data=json.dumps({"reader_a": ids[:5], "reader_b": ids[5:], "k": 5}).encode())
+with urllib.request.urlopen(request, timeout=30) as reply:
+    body = json.load(reply)
+picked = {item["book"]["book_id"] for item in body["recommendations"]}
+assert len(picked) == 5 and not picked & set(ids), "recommendations are not five new books"
+assert body["artifact_fingerprint"] == health["artifact_fingerprint"], "recommend used a different model"
+print(f"verified: {health['model_version']} | {health['num_books']} books | fingerprint "
+      f"{health['artifact_fingerprint'][:12]} | 5 recommendations")
+PY
+  printf '%s/a/?api=1\n' "$base"
+}
+
+status() {
+  connect
+  kubectl -n "$NAMESPACE" get deployments,pods,hpa,services -o wide
+  printf '\nPublic URL: http://%s/a/?api=1\n' "$(external_ip)"
+}
+
+main() {
+  case "${1:-}" in
+    cluster) create_cluster ;;
+    deploy)
+      require git gcloud
+      local tag backend_image frontend_image
+      tag="$(release_tag)"
+      backend_image="${BACKEND_IMAGE:-$(push_backend "$tag")}"
+      frontend_image="${FRONTEND_IMAGE:-$(push_frontend "$tag")}"
+      connect
+      apply_manifests "$backend_image" "$frontend_image"
+      verify ;;
+    build)
+      require git gcloud
+      local tag
+      tag="$(release_tag)"
+      printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$(push_backend "$tag")" "$(push_frontend "$tag")" ;;
+    verify) connect; verify ;;
+    status) status ;;
+    *) sed -n '2,12p' "$0"; exit 2 ;;
+  esac
+}
+
+main "$@"

@@ -1,0 +1,13 @@
+# Backend image for Kubernetes: current backend code + the locked 5,000-book model export.
+# The model files are copied from an already verified image (MODEL_IMAGE, pinned by digest),
+# so CI can rebuild the backend without access to the DVC data bucket. deploy.sh checks the
+# served model fingerprint after every rollout.
+ARG MODEL_IMAGE
+ARG BASE_IMAGE
+FROM ${MODEL_IMAGE} AS model
+
+FROM ${BASE_IMAGE}
+COPY --from=model --chown=0:0 /artifacts/current /artifacts/current
+ENV ARTIFACT_DIR=/artifacts/current \
+    FEEDBACK_PATH=/dev/stdout \
+    PORT=9000
