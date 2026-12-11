@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.artifacts import load_artifacts
 from app.config import Settings
 from app.feedback import FeedbackStore
+from app.reader import ReaderClient
 from app.routers import books, feedback, health, recommend
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -30,6 +31,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         artifacts = load_artifacts(settings.artifact_dir)
         app.state.artifacts = artifacts
         app.state.feedback_store = FeedbackStore(settings.feedback_path)
+        app.state.reader = ReaderClient(settings.reader_url) if settings.reader_url else None
+        if settings.reader_url:
+            logger.info("Two-tower reader service: %s", settings.reader_url)
         logger.info(
             "Loaded model %s (data %s) with %d books from %s",
             artifacts.model_version,
