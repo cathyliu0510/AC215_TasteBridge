@@ -132,3 +132,51 @@ def test_submit_uses_only_supported_init_arguments(tmp_path: Path, monkeypatch) 
     assert seen["job"]["pipeline_root"] == pl.DEFAULTS["pipeline_root"]
     assert seen["job"]["labels"] == {"owner": "team", "component": "pipeline-als"}
     assert seen["sa"] == pl.SA
+
+
+@pytest.mark.parametrize(
+    "states, outcome",
+    [
+        ({"check-data": "SUCCEEDED", "evaluate": "SUCCEEDED", "publish": "SUCCEEDED"}, "published"),
+        ({"evaluate": "SUCCEEDED", "publish": "NOT_TRIGGERED"}, "blocked"),  # below the threshold
+        ({"evaluate": "SUCCEEDED"}, "blocked"),  # publish never created
+        ({"train": "FAILED", "evaluate": "SKIPPED"}, "failed"),
+        ({}, "unknown"),
+    ],
+)
+def test_gate_outcome_reads_the_task_states(states: dict, outcome: str) -> None:
+    assert pl.gate_outcome(states) == outcome
+
+
+def test_submit_wait_reports_the_gate_outcome(tmp_path: Path, monkeypatch, capsys) -> None:
+    """--wait (retrain.yml) blocks on the run, then reports published or blocked."""
+    import google.cloud.aiplatform as aip
+
+    class State:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+    class Task:
+        def __init__(self, name: str, state: str) -> None:
+            self.task_name, self.state = name, State(state)
+
+    class FakeJob:
+        resource_name = "projects/p/locations/us-central1/pipelineJobs/x"
+        waited = False
+
+        def __init__(self, **kwargs):
+            pass
+
+        def submit(self, service_account):
+            pass
+
+        def wait(self):
+            FakeJob.waited = True
+
+        task_details = [Task("evaluate", "SUCCEEDED"), Task("publish", "NOT_TRIGGERED")]
+
+    monkeypatch.setattr(aip, "init", lambda **kwargs: None)
+    monkeypatch.setattr(aip, "PipelineJob", FakeJob)
+    pl.submit(tmp_path / "t.yaml", "twotower", enable_caching=False, parameters={"threshold": 0.042}, wait=True)
+    assert FakeJob.waited
+    assert "gate outcome: blocked" in capsys.readouterr().out

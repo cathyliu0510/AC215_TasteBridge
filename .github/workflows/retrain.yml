@@ -1,0 +1,71 @@
+# Retrain on Vertex AI when what the model is trained from changes on main.
+#
+# deploy/twotower/pipeline.py pins every input of a training run:
+#   - the code:      TWOTOWER_IMAGE, the training image by digest (rebuilt from src/models/twotower)
+#   - the data:      DEFAULTS["data_dir"], the processed snapshot in the bucket (gr-<hash>)
+#   - the release bar: THRESHOLD, least-misery Min-Recall@10 >= 0.042
+# A new image or data snapshot is therefore recorded as a change to pipeline.py, and merging that
+# change into main submits check_data -> train -> evaluate -> gate -> publish. Only a model that
+# passes the gate is published to gs://tastebridge-twotower/models/ (docs/ms5/model-validation.md).
+#
+# Google access is keyless, as in deploy-gke.yml: GitHub's OIDC token is exchanged through the
+# same Workload Identity pool, which trusts only this repository's main branch. The
+# github-retrainer account can only submit Vertex pipelines, run them as twotower-trainer and
+# use the pipeline bucket (deploy/twotower/retrain-setup.sh). No secrets are stored.
+name: Retrain on Vertex AI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deploy/twotower/pipeline.py"
+      - ".github/workflows/retrain.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: retrain
+  cancel-in-progress: false # never cancel a submitted Vertex run halfway
+
+jobs:
+  retrain:
+    name: Test, submit the Vertex pipeline and report the gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75 # the last full run took 23 min (train on a T4, evaluate 9 min)
+    defaults:
+      run:
+        working-directory: deploy/twotower
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.12.10"
+          enable-cache: false
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      - name: Install (exact versions from uv.lock)
+        run: uv sync --locked
+      - name: Check the pipeline and its gate before submitting
+        run: uv run --locked pytest -q
+      - name: Authenticate to Google Cloud (keyless)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/790138140892/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: github-retrainer@tastebridge-511403.iam.gserviceaccount.com
+      - name: Submit and wait (fails if a pipeline step fails)
+        run: uv run --locked python pipeline.py --run --wait 2>&1 | tee run.log
+      - name: Record the outcome
+        if: always()
+        run: |
+          {
+            echo "## Vertex retraining run"
+            echo '```'
+            grep -E "^(compiled|submitted|watch|gate outcome)" run.log || echo "no run submitted"
+            echo '```'
+            echo "published = passed the 0.042 gate; blocked = below the gate, nothing published."
+          } >> "$GITHUB_STEP_SUMMARY"

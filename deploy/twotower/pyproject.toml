@@ -19,3 +19,7 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+# same as src/models/twotower; Pipeline CI runs ruff check and ruff format --check here
+line-length = 120
