@@ -15,6 +15,9 @@ class Settings:
     feedback_path: Path
     cors_origins: tuple[str, ...]
 
+    session_database_url: str | None = None
+    require_shared_sessions: bool = False
+
     @classmethod
     def from_env(cls) -> "Settings":
         raw_origins = os.getenv("CORS_ORIGINS", "*")
@@ -23,7 +26,17 @@ class Settings:
             raise ValueError(
                 "CORS_ORIGINS is set but empty; use '*' or a comma-separated list of origins"
             )
+        session_database_url = os.getenv("SESSION_DATABASE_URL")
+        require_shared_sessions = os.getenv("REQUIRE_SHARED_SESSIONS", "0") == "1"
+        if require_shared_sessions and not session_database_url:
+            raise ValueError("REQUIRE_SHARED_SESSIONS needs a PostgreSQL SESSION_DATABASE_URL")
+        cloud_runtime = os.getenv("K_SERVICE") or os.getenv("KUBERNETES_SERVICE_HOST")
+        if session_database_url and (require_shared_sessions or cloud_runtime):
+            if not session_database_url.startswith(("postgresql://", "postgres://")):
+                raise ValueError("Shared session deployments require PostgreSQL; SQLite is local-only")
         return cls(
+            session_database_url=session_database_url,
+            require_shared_sessions=require_shared_sessions,
             artifact_dir=os.getenv("ARTIFACT_DIR", str(DEFAULT_ARTIFACT_DIR)),
             feedback_path=Path(os.getenv("FEEDBACK_PATH", str(DEFAULT_FEEDBACK_PATH))),
             cors_origins=origins,
