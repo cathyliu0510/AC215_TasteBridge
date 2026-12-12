@@ -70,7 +70,7 @@ The source data are for academic use. [Data preparation and source files](docs/m
 
 ## CI/CD and retraining
 
-**Continuous integration.** Each push runs the workflow for the code it touches. Each workflow lints with ruff, runs the tests and fails if line coverage drops below 70%.
+**Continuous integration.** Each push runs the workflow for the code it touches. Each workflow lints with ruff and runs the tests. All except Pipeline CI also fail if line coverage drops below 70%.
 
 | Workflow | What it tests |
 | --- | --- |
