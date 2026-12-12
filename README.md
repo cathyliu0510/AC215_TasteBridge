@@ -68,11 +68,43 @@ The source data are for academic use. [Data preparation and source files](docs/m
 - **Results:** item-kNN remains the strongest baseline on Min-Recall@10. [Full results](docs/ms2/models/#results-on-the-test-split) distinguish held-out evaluation from the model export refit on all retained readers.
 - **Text retrieval:** MiniLM description vectors and Chroma support a separate retrieval experiment.
 
-## Testing and MS4 evidence
+## CI/CD and retraining
 
-Run `make ci` for lint, the build, and the app suite. The latest check passed **124 backend tests**, **156 frontend tests**, and an HTTP smoke test with the **52-book fixture**. A separate Chrome walkthrough used the trained 5,000-book B2 export and checked both ranking modes, the explanation links, and recovery after refresh.
+**Continuous integration.** Each push runs the workflow for the code it touches. Each workflow lints with ruff, runs the tests and fails if line coverage drops below 70%.
 
-[Testing guide](docs/ms4/testing.md) · [Galaxy browser checks](frontend/prototype/docs/galaxy-review-20261206.md) · [MS4 handoff](docs/ms4/submission-handoff.md)
+| Workflow | What it tests |
+| --- | --- |
+| [App CI](.github/workflows/app-ci.yml) | Backend unit and API integration tests, frontend build and tests, and an HTTP smoke test through the frontend relay. Runs on every push and every pull request to `main`. |
+| [Data pipeline CI](.github/workflows/datapipeline.yml) | Ingest, preprocess and embed stages |
+| [Evaluation CI](.github/workflows/evaluation.yml) | Evaluator, baselines, hybrid and the ALS export |
+| [Two-tower CI](.github/workflows/twotower.yml) | The M1 two-tower model and its pipeline steps |
+| [MCP CI](.github/workflows/mcp.yml) | The [MCP server](src/mcp/) for AI agents |
+| [Pipeline CI](.github/workflows/pipeline-ci.yml) | The Vertex AI pipeline and its quality gate |
+
+Run `make ci` to repeat the app checks locally. [Coverage per package and untested functions](docs/ms5/test-coverage.md)
+
+**Continuous deployment.** When App CI passes on a push to `main`, [Deploy to GKE](.github/workflows/deploy-gke.yml) builds both images, rolls them out and checks that the live site serves the expected model and 5,000 books. Pull requests never deploy. See [Live deployment](#live-deployment-kubernetes).
+
+**Retraining.** [Retrain on Vertex AI](.github/workflows/retrain.yml) runs when `deploy/twotower/pipeline.py` changes on `main`, or when started by hand. That file pins the training image, the data snapshot and the release bar. The pipeline runs:
+
+`check_data → train → evaluate → gate → publish`
+
+A model is published to `gs://tastebridge-twotower/models/` only if its least-misery Min-Recall@10 on the test split is at least **0.042**. That bar is the strongest baseline's score. [Validation metric, threshold and results](docs/ms5/model-validation.md)
+
+## Known issues and limitations
+
+- **Simulated evaluation.** Offline scores come from simulated pairs of held-out Goodreads readers, not from real pairs choosing a book together. No user study has been run, and the same test split is reused for each gated run.
+- **The served model is below the release bar.** The app serves B2 ALS, which scores 0.024 against the 0.042 bar. The two-tower model passed at 0.047, but serving it needs the reader service from `ms5/serve-two-tower`, which is not merged.
+- **A published model is not deployed automatically.** Retraining publishes to a bucket, but the Kubernetes deploy packages a locked model image. To switch models, update `MODEL_IMAGE` and `EXPECTED_FINGERPRINT` in [`deploy.sh`](deploy/kubernetes/deploy.sh) by hand.
+- **Retraining needs one manual step.** A code or data change starts a retraining run only after someone rebuilds the training image or uploads the new snapshot, then updates its digest or path in `pipeline.py`.
+- **Fixed catalogue.** Readers can only pick from 5,000 fantasy and mystery works in a 2017 Goodreads snapshot. New books need a new snapshot and retraining. The data is for academic use only. A full local run needs access to the team's DVC bucket; the 52-book sample needs none.
+- **Two readers only.** There are no accounts, and groups of three or more are not supported.
+- **Votes are not stored durably.** Feedback goes to the cloud logs, not a database, and is not used for training.
+- **Deployment limits:**
+  - The public app is plain HTTP on the load balancer's IP, with no domain or TLS.
+  - Autoscaling allows 1–3 pods per service, based on CPU.
+  - No load test measured latency under traffic.
+  - The MCP server is not deployed and has no authentication.
 
 ## Project records
 
