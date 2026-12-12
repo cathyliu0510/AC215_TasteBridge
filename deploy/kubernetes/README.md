@@ -24,6 +24,7 @@ Internet ──► LoadBalancer :80 ──► frontend pods (Node, :8080) ──
 | [`manifests/`](manifests/) | Namespace, Deployments, Services and autoscalers (Kustomize) |
 | [`deploy.sh`](deploy.sh) | Create the cluster; build + push both images, deploy, verify; show status |
 | [`Dockerfile.backend`](Dockerfile.backend) | Backend code + locked model files from the verified release image |
+| [`model.env`](model.env) | The served model: image digest, version, kind, expected fingerprint and book count |
 | [`admin-setup.sh`](admin-setup.sh) | One-time owner setup: APIs, operator access, keyless GitHub deploy identity |
 
 ## Prerequisites
@@ -58,6 +59,16 @@ its OIDC token is exchanged through Workload Identity Federation for the `github
 service account, and the trust is limited to this repository's `main` branch. That account can
 only push to the `tastebridge-app` registry and update workloads in the cluster
 (`roles/container.developer`). The project owner sets this up once with `admin-setup.sh`.
+
+## Changing the served model
+
+`deploy.sh` reads the served model from [`model.env`](model.env) and checks after every rollout that
+the live `/api/health` reports its `EXPECTED_FINGERPRINT` and `EXPECTED_BOOKS`. Change the model only
+through a pull request that edits this file. After a retraining run passes the gate,
+[`retrain.yml`](../../.github/workflows/retrain.yml) opens that pull request itself (see the
+[pipeline README](../twotower/README.md#automatic-retraining-ms5)); merging it redeploys, and reverting
+it rolls the model back. A model with `MODEL_KIND=twotower` also needs the reader service, so
+`deploy.sh` refuses it while `manifests/reader.yaml` does not exist.
 
 ## Scaling demonstration
 

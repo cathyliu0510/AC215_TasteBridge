@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy TasteBridge (frontend + backend with the locked 5,000-book model) to GKE Autopilot.
+# Deploy TasteBridge (frontend + backend with the model named in model.env) to GKE Autopilot.
 #
 #   deploy/kubernetes/deploy.sh cluster   # one-time: create the Autopilot cluster (costs money while it exists)
 #   deploy/kubernetes/deploy.sh deploy    # build + push both images, pin them by digest, apply, wait, verify
@@ -16,14 +16,21 @@ REGION="${REGION:-us-central1}"
 CLUSTER="${CLUSTER:-tastebridge}"
 NAMESPACE="tastebridge"
 REGISTRY="${REGION}-docker.pkg.dev/${PROJECT}/tastebridge-app"
-# Verified MS3 release image that contains the locked B2 ALS export. Only its four model files
-# are reused (see Dockerfile.backend); the backend code is rebuilt from this checkout.
-MODEL_IMAGE="${MODEL_IMAGE:-${REGISTRY}/backend@sha256:ac3cf6866345d7f195dc8a690054837185de06abe73ee68b60198af6c9737d0a}"
-EXPECTED_FINGERPRINT="${EXPECTED_FINGERPRINT:-cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164}"
-EXPECTED_BOOKS="${EXPECTED_BOOKS:-5000}"
 ROLLOUT_TIMEOUT="${ROLLOUT_TIMEOUT:-600s}"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The served model (MODEL_IMAGE, MODEL_VERSION, MODEL_KIND, EXPECTED_FINGERPRINT, EXPECTED_BOOKS)
+# comes from model.env, which only changes through a reviewed pull request (retrain.yml opens one
+# after a model passes the gate). Only its model files are reused (see Dockerfile.backend); the
+# backend code is rebuilt from this checkout. Variables already set in the environment win.
+while IFS='=' read -r key value; do
+  [[ "$key" =~ ^[A-Z_][A-Z0-9_]*$ ]] || continue
+  value="${value%$'\r'}"
+  [[ -n "${!key:-}" ]] || printf -v "$key" '%s' "$value"
+done < "${HERE}/model.env"
+for key in MODEL_IMAGE MODEL_VERSION MODEL_KIND EXPECTED_FINGERPRINT EXPECTED_BOOKS; do
+  [[ -n "${!key:-}" ]] || { printf 'error: %s is not set in model.env\n' "$key" >&2; exit 1; }
+done
 ROOT="$(cd "${HERE}/../.." && pwd)"
 OVERLAY="${HERE}/.overlay"
 DOCKER_CONFIG_DIR=""
@@ -179,11 +186,25 @@ status() {
   printf '\nPublic URL: http://%s/a/?api=1\n' "$(external_ip)"
 }
 
+# A two-tower model scores readers through the reader service (PR #29). Until its Deployment
+# exists, refuse instead of silently serving the two-tower's vectors with the averaging rule,
+# which scores below the gate (docs/ms5/model-validation.md).
+check_servable() {
+  case "$MODEL_KIND" in
+    als) ;;
+    twotower)
+      [[ -f "${HERE}/manifests/reader.yaml" ]] ||
+        die "model.env names a two-tower model ($MODEL_VERSION) but manifests/reader.yaml does not exist" ;;
+    *) die "unknown MODEL_KIND in model.env: $MODEL_KIND" ;;
+  esac
+}
+
 main() {
   case "${1:-}" in
     cluster) create_cluster ;;
     deploy)
       require git gcloud
+      check_servable
       local tag backend_image frontend_image
       tag="$(release_tag)"
       backend_image="${BACKEND_IMAGE:-$(push_backend "$tag")}"
