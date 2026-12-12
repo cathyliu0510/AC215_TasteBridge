@@ -1,0 +1,66 @@
+# Pipeline CI: lint and test the shared Vertex AI pipeline definition (deploy/twotower/).
+# The tests compile the pipeline offline (no Google login, no Docker) and check, among others,
+# that the gate compares least-misery Min-Recall@10 with >= 0.042 and that `publish` runs only
+# inside the gate (test_gate_compares_least_misery_with_the_threshold).
+# Reproduce locally from deploy/twotower/:
+#   uv tool run --from ruff==0.14.5 ruff check .
+#   uv tool run --from ruff==0.14.5 ruff format --check .
+#   uv sync --locked && uv run --locked pytest
+name: Pipeline CI
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "deploy/twotower/**"
+      - ".github/workflows/pipeline-ci.yml"
+      - ".github/workflows/retrain.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "deploy/twotower/**"
+      - ".github/workflows/pipeline-ci.yml"
+      - ".github/workflows/retrain.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and test the pipeline definition and its gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: deploy/twotower
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.12.10"
+          enable-cache: false
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      - name: Lint (ruff, same version as the other workflows)
+        run: |
+          uv tool run --from ruff==0.14.5 ruff check .
+          uv tool run --from ruff==0.14.5 ruff format --check .
+      - name: Install (exact versions from uv.lock)
+        run: uv sync --locked
+      - name: Compile-time pipeline and gate tests
+        run: uv run --locked pytest -v --junitxml=pytest-report.xml
+      - name: Retain the test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pipeline-tests
+          path: deploy/twotower/pytest-report.xml
+          if-no-files-found: ignore
+          retention-days: 7

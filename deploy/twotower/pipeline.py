@@ -16,6 +16,7 @@ Run from deploy/twotower/ (its own small environment; nothing here goes into the
 
     uv run python pipeline.py                                  # compile only -> train_pipeline_twotower.yaml
     uv run python pipeline.py --run                            # compile + submit the M1 pipeline
+    uv run python pipeline.py --run --wait                     # ...and block until it ends (retrain.yml)
     uv run python pipeline.py --model als --als-image IMG@sha256:... --run     # Cathy's ALS branch
 
 Submitting needs Application Default Credentials once: `gcloud auth application-default login`.
@@ -226,7 +227,22 @@ def compile_pipeline(model: str, out: str | Path, **kwargs) -> Path:
     return out
 
 
-def submit(template: Path, model: str, *, enable_caching: bool, parameters: dict) -> str:
+def gate_outcome(task_states: dict[str, str]) -> str:
+    """Summarise a finished run from its Vertex task states (task name -> state name).
+
+    published: the gate passed and `publish` ran; blocked: evaluation finished but the gate kept
+    `publish` from running (the intended result for a model below the threshold); failed: a step failed.
+    """
+    if task_states.get("publish") == "SUCCEEDED":
+        return "published"
+    if "FAILED" in task_states.values():
+        return "failed"
+    if task_states.get("evaluate") == "SUCCEEDED":
+        return "blocked"
+    return "unknown"
+
+
+def submit(template: Path, model: str, *, enable_caching: bool, parameters: dict, wait: bool = False) -> str:
     import google.cloud.aiplatform as aip
 
     # Known, harmless log on submit: 'ValueError: Output artifacts bucket "tastebridge-twotower" exists
@@ -248,6 +264,10 @@ def submit(template: Path, model: str, *, enable_caching: bool, parameters: dict
         labels={"owner": "team", "component": f"pipeline-{model}"},  # shared pipeline: both branches
     )
     job.submit(service_account=SA)  # returns once submitted; the run continues on Vertex
+    if wait:  # used by retrain.yml so the GitHub run shows whether the new model was published
+        job.wait()  # raises RuntimeError if the pipeline run fails
+        outcome = gate_outcome({t.task_name: t.state.name for t in job.task_details})
+        print(f"gate outcome: {outcome}")
     return job.resource_name
 
 
@@ -261,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=None, help="compiled YAML (default: train_pipeline_<model>.yaml)")
     ap.add_argument("--run", action="store_true", help="also submit to Vertex AI Pipelines")
     ap.add_argument("--cache", action="store_true", help="reuse finished steps of identical earlier runs")
+    ap.add_argument("--wait", action="store_true", help="with --run: wait for the run and print the gate outcome")
     a = ap.parse_args(argv)
 
     if "REPLACE_WITH" in a.twotower_image:
@@ -269,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
     compile_pipeline(a.model, out, twotower_image=a.twotower_image, als_image=a.als_image, gpu=a.gpu == "t4")
     print(f"compiled {out}")
     if a.run:
-        name = submit(out, a.model, enable_caching=a.cache, parameters={"threshold": a.threshold})
+        name = submit(out, a.model, enable_caching=a.cache, parameters={"threshold": a.threshold}, wait=a.wait)
         print(f"submitted {name}")
         print(f"watch: https://console.cloud.google.com/vertex-ai/pipelines/runs?project={PROJECT}")
     return 0

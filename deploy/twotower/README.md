@@ -191,6 +191,18 @@ Watch the run under Console → Vertex AI → Pipelines → Runs. Click a node t
 - *Cause.* `PipelineJob.submit()` always runs the SDK's anti-bucket-squatting check on the pipeline root. That check reports "not ours" on **any** error, such as a submitter who has only bucket-level roles and no project-wide read access. `submit()` then logs the error and continues.
 - *Why there's no fix.* The bucket is ours. `aip.init()` in google-cloud-aiplatform 1.165.1 has no `output_artifacts_gcs_dir` parameter (passing it raises `TypeError`), and `pipeline_root` is already explicit. A test (`test_submit_uses_only_supported_init_arguments`) guards this.
 
+### Automatic retraining (MS5)
+
+[`retrain.yml`](../../.github/workflows/retrain.yml) runs the M1 pipeline when `pipeline.py` changes on `main`, or when started by hand from the Actions tab. `pipeline.py` pins what a run trains from: `TWOTOWER_IMAGE` (the code), `DEFAULTS["data_dir"]` (the data snapshot) and `THRESHOLD` (the gate). To retrain on new code or data, update the image digest or the data path in a pull request. Merging it submits the run.
+
+The workflow runs the compile-time tests first, signs in to Google without a stored key, and submits with `--wait`. The run summary then reports one of these outcomes:
+
+- `published`: the model passed the gate and was published to `gs://tastebridge-twotower/models/`.
+- `blocked`: the model scored below 0.042, so nothing was published.
+- A failed GitHub run means a pipeline step failed.
+
+A project owner runs `bash deploy/twotower/retrain-setup.sh` once, after `deploy/kubernetes/admin-setup.sh`. It creates a `github-retrainer` account that can only submit Vertex pipelines, run them as `twotower-trainer` and use this bucket. [Pipeline CI](../../.github/workflows/pipeline-ci.yml) runs the same tests on every push and pull request that touches `deploy/twotower/`.
+
 ### Completed runs (evidence)
 
 | | M1 two-tower | ALS |
