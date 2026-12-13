@@ -2,6 +2,8 @@
 # The tests compile the pipeline offline (no Google login, no Docker) and check, among others,
 # that the gate compares least-misery Min-Recall@10 with >= 0.042 and that `publish` runs only
 # inside the gate (test_gate_compares_least_misery_with_the_threshold).
+# It also renders what deploy/kubernetes/deploy.sh would apply for ALS and two-tower models
+# (tests/test_deploy_render.py; needs kubectl, which the runner image has).
 # Reproduce locally from deploy/twotower/:
 #   uv tool run --from ruff==0.14.5 ruff check .
 #   uv tool run --from ruff==0.14.5 ruff format --check .
@@ -16,6 +18,9 @@ on:
       - ".github/workflows/pipeline-ci.yml"
       - ".github/workflows/retrain.yml"
       - "deploy/kubernetes/model.env"
+      - "deploy/kubernetes/deploy.sh"
+      - "deploy/kubernetes/Dockerfile.reader"
+      - "deploy/kubernetes/manifests/**"
   pull_request:
     branches: [main]
     paths:
@@ -23,6 +28,9 @@ on:
       - ".github/workflows/pipeline-ci.yml"
       - ".github/workflows/retrain.yml"
       - "deploy/kubernetes/model.env"
+      - "deploy/kubernetes/deploy.sh"
+      - "deploy/kubernetes/Dockerfile.reader"
+      - "deploy/kubernetes/manifests/**"
   workflow_dispatch:
 
 permissions:
