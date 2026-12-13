@@ -189,7 +189,12 @@ jobs:
             echo "The app already serves ${VERSION}; nothing to promote." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          draft=(); [[ "$(jq -r .servable "$RUNNER_TEMP/update.json")" == true ]] || draft=(--draft)
+          # A model the cluster cannot serve yet (two-tower before the reader service, #29) opens as a
+          # draft whose title says not to merge it.
+          draft=(); title="Deploy ${VERSION} (passed the retraining gate)"
+          if [[ "$(jq -r .servable "$RUNNER_TEMP/update.json")" != true ]]; then
+            draft=(--draft); title="Do not merge until #29: ${title}"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --create "$branch"
@@ -197,5 +202,5 @@ jobs:
           git commit --message "Serve ${VERSION}, which passed the retraining gate"
           git push origin "$branch"
           gh pr create --base main --head "$branch" "${draft[@]}" \
-            --title "Deploy ${VERSION} (passed the retraining gate)" --body-file "$RUNNER_TEMP/pr.md" \
+            --title "$title" --body-file "$RUNNER_TEMP/pr.md" \
             | tee -a "$GITHUB_STEP_SUMMARY"
