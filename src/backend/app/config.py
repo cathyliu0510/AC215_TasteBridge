@@ -14,11 +14,12 @@ class Settings:
     artifact_dir: str
     feedback_path: Path
     cors_origins: tuple[str, ...]
-    # Two-tower reader service (src/models/twotower/twotower/serve.py); None serves the cosine model.
-    reader_url: str | None = None
-
     session_database_url: str | None = None
     require_shared_sessions: bool = False
+    # Two-tower reader service (src/models/twotower/twotower/serve.py); None serves the cosine model.
+    # Kept last: callers build Settings positionally as (artifact_dir, feedback_path, cors_origins,
+    # session_database_url), so a new field placed earlier would shift their arguments.
+    reader_url: str | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
