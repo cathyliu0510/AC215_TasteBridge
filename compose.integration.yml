@@ -9,6 +9,7 @@ services:
     environment:
       # Sample artifacts by default; `make app` sets ARTIFACT_DIR=/artifacts/current (trained B2).
       ARTIFACT_DIR: ${ARTIFACT_DIR:-/app/sample_artifacts}
+      SESSION_DATABASE_URL: /app/feedback/sessions.sqlite3
       CORS_ORIGINS: "http://localhost:${TASTEBRIDGE_UI_PORT:-4176},http://127.0.0.1:${TASTEBRIDGE_UI_PORT:-4176}"
     volumes:
       - feedback:/app/feedback

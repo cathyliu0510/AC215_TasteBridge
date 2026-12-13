@@ -38,6 +38,10 @@ For another backend checkout, pass `--backend PATH` to both commands. Use `node 
 
 On **Shortlist**, click **Explore the Galaxy map** or the **Galaxy map** tab. [The user guide](../../README.md#2-taste-galaxy) explains the legend and map controls. The trained B2 export supplies the UMAP coordinates; sample builds use sample coordinates.
 
+## Remote readers
+
+Choose **Start together** on the connected homepage. A compact `/join#…` invitation lets a friend pick, return, and vote at a different time; the creator keeps a separate `/mine#…` return link. Answers are drafts until **Save answer**. The launcher enables local persistence; multiple backend replicas need a shared PostgreSQL database. See the [setup and user guide](../../docs/remote-readers.md).
+
 ## Session recovery
 
 Reading Desk keeps favorites, responses, and a confirmed choice in the current tab for up to 24 hours of inactivity. After a model or shortlist change, it keeps valid favorites and asks readers to review again. **Start over** clears the session after confirmation. **Send anonymous feedback** is a separate action.
