@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy TasteBridge (frontend + backend with the locked 5,000-book model) to GKE Autopilot.
+# Deploy TasteBridge (frontend, backend and, for a two-tower model, the reader service) to GKE Autopilot.
 #
 #   deploy/kubernetes/deploy.sh cluster   # one-time: create the Autopilot cluster (costs money while it exists)
 #   deploy/kubernetes/deploy.sh deploy    # build + push both images, pin them by digest, apply, wait, verify
@@ -14,12 +14,23 @@ set -euo pipefail
 PROJECT="${PROJECT:-tastebridge-511403}"
 REGION="${REGION:-us-central1}"
 CLUSTER="${CLUSTER:-tastebridge}"
-NAMESPACE="tastebridge"
+# Another namespace gives a separate copy of the app with its own public IP (e.g. to try a model
+# before it replaces the live one): NAMESPACE=tastebridge-twotower deploy.sh deploy
+NAMESPACE="${NAMESPACE:-tastebridge}"
 REGISTRY="${REGION}-docker.pkg.dev/${PROJECT}/tastebridge-app"
-# Verified MS3 release image that contains the locked B2 ALS export. Only its four model files
-# are reused (see Dockerfile.backend); the backend code is rebuilt from this checkout.
-MODEL_IMAGE="${MODEL_IMAGE:-${REGISTRY}/backend@sha256:ac3cf6866345d7f195dc8a690054837185de06abe73ee68b60198af6c9737d0a}"
-EXPECTED_FINGERPRINT="${EXPECTED_FINGERPRINT:-cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164}"
+# als: the backend scores readers alone. twotower: the model image also holds the reader's model
+# folder (/artifacts/reader), and the reader service (manifests/reader.yaml) runs next to the backend.
+#
+# The served model: the gate-approved M1 two-tower run m1-tt-gr-317756d1a1ad-tastebridge-train-
+# twotower-20261109172259 (TEST least-misery Min-Recall@10 0.0468 >= 0.042). Its image holds
+# /artifacts/current (the backend's four files) and /artifacts/reader (two_tower.pt etc.); the
+# deployed path reproduced the offline TEST scores exactly (docs/ms5/twotower/acceptance-gke.json).
+# To go back to the B2 ALS model: MODEL_KIND=als,
+#   MODEL_IMAGE=${REGISTRY}/backend@sha256:ac3cf6866345d7f195dc8a690054837185de06abe73ee68b60198af6c9737d0a
+#   EXPECTED_FINGERPRINT=cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164
+MODEL_KIND="${MODEL_KIND:-twotower}"
+MODEL_IMAGE="${MODEL_IMAGE:-${REGISTRY}/model@sha256:803d81d69902453e59bb4ffeea71ee7a7dfdb4a37e0baa3bc49867416fd973f8}"
+EXPECTED_FINGERPRINT="${EXPECTED_FINGERPRINT:-9186a8832eac04ef091b8ce94150f541237088c865bf8dd663df8aa75dcd8f8d}"
 EXPECTED_BOOKS="${EXPECTED_BOOKS:-5000}"
 ROLLOUT_TIMEOUT="${ROLLOUT_TIMEOUT:-600s}"
 
@@ -101,6 +112,27 @@ push_backend() {
   pushed_digest backend "$tag"
 }
 
+push_reader() {
+  local tag="$1" base="tastebridge-twotower-base:$1"
+  log "Building the two-tower package with CPU torch (linux/amd64)"
+  docker_cmd buildx build --platform linux/amd64 --load --tag "$base" --build-arg TORCH=cpu \
+    --file "${ROOT}/src/models/twotower/Dockerfile" "${ROOT}/src" >&2
+  log "Adding the reader's model folder from ${MODEL_IMAGE%@*} -> ${REGISTRY}/reader:${tag}"
+  docker_cmd buildx build --platform linux/amd64 --push --tag "${REGISTRY}/reader:${tag}" \
+    --build-arg "BASE_IMAGE=${base}" --build-arg "MODEL_IMAGE=${MODEL_IMAGE}" \
+    --file "${HERE}/Dockerfile.reader" "$HERE" >&2
+  pushed_digest reader "$tag"
+}
+
+two_tower() { [[ "$MODEL_KIND" == twotower ]]; }
+
+check_model_kind() {
+  case "$MODEL_KIND" in
+    als | twotower) ;;
+    *) die "MODEL_KIND must be als or twotower, got $MODEL_KIND" ;;
+  esac
+}
+
 image_entry() {  # name, full image reference pinned by digest
   local name="$1" ref="$2"
   [[ "$ref" == *@sha256:* ]] || die "$name image must be pinned by digest: $ref"
@@ -108,20 +140,46 @@ image_entry() {  # name, full image reference pinned by digest
 }
 
 apply_manifests() {
-  local backend_image="$1" frontend_image="$2"
-  mkdir -p "$OVERLAY"
-  {
-    printf 'apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\n'
-    printf 'resources:\n  - ../manifests\nimages:\n'
-    image_entry backend "$backend_image"
-    image_entry frontend "$frontend_image"
-  } > "${OVERLAY}/kustomization.yaml"
-
-  log "Applying manifests"
+  local backend_image="$1" frontend_image="$2" reader_image="${3:-}"
+  write_overlay "$backend_image" "$frontend_image" "$reader_image"
+  log "Applying manifests to namespace ${NAMESPACE}"
   kubectl apply -k "$OVERLAY" >&2
   log "Waiting for the rollout (backend loads and validates the model at startup)"
+  if two_tower; then
+    kubectl -n "$NAMESPACE" rollout status deployment/reader --timeout "$ROLLOUT_TIMEOUT" >&2
+  fi
   kubectl -n "$NAMESPACE" rollout status deployment/backend --timeout "$ROLLOUT_TIMEOUT" >&2
   kubectl -n "$NAMESPACE" rollout status deployment/frontend --timeout "$ROLLOUT_TIMEOUT" >&2
+}
+
+# The generated overlay: images pinned by digest, the namespace, and for a two-tower model the
+# reader service plus READER_URL on the backend.
+write_overlay() {
+  local backend_image="$1" frontend_image="$2" reader_image="$3"
+  mkdir -p "$OVERLAY"
+  rm -f "${OVERLAY}/reader.yaml"
+  # kustomize loads single files only from inside the overlay, so the reader manifest is copied in.
+  two_tower && cp "${HERE}/manifests/reader.yaml" "${OVERLAY}/reader.yaml"
+  {
+    printf 'apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\n'
+    printf 'namespace: %s\n' "$NAMESPACE"
+    printf 'resources:\n  - ../manifests\n'
+    two_tower && printf '  - reader.yaml\n'
+    printf 'images:\n'
+    image_entry backend "$backend_image"
+    image_entry frontend "$frontend_image"
+    two_tower && image_entry reader "$reader_image"
+    if [[ "$NAMESPACE" != tastebridge ]]; then
+      printf 'patches:\n  - target: {kind: Namespace, name: tastebridge}\n'
+      printf '    patch: |-\n      - {op: replace, path: /metadata/name, value: %s}\n' "$NAMESPACE"
+    fi
+    if two_tower; then
+      [[ "$NAMESPACE" != tastebridge ]] || printf 'patches:\n'
+      printf '  - target: {kind: Deployment, name: backend}\n'
+      printf '    patch: |-\n      - op: add\n        path: /spec/template/spec/containers/0/env/-\n'
+      printf '        value: {name: READER_URL, value: "http://reader:9100"}\n'
+    fi
+  } > "${OVERLAY}/kustomization.yaml"
 }
 
 external_ip() {
@@ -184,18 +242,22 @@ main() {
     cluster) create_cluster ;;
     deploy)
       require git gcloud
-      local tag backend_image frontend_image
+      check_model_kind
+      local tag backend_image frontend_image reader_image=""
       tag="$(release_tag)"
       backend_image="${BACKEND_IMAGE:-$(push_backend "$tag")}"
       frontend_image="${FRONTEND_IMAGE:-$(push_frontend "$tag")}"
+      if two_tower; then reader_image="${READER_IMAGE:-$(push_reader "$tag")}"; fi
       connect
-      apply_manifests "$backend_image" "$frontend_image"
+      apply_manifests "$backend_image" "$frontend_image" "$reader_image"
       verify ;;
     build)
       require git gcloud
+      check_model_kind
       local tag
       tag="$(release_tag)"
-      printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$(push_backend "$tag")" "$(push_frontend "$tag")" ;;
+      printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$(push_backend "$tag")" "$(push_frontend "$tag")"
+      if two_tower; then printf 'READER_IMAGE=%s\n' "$(push_reader "$tag")"; fi ;;
     verify) connect; verify ;;
     status) status ;;
     *) sed -n '2,12p' "$0"; exit 2 ;;

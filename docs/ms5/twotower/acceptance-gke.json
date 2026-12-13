@@ -1,0 +1,29 @@
+{
+  "model_version": "m1-tt-gr-317756d1a1ad-tastebridge-train-twotower-20261109172259",
+  "artifact_fingerprint": "9186a8832eac04ef091b8ce94150f541237088c865bf8dd663df8aa75dcd8f8d",
+  "split": "test",
+  "k": 10,
+  "n_pairs": 300,
+  "reader_calls": 1500,
+  "min_recall": [
+    {
+      "aggregation": "least_misery",
+      "offline_min_recall": 0.04676,
+      "served_min_recall": 0.04676,
+      "match": true
+    },
+    {
+      "aggregation": "average",
+      "offline_min_recall": 0.062,
+      "served_min_recall": 0.062,
+      "match": true
+    }
+  ],
+  "api": {
+    "pairs_checked": 50,
+    "lists_compared": 100,
+    "mismatches": 0,
+    "first_mismatches": []
+  },
+  "passed": true
+}

@@ -1,0 +1,14 @@
+# Reader service image for Kubernetes: the two-tower package (CPU torch) + the published model.
+# BASE_IMAGE is src/models/twotower/Dockerfile built with TORCH=cpu. The model folder is copied
+# from the same model image as the backend's item vectors (MODEL_IMAGE, pinned by digest), so the
+# reader and the backend always come from one training run; the backend refuses a mismatch anyway.
+ARG MODEL_IMAGE
+ARG BASE_IMAGE
+FROM ${MODEL_IMAGE} AS model
+
+FROM ${BASE_IMAGE}
+COPY --from=model --chown=0:0 /artifacts/reader /artifacts/reader
+ENV MODEL_DIR=/artifacts/reader \
+    PORT=9100 \
+    TORCH_THREADS=1
+CMD ["python", "-m", "twotower.serve", "--host", "0.0.0.0"]
