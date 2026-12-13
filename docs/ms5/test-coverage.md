@@ -4,11 +4,14 @@ MS5 requires unit tests in every container, integration tests on the exposed API
 pull request, and **at least 70% line coverage** for API and backend code, with a list of the
 functions and modules that lack tests. This page records the gates and what is still untested.
 
-Measured on `main` at `24e076f` (December 6, 2026), source files only (tests excluded).
+Measured on `main` at `24e076f` (December 6, 2026), source files only (tests excluded). The MCP and
+pipeline rows were measured on `main` at `6f08413` (December 12, 2026). The embed and two-tower
+figures come from their CI runs.
 
 ## Gates in CI
 
-Every workflow below fails the run if coverage drops under 70%.
+Every workflow below fails the run if coverage drops under 70%, except Pipeline CI, which runs its
+tests without a coverage gate.
 
 | Container / package | Workflow | Tests | Line coverage | Gate |
 | --- | --- | --- | --- | --- |
@@ -16,8 +19,10 @@ Every workflow below fails the run if coverage drops under 70%.
 | Evaluation, B0–B2, hybrid, ALS export (`src/evaluation`) | [Evaluation CI](../../.github/workflows/evaluation.yml) | 92 | **96%** | 70% |
 | Ingest (`src/datapipeline/ingest`) | [Data pipeline CI](../../.github/workflows/datapipeline.yml) | 7 | **94%** | 70% |
 | Preprocess (`src/datapipeline/preprocess`) | Data pipeline CI | 122 | **93%** | 70% |
-| Embed (`src/datapipeline/embed`) | Data pipeline CI | 60 test functions (the one real-model test is marked `slow` and skipped in CI) | measured in CI | 70% |
-| Two-tower M1 (`src/models/twotower`) | [Two-tower CI](../../.github/workflows/twotower.yml) | unit, integration and CLI | measured in CI | 70% |
+| Embed (`src/datapipeline/embed`) | Data pipeline CI | 60 test functions (the one real-model test is marked `slow` and skipped in CI) | **93%** | 70% |
+| Two-tower M1 (`src/models/twotower`) | [Two-tower CI](../../.github/workflows/twotower.yml) | unit, integration and CLI | **92%** | 70% |
+| MCP server (`src/mcp`) | [MCP CI](../../.github/workflows/mcp.yml) | 34 unit and in-memory MCP client tests against a fake API | **100%** | 70% |
+| Vertex AI pipeline and quality gate (`deploy/twotower`) | [Pipeline CI](../../.github/workflows/pipeline-ci.yml) | 19 compile-time tests, including the 0.042 gate (`test_gate_compares_least_misery_with_the_threshold`) | **96%** (`pipeline.py`, measured locally) | none: tests must pass, but no coverage is collected |
 
 App CI runs on every push and on pull requests to `main`, so the API integration tests run on
 every PR. The gates were 50% in MS4 and were raised to 70% for MS5.
@@ -45,6 +50,7 @@ Uncovered lines grouped by function. Line counts in brackets.
 | `src/datapipeline/preprocess/preprocess.py` | 93% | 18 | `code_version` (6): hash fallback when git is unavailable (as in containers without `.git`); `_primary_author` (5): malformed author lists; `iter_jsonl_gz` (4): counting and logging unreadable lines; `run`, `main` (1 each) |
 | `src/datapipeline/preprocess/quality.py` | 95% | 6 | `_parse_count` (3), `_is_missing` (2), `_parse_list_string` (1): unusual raw value formats |
 | `src/datapipeline/preprocess/synthetic_raw.py` | 89% | 8 | the `if __name__ == "__main__"` block of this test-data helper |
+| `deploy/twotower/pipeline.py` | 96% | 4 | `main` (4): the `--run` branch that submits the pipeline to Vertex AI. It needs Google credentials, so it runs in the [Retrain workflow](../../.github/workflows/retrain.yml) rather than in unit tests. |
 
 Most remaining gaps are command-line entry points (`main`) and defensive fallbacks for
 malformed inputs or a missing tool (git, UMAP). The pipeline steps themselves are covered.
