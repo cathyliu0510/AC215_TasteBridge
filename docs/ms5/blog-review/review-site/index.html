@@ -189,161 +189,170 @@
   .essay>p.lead{font-size:1.18rem;line-height:1.4}
   .essay>p.how-it-works{font-size:1.08rem;line-height:1.5}
 }
+</style><style>
+.back-to-contents{margin:1.5rem 0 3rem;font-weight:650;color:var(--green)}
+#toc-title,#walkthrough,#try-demo,#vote-demo,#results-table{scroll-margin-top:1.25rem}
+.mode-card h3 a{text-underline-offset:.18em}
+#vote-demo summary span{min-width:0;text-wrap:pretty}
+.rank-example .current-replay{margin-top:.75rem;padding-top:.7rem}
+.current-replay ol{margin:.5rem 0 .1rem;padding-left:1.6rem;line-height:1.45}
+.current-replay li{font-family:Georgia,serif;font-size:1.06rem;padding:.14rem 0}
+.current-replay li::marker{font:650 .84rem system-ui;color:#28483b}
+.current-replay li:first-child{font-weight:700}
+.essay-toc a{height:100%}
 </style></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="wordmark approved-wordmark" href="#main" aria-label="TasteBridge"><svg viewBox="279 105 560 103" width="222" height="41" aria-hidden="true"><image href="assets/approved-logo.png" width="1200" height="760"/></svg></a><nav aria-label="Project links"><a href="https://github.com/cathyliu0510/AC215_TasteBridge">Code on GitHub</a></nav>
 </header>
 <main class="essay" id="main"><h1>What should we read together?</h1>
-<p class="lead">You and a friend want to read a book together. You send each other a few titles, but the ones you’re excited about aren’t the ones your friend would pick. How do you find a book you’ll both want to finish?</p>
-<p class="how-it-works">We built TasteBridge for that decision. Each person picks five books they’ve loved, and TasteBridge suggests five books based on both lists. You choose what to read next.</p>
-<ul class="reading-uses" aria-label="Ways to read together">
-<li><strong>Two friends.</strong> You usually read different genres, but you want to find a book you can both get into.</li>
-<li><strong>A book club.</strong> Two members put together a shortlist for the rest of the club to vote on at the next meeting.</li>
-<li><strong>A long-distance couple.</strong> Share your screen on a call and pick a book together. Read at your own pace, then talk about it on your next call.</li>
-</ul>
+<p class="lead" data-copy="0">You love Agatha Christie’s mysteries. Your friend prefers Tolkien’s fantasy novels. You swap recommendations, but each list still reflects just one person’s taste.</p>
+<p class="how-it-works" data-copy="1">In TasteBridge, you each pick five favorites. The app suggests five books based on both lists, and you vote together.</p>
+<ul aria-label="Ways to read together" class="reading-uses" data-copy="2"><li><strong>Two book club members</strong> can draw up a shortlist for the whole group.</li> <li><strong>A long-distance couple</strong> can share a screen on a call, choose a book and read at their own pace.</li></ul>
 <p class="edition byline">Jenny Zhu, Anhad Ahluwalia, Cathy Liu, Nikhil Babani, YiTong Li</p>
-<p>Say one of you picks Agatha Christie mysteries and the other picks Tolkien adventures. Umberto Eco’s <em>The Name of the Rose</em> comes first for those shelves. It becomes your shared pick when you both vote yes.</p>
-<nav class="demo-actions" aria-label="Watch or try TasteBridge"><a class="start-play" href="#try">Watch the six-minute demo</a><a href="#try-demo">Take both readers’ turns</a></nav>
-<section id="try-demo" class="playable" aria-labelledby="play-title">
-  <header class="play-intro"><h2 id="play-title">What can a mystery fan and a fantasy fan read together?</h2><p>Give TasteBridge the Christie and Tolkien shelves to see which book the app recommends. Then vote on <em>The Name of the Rose</em> for each reader.</p></header>
-  <details class="blog-disclosure short-walkthrough" id="walkthrough">
-    <summary>Watch the one-screen walkthrough (1:34)</summary>
-    <figure>
-      <video class="demo-player" aria-label="One-screen walkthrough" controls playsinline preload="none" width="1280" height="720" poster="assets/walkthrough-poster.webp">
-        <source src="assets/walkthrough.mp4" type="video/mp4">
-        <track kind="captions" srclang="en" label="English" src="assets/walkthrough.en.vtt">
-      </video>
-      <figcaption>Two readers vote on Eco’s novel. At 1:15, the film moves to a different pair’s shelves in Taste Galaxy. <a href="assets/walkthrough.mp4">Open the walkthrough video</a></figcaption>
-    </figure>
-  </details>
-  <div id="playable">
-    <div class="play-modes" role="group" aria-label="Choose a demo mode"><button type="button" data-play-mode="screen" aria-pressed="true">One screen</button><button type="button" data-play-mode="invite" aria-pressed="false">Separate browsers</button></div>
-    <p id="play-mode-explanation" aria-live="polite"></p>
-    <p id="play-progress" role="status" aria-live="polite"></p>
-    <div data-step="a"><h3 tabindex="-1">Reader A: Mystery shelf</h3><ul data-books="a" class="play-books"></ul><button class="play-primary" type="button" data-act="a">Use Reader A’s five books</button></div>
-    <div data-step="b" hidden><h3 tabindex="-1">Reader B: Fantasy shelf</h3><p id="play-handoff"></p><ul data-books="b" class="play-books"></ul><button class="play-primary" type="button" data-act="b">Use Reader B’s five books</button></div>
-    <div data-step="review" hidden><h3 tabindex="-1">Your shared suggestion: <em>The Name of the Rose</em></h3><dl class="play-reasons"><div><dt>Reader A</dt><dd>Mystery, crime, classics</dd></div><div><dt>Reader B</dt><dd>Classics</dd></div></dl><button class="play-primary" type="button" data-act="start-vote">Vote on this book</button></div>
-    <div data-step="vote-a" hidden><h3 tabindex="-1">Reader A: Would you read it?</h3><div class="play-actions"><button class="play-primary" type="button" data-act="vote-a" data-value="yes">Yes</button><button type="button" data-act="vote-a" data-value="pass">Pass</button></div></div>
-    <div data-step="vote-b" hidden><h3 tabindex="-1">Reader B: Would you read it?</h3><div class="play-actions"><button class="play-primary" type="button" data-act="vote-b" data-value="yes">Yes</button><button type="button" data-act="vote-b" data-value="pass">Pass</button></div></div>
-    <div data-step="outcome" hidden><h3 tabindex="-1" id="play-result-title"></h3><p id="play-result-copy"></p><div class="play-actions"><button type="button" data-act="reset">Start over</button><a href="#ranking">Try changing the ranking rule</a></div></div>
-  </div>
-  <noscript><p>Turn on JavaScript to add the shelves and cast both votes.</p></noscript>
-</section>
-<h2 id="pick" tabindex="-1">Two ways to read together</h2>
+<nav aria-label="Watch or try TasteBridge" class="demo-actions"><a class="start-play" href="#walkthrough">Watch the 1:34 walkthrough</a><a href="#try-demo">Take both readers’ turns</a><a href="#try">Six-minute demo</a></nav>
+<nav aria-labelledby="toc-title" class="essay-toc"><p id="toc-title" tabindex="-1">On this page</p>
+<ol><li><a href="#pick"><strong>How two friends choose a book</strong><span>Take turns adding favorites and voting</span></a></li><li><a href="#ranking"><strong>How TasteBridge ranks books</strong><span>Switch the rule to change the top pick</span></a></li><li><a href="#galaxy"><strong>How to read the Taste Galaxy map</strong><span>Find both readers’ books among the stars</span></a></li><li><a href="#results"><strong>What share of hidden favorites did each method find?</strong><span>Compare six methods and two ranking rules</span></a></li><li><a href="#technical-notes"><strong>How we run TasteBridge on Google Cloud</strong><span>Follow a release and a scaling test</span></a></li><li><a href="#try"><strong>Watch the six-minute demo</strong><span>See the app, the model and the tests</span></a></li></ol>
+</nav>
+<h2 id="pick" tabindex="-1">How two friends choose a book</h2>
 <div class="mode-grid">
-<article class="mode-card"><h3>Share one screen</h3>
-<p>Pass the device back and forth to choose favorites and vote on the suggestions.</p>
-<a class="go" href="http://34.28.165.5/a/?api=1">Try the reading desk</a></article>
-<article class="mode-card"><h3>In separate browsers</h3>
-<p>In the six-minute film, one reader copies an invitation, saves five favorites and closes the tab. The other opens the link later and adds five favorites. They vote on the same five books.</p>
-<p>When they return, <em>Tigana</em> is the only book with two yes votes. Both browsers still show it after a refresh.</p>
-<a class="go" href="#try">Watch the six-minute demo</a></article>
+<article class="mode-card" data-copy="3"><h3>Share one screen in the <a href="http://34.28.165.5/a/?api=1">public app</a>.</h3><p> Take turns adding favorites, then select <strong>Find our shared reads</strong>. You can vote yes, pass or leave a book undecided. <strong>Undo</strong> reverses the last vote and keeps the other reader’s answer.</p><a class="go" data-control="true" href="http://34.28.165.5/a/?api=1">Open the shared screen</a></article>
+<article class="mode-card" data-copy="6"><h3>Testing invitations on separate screens.</h3><p> In the <a href="https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk">six-minute demo</a>, we used two browsers on one computer. One reader copied an invitation link, saved five favorites and closed the tab. The other opened the link later and added five more. Only <em>Tigana</em> got two yes votes. Both votes were still there after a refresh.</p><a class="go" data-control="true" href="#try">Watch the invitation test</a></article>
 </div>
-<figure class="logic flow-reveal" aria-label="The same three steps in either mode">
+<figure aria-label="The same three steps in either mode" class="logic flow-reveal">
 <figcaption><strong>Same steps, either way</strong></figcaption>
-<ol class="journey logic-nodes"><li><span class="step-num" aria-hidden="true">1</span><div><strong>Pick five each</strong><span>Reader A + Reader B</span></div></li><li><span class="step-num" aria-hidden="true">2</span><div><strong>Get five suggestions</strong><span>One shared shortlist</span></div></li><li><span class="step-num" aria-hidden="true">3</span><div><strong>Both readers vote yes</strong><span>Both on the same book</span></div></li></ol>
+<ol class="journey logic-nodes"><li><span aria-hidden="true" class="step-num">1</span><div><strong>Pick five each</strong><span>Reader A + Reader B</span></div></li><li><span aria-hidden="true" class="step-num">2</span><div><strong>Get five suggestions</strong><span>One shared shortlist</span></div></li><li><span aria-hidden="true" class="step-num">3</span><div><strong>Both readers vote yes</strong><span>Both on the same book</span></div></li></ol>
 </figure>
-<p>Both readers chose Eco in the one-screen walkthrough. Pass brings up the next book. Undo brings the last one back with the other reader’s vote intact.</p>
+<p data-copy="4">In the <a href="#walkthrough">1:34 walkthrough</a>, five Christie mysteries and five Tolkien books lead to Umberto Eco’s <em>The Name of the Rose</em>. The book card shows three tags it shares with Christie’s <em>The Mysterious Affair at Styles</em> (mystery, crime and classics) and one with Tolkien’s <em>The Silmarillion</em> (classics).</p>
+<p data-copy="5">Both friends tap <strong>Interested</strong>, then select <strong>Choose this book together</strong>. Their choice survives a refresh. <a href="#try-demo">Try both readers’ turns in one tab</a>.</p>
+<section aria-labelledby="play-title" class="playable" id="try-demo">
+<header class="play-intro"><h2 id="play-title">Try both readers’ turns</h2><p>Replay the walkthrough’s ALS example in one tab. Add the two sample shelves, then vote for each friend.</p></header>
+<details class="blog-disclosure short-walkthrough" id="walkthrough">
+<summary>Watch the one-screen walkthrough (1:34)</summary>
+<figure>
+<video aria-label="One-screen walkthrough" class="demo-player" controls="" height="720" playsinline="" poster="assets/walkthrough-poster.webp" preload="none" width="1280">
+<source src="assets/walkthrough.mp4" type="video/mp4"/>
+<track kind="captions" label="English" src="data:text/vtt;base64,V0VCVlRUCgoxCjAwOjAwOjAwLjAwMCAtLT4gMDA6MDA6MDMuODE1Cjx2IEplbm55PkhlcmXigJlzIG91ciBwdWJsaWMgZGVtbywgd2hlcmUgdHdvIHJlYWRlcnMgc2hhcmUgb25lIHNjcmVlbi48L3Y+CgoyCjAwOjAwOjA0LjIzNSAtLT4gMDA6MDA6MDcuOTE1Cjx2IEplbm55PknigJlsbCB0YWtlIHRoZSBmaXJzdCBzaGVsZiBhbmQgcGljayBmaXZlIEFnYXRoYSBDaHJpc3RpZSBib29rcy48L3Y+CgozCjAwOjAwOjA5LjIxNSAtLT4gMDA6MDA6MTEuOTc1Cjx2IEplbm55PkhlcmXigJlzIG15IGxpc3Qgb24gdGhlIHJpZ2h0LCBhbmQgbm93IGl04oCZcyB5b3VyIHR1cm4uPC92PgoKNAowMDowMDoxNC4wOTUgLS0+IDAwOjAwOjE3LjUxNQo8diBKZW5ueT5Zb3Ugc2VhcmNoIGZvciBUb2xraWVuIGFuZCBhZGQgZml2ZSBvZiB5b3VyIG93biBmYXZvcml0ZXMuPC92PgoKNQowMDowMDoxOC42NzUgLS0+IDAwOjAwOjIxLjIxNQo8diBKZW5ueT5Zb3Ugc2VlIFRoZSBTaWxtYXJpbGxpb24gZ29lcyBvbiB5b3VyIHNoZWxmLjwvdj4KCjYKMDA6MDA6MjEuOTk1IC0tPiAwMDowMDoyNC42MTUKPHYgSmVubnk+QW5kIG5vdyB3ZeKAmXZlIGdvdCB0d28gZnVsbCBzaGVsdmVzLjwvdj4KCjcKMDA6MDA6MjUuNDc1IC0tPiAwMDowMDoyOS41MTUKPHYgSmVubnk+TGV04oCZcyBzZWUgd2hhdCBjb21lcyB1cCB3aGVuIEkgY2xpY2sgRmluZCBvdXIgc2hhcmVkIHJlYWRzLjwvdj4KCjgKMDA6MDA6MzEuMzU1IC0tPiAwMDowMDozMi4zNTUKPHYgSmVubnk+VGhlcmUgYXJlIGZpdmUgc3VnZ2VzdGlvbnMuPC92PgoKOQowMDowMDozMi41NTUgLS0+IDAwOjAwOjM0LjczNQo8diBKZW5ueT5GaXJzdCB1cCBpcyBUaGUgTmFtZSBvZiB0aGUgUm9zZS48L3Y+CgoxMAowMDowMDozNS4yOTUgLS0+IDAwOjAwOjM4LjAxNQo8diBKZW5ueT5PbiBteSBzaWRlLCBpdCBjb25uZWN0cyB0byBhIENocmlzdGllIG15c3RlcnkuPC92PgoKMTEKMDA6MDA6MzguNzM1IC0tPiAwMDowMDo0MS4yMzUKPHYgSmVubnk+QW5kIG9uIHlvdXJzLCBpdCBjb25uZWN0cyB0byBUaGUgU2lsbWFyaWxsaW9uLjwvdj4KCjEyCjAwOjAwOjQxLjUzNSAtLT4gMDA6MDA6NDQuNTE1Cjx2IEplbm55PlNvIHdlIGVhY2ggZ2V0IGEgcmVhc29uIHRvIHRyeSBpdC48L3Y+CgoxMwowMDowMDo0Ni4yMzUgLS0+IDAwOjAwOjQ3LjUxNQo8diBKZW5ueT5BbmQgSeKAmWxsIGNob29zZSBJbnRlcmVzdGVkLjwvdj4KCjE0CjAwOjAwOjQ4LjAzNSAtLT4gMDA6MDA6NDkuOTk1Cjx2IEplbm55PkFuZCBub3cgaXTigJlzIHdhaXRpbmcgZm9yIHlvdXIgYW5zd2VyLjwvdj4KCjE1CjAwOjAwOjUxLjg5NSAtLT4gMDA6MDA6NTIuOTk1Cjx2IEplbm55PllvdeKAmXJlIGludGVyZXN0ZWQgdG9vLjwvdj4KCjE2CjAwOjAwOjUyLjk5NSAtLT4gMDA6MDA6NTUuMzc1Cjx2IEplbm55PlNvIHdpdGggYm90aCB2b3RlcyBpbiw8L3Y+CgoxNwowMDowMDo1Ni4xMzUgLS0+IDAwOjAwOjU3LjgxNQo8diBKZW5ueT53ZSBjYW4gY2hvb3NlIHRoZSBib29rIHRvZ2V0aGVyLjwvdj4KCjE4CjAwOjAxOjAwLjczNSAtLT4gMDA6MDE6MDIuNTU1Cjx2IEplbm55PlNvIEkgY2xpY2sgQ2hvb3NlIHRoaXMgYm9vayB0b2dldGhlciw8L3Y+CgoxOQowMDowMTowMy4yMTUgLS0+IDAwOjAxOjA0Ljk1NQo8diBKZW5ueT5hbmQgdGhlcmXigJlzIG91ciBwaWNrLjwvdj4KCjIwCjAwOjAxOjA3LjAzNSAtLT4gMDA6MDE6MDguNzU1Cjx2IEplbm55PkFuZCBJ4oCZbGwgcmVmcmVzaCB0aGlzIHBhZ2UuPC92PgoKMjEKMDA6MDE6MDkuMDM1IC0tPiAwMDowMToxMi4wMTUKPHYgSmVubnk+WW91IGNhbiBzZWUgaXTigJlzIHN0aWxsIG1hcmtlZCBDaG9zZW4gdG9nZXRoZXIuPC92PgoKMjIKMDA6MDE6MTguMzE1IC0tPiAwMDowMToyMC43NzUKPHYgSmVubnk+T3VyIFRhc3RlIEdhbGF4eSBwcmV2aWV3IHVzZXMgZGlmZmVyZW50IHNoZWx2ZXMuPC92PgoKMjMKMDA6MDE6MjAuNzc1IC0tPiAwMDowMToyMi43OTUKPHYgSmVubnk+Qmx1ZSBkb3RzIG1hcmsgdGhlIGZpcnN0IHNoZWxmLDwvdj4KCjI0CjAwOjAxOjIzLjI1NSAtLT4gMDA6MDE6MjUuMTU1Cjx2IEplbm55PmFuZCBjb3JhbCBkb3RzIG1hcmsgdGhlIHNlY29uZCw8L3Y+CgoyNQowMDowMToyNS42NzUgLS0+IDAwOjAxOjI4Ljc3NQo8diBKZW5ueT5hbmQgdGhlIGZpdmUgZ29sZCBudW1iZXJzIGFyZSBvdXIgcmFua2VkIHN1Z2dlc3Rpb25zLjwvdj4KCjI2CjAwOjAxOjMwLjQxNSAtLT4gMDA6MDE6MzIuNDM1Cjx2IEplbm55PkNsaWNrIG9uZSB0byBzZWUgYm90aCBzaGVsZiBjb25uZWN0aW9ucy48L3Y+Cg==" srclang="en"/>
+</video>
+<figcaption>Two readers vote on Eco’s novel. At 1:15, the film moves to a different pair’s shelves in Taste Galaxy. <a href="assets/walkthrough.mp4">Open the walkthrough video</a></figcaption>
+</figure>
+</details>
+<div id="playable">
+<div aria-label="Choose a demo mode" class="play-modes" role="group"><button aria-pressed="true" data-play-mode="screen" type="button">One screen</button><button aria-pressed="false" data-play-mode="invite" type="button">Simulate an invitation</button></div>
+<p aria-live="polite" id="play-mode-explanation"></p>
+<p aria-live="polite" id="play-progress" role="status"></p>
+<div data-step="a"><h3 tabindex="-1">Reader A: Mystery shelf</h3><ul class="play-books" data-books="a"></ul><button class="play-primary" data-act="a" type="button">Use Reader A’s five books</button></div>
+<div data-step="b" hidden=""><h3 tabindex="-1">Reader B: Fantasy shelf</h3><p id="play-handoff"></p><ul class="play-books" data-books="b"></ul><button class="play-primary" data-act="b" type="button">Use Reader B’s five books</button></div>
+<div data-step="review" hidden=""><h3 tabindex="-1">Your shared suggestion: <em>The Name of the Rose</em></h3><dl class="play-reasons"><div><dt>Reader A</dt><dd>Mystery, crime, classics</dd></div><div><dt>Reader B</dt><dd>Classics</dd></div></dl><button class="play-primary" data-act="start-vote" type="button">Vote on this book</button></div>
+<div data-step="vote-a" hidden=""><h3 tabindex="-1">Reader A: Would you read it?</h3><div class="play-actions"><button class="play-primary" data-act="vote-a" data-value="yes" type="button">Yes</button><button data-act="vote-a" data-value="pass" type="button">Pass</button></div></div>
+<div data-step="vote-b" hidden=""><h3 tabindex="-1">Reader B: Would you read it?</h3><div class="play-actions"><button class="play-primary" data-act="vote-b" data-value="yes" type="button">Yes</button><button data-act="vote-b" data-value="pass" type="button">Pass</button></div></div>
+<div data-step="outcome" hidden=""><h3 id="play-result-title" tabindex="-1"></h3><p id="play-result-copy"></p><div class="play-actions"><button data-act="reset" type="button">Start over</button><a href="#ranking">Try changing the ranking rule</a></div></div>
+</div>
+<noscript><p>Turn on JavaScript to add the shelves and cast both votes.</p></noscript>
+</section>
 <details class="blog-disclosure vote-demo" id="vote-demo">
-<summary><span>Open the vote demo: would you both read <em>The Name of the Rose</em>?</span></summary>
+<summary><span>Vote on <em>The Name of the Rose</em> and try Undo</span></summary>
 <div class="disclosure-body">
 <p class="lab-intro">Choose <b>Interested</b> for Reader A, then Reader B, to see what a match looks like. Select a vote again to clear it.</p>
 <div class="ballot-grid">
-<fieldset class="ballot-reader shelf-a"><legend>Reader A</legend><div><button type="button" data-voter="a" data-vote="yes" aria-pressed="false" disabled>Interested</button><button type="button" data-voter="a" data-vote="pass" aria-pressed="false" disabled>Not interested</button><button type="button" data-voter="a" data-vote="unsure" aria-pressed="false" disabled>Not sure</button></div></fieldset>
-<fieldset class="ballot-reader shelf-b"><legend>Reader B</legend><div><button type="button" data-voter="b" data-vote="yes" aria-pressed="false" disabled>Interested</button><button type="button" data-voter="b" data-vote="pass" aria-pressed="false" disabled>Not interested</button><button type="button" data-voter="b" data-vote="unsure" aria-pressed="false" disabled>Not sure</button></div></fieldset>
+<fieldset class="ballot-reader shelf-a"><legend>Reader A</legend><div><button aria-pressed="false" data-vote="yes" data-voter="a" disabled="" type="button">Interested</button><button aria-pressed="false" data-vote="pass" data-voter="a" disabled="" type="button">Not interested</button><button aria-pressed="false" data-vote="unsure" data-voter="a" disabled="" type="button">Not sure</button></div></fieldset>
+<fieldset class="ballot-reader shelf-b"><legend>Reader B</legend><div><button aria-pressed="false" data-vote="yes" data-voter="b" disabled="" type="button">Interested</button><button aria-pressed="false" data-vote="pass" data-voter="b" disabled="" type="button">Not interested</button><button aria-pressed="false" data-vote="unsure" data-voter="b" disabled="" type="button">Not sure</button></div></fieldset>
 </div>
-<div class="ballot-feedback"><output id="vote-status" aria-live="polite" aria-atomic="true">Reader A’s turn</output><button type="button" id="vote-undo" disabled>Undo last vote</button></div>
+<div class="ballot-feedback"><output aria-atomic="true" aria-live="polite" id="vote-status">Reader A’s turn</output><button disabled="" id="vote-undo" type="button">Undo last vote</button></div>
 <noscript><p>After both readers vote, two yes votes let them choose the book. A pass moves to the next book.</p>
 </noscript>
 </div></details>
-<nav class="essay-toc" aria-labelledby="toc-title"><p id="toc-title">On this page</p>
-<ol><li><a href="#pick"><strong>Two ways to read together</strong><span>Follow both readers’ turns</span></a></li><li><a href="#ranking"><strong>Why this book rose to the top</strong><span>Flip the rule and change the order</span></a></li><li><a href="#results"><strong>How often did we find a favorite?</strong><span>See which books we recovered</span></a></li><li><a href="#galaxy"><strong>Explore the two shelves</strong><span>Read the Taste Galaxy map</span></a></li><li><a href="#try"><strong>Watch the six-minute demo</strong><span>See how TasteBridge makes a recommendation</span></a></li></ol>
-</nav>
-<h2 id="ranking" tabindex="-1">Why this book rose to the top</h2>
-<p>Tap the two shelves below. Eco’s novel shares mystery, crime and classics with Christie’s <em>The Mysterious Affair at Styles</em>. With Tolkien’s <em>The Silmarillion</em>, only the classics tag overlaps.</p>
-<p>The reading desk uses <a href="https://yifanhu.net/PUB/cf.pdf">alternating least squares (ALS)</a> to score books using ratings from the <a href="https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html">Goodreads Book Graph</a>. Tags explain a match. We also trained a two-tower neural network. One tower represents books. The other learns different interests from five favorites, including a mystery reader’s taste for fantasy.</p>
-<figure class="bridge-example interactive-figure" data-explorer="bridge" data-view="both" aria-labelledby="bridge-figure-title">
-<figcaption class="explorer-head"><strong id="bridge-figure-title">One book, two reasons</strong><span class="explorer-instruction">Select <b>Reader A</b> or <b>Reader B</b> below to trace one shelf’s connection. Select <b>The Name of the Rose</b> to see both.</span></figcaption>
-<div class="shelf-pair" role="group" aria-label="Pick a reader’s shelf">
-<button type="button" class="shelf-match shelf-a" data-view-button="a" aria-pressed="false" aria-controls="bridge-reading"><span>Reader A: 3 shared tags</span><strong>The Mysterious Affair at Styles</strong><span class="tags"><span>Mystery</span><span>Crime</span><span>Classics</span></span></button>
-<button type="button" class="shelf-match shelf-b" data-view-button="b" aria-pressed="false" aria-controls="bridge-reading"><span>Reader B: 1 shared tag</span><strong>The Silmarillion</strong><span class="tags"><span>Classics</span></span></button>
+<h2 id="ranking" tabindex="-1">How TasteBridge ranks books</h2>
+<p data-copy="7">We grouped editions of the same book in the fantasy and mystery collections of the <a href="https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html">Goodreads Book Graph</a>. Our data covered 5,000 books and 499,915 interactions from 9,896 readers.</p>
+<p data-copy="8">The walkthrough shows our earlier model, <a href="https://yifanhu.net/PUB/cf.pdf"><strong>alternating least squares (ALS)</strong></a>. It learned book profiles from ratings. We averaged the profiles of your five favorites to represent your taste.</p>
+<figure aria-labelledby="bridge-figure-title" class="bridge-example interactive-figure" data-explorer="bridge" data-view="both">
+<figcaption class="explorer-head"><strong id="bridge-figure-title">One book, two reasons in the walkthrough</strong><span class="explorer-instruction">Select <b>Reader A</b> or <b>Reader B</b> below to trace one shelf’s connection. Select <b>The Name of the Rose</b> to see both.</span></figcaption>
+<div aria-label="Pick a reader’s shelf" class="shelf-pair" role="group">
+<button aria-controls="bridge-reading" aria-pressed="false" class="shelf-match shelf-a" data-view-button="a" type="button"><span>Reader A: 3 shared tags</span><strong>The Mysterious Affair at Styles</strong><span class="tags"><span>Mystery</span><span>Crime</span><span>Classics</span></span></button>
+<button aria-controls="bridge-reading" aria-pressed="false" class="shelf-match shelf-b" data-view-button="b" type="button"><span>Reader B: 1 shared tag</span><strong>The Silmarillion</strong><span class="tags"><span>Classics</span></span></button>
 </div>
-<svg class="bridge-lines" viewBox="0 0 600 72" aria-hidden="true" preserveAspectRatio="none"><path d="M135 0C135 34 279 32 286 72M150 0C150 35 288 31 293 72M165 0C165 36 297 30 300 72" class="line-a"/><path d="M450 0C450 42 309 28 308 72" class="line-b"/></svg>
-<button type="button" class="bridge-pick" data-view-button="both" aria-pressed="true" aria-controls="bridge-reading"><img src="assets/tastebridge-mark.svg" alt="" width="38" height="38"><span><span>Top shared suggestion: Show both shelves</span><strong>The Name of the Rose</strong></span></button>
-<p class="explorer-note" id="bridge-reading" aria-live="polite">Eco’s novel shares three tags with the Christie book and one with the Tolkien book.</p>
+<svg aria-hidden="true" class="bridge-lines" preserveAspectRatio="none" viewBox="0 0 600 72"><path class="line-a" d="M135 0C135 34 279 32 286 72M150 0C150 35 288 31 293 72M165 0C165 36 297 30 300 72"></path><path class="line-b" d="M450 0C450 42 309 28 308 72"></path></svg>
+<button aria-controls="bridge-reading" aria-pressed="true" class="bridge-pick" data-view-button="both" type="button"><img alt="" height="38" src="assets/tastebridge-mark.svg" width="38"/><span><span>Top shared suggestion: Show both shelves</span><strong>The Name of the Rose</strong></span></button>
+<p aria-live="polite" class="explorer-note" id="bridge-reading">Eco’s novel shares three tags with the Christie book and one with the Tolkien book.</p>
 </figure>
-<p>Each book’s two match scores stay fixed. <strong>Balance both readers</strong>, the default, ranks by the lower score and puts Eco first. Switch to <strong>Highest average match</strong> and one reader’s strong match moves <em>Death on the Nile</em> to the top.</p>
+<p data-copy="21">The public app now uses a <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/src/models/twotower/twotower/model.py"><strong>two-tower model</strong></a>. One tower builds book profiles from descriptions, genres and past readers’ choices. The other picks out different interests in your five favorites. Each book gets a score for each reader, with closer matches carrying more weight.</p>
+<p data-copy="9">By default, <strong>Balance both readers</strong> ranks each book by the lower of its two scores. <strong>Highest average match</strong> lets a strong match for one reader offset a weaker one for the other. In our ALS example, switching to the average moves <em>Death on the Nile</em> ahead of <em>The Name of the Rose</em>. With the same ten favorites, the new model ranked <em>Harry Potter and the Sorcerer’s Stone</em> first under both rules.</p>
 <div class="ranking-stage"><fieldset class="ranking-example">
-<legend>Try both ranking settings</legend><p class="click-guide">Select <b>Highest average match</b> to change the top book. Select <b>Balance both readers</b> to switch back.</p>
-<input type="radio" id="rank-balance" name="rank-mode" checked><label for="rank-balance">Balance both readers</label>
-<input type="radio" id="rank-average" name="rank-mode"><label for="rank-average">Highest average match</label>
+<legend>Try both ranking settings</legend><p class="click-guide">Switch the ranking rule to compare the earlier model with the same shelves in the public app.</p>
+<input checked="" id="rank-balance" name="rank-mode" type="radio"/><label for="rank-balance">Balance both readers</label>
+<input id="rank-average" name="rank-mode" type="radio"/><label for="rank-average">Highest average match</label>
 <div class="rank-example rank-balance"><p>Use the <strong>lower</strong> match score. A poor fit for either reader moves the book down.</p>
-<div><span>Top suggestion for the shelves above</span><strong>The Name of the Rose</strong></div></div>
+<div><span>Earlier ALS model · Top pick</span><strong>The Name of the Rose</strong></div><div class="current-replay"><span>Public app · Two-tower model · December 13</span><ol><li>Harry Potter and the Sorcerer’s Stone</li><li>The Da Vinci Code</li><li>Angels &amp; Demons</li><li>The Name of the Rose</li><li>Dracula</li></ol></div></div>
 <div class="rank-example rank-average"><p>Take the <strong>average</strong>. A strong match for one reader can lift the book.</p>
-<div><span>Top suggestion for the same shelves</span><strong>Death on the Nile</strong></div></div>
-<p class="rank-note">Same shelves, same scores.</p>
-<p id="ranking-change" class="visually-hidden" role="status" aria-live="polite"></p>
+<div><span>Earlier ALS model · Top pick</span><strong>Death on the Nile</strong></div><div class="current-replay"><span>Public app · Two-tower model · December 13</span><ol><li>Harry Potter and the Sorcerer’s Stone</li><li>Angels &amp; Demons</li><li>The Da Vinci Code</li><li>A Study in Scarlet</li><li>The Girl with the Dragon Tattoo</li></ol></div></div>
+
+<p aria-live="polite" class="visually-hidden" id="ranking-change" role="status"></p>
 </fieldset>
-</div><h2 id="results" tabindex="-1">How often did we find a favorite?</h2>
-<p>We formed 300 simulated pairs from Goodreads readers held out of training. Each method saw five favorites per reader and got ten guesses per pair to find other books they liked. The app shows five suggestions.</p>
-<p>A pair scores the lower of its readers’ recovery rates. Finding favorites for just one reader scores zero.</p>
-<ul class="test-setup" aria-label="How the comparison worked"><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 20v-2a6 6 0 0 1 12 0v2m3-6a4 4 0 0 1 5 4v2"/></svg><div><strong>300 reader pairs</strong><br>Half similar, half different</div></li><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"/></svg><div><strong>Five favorites per person</strong><br>Other favorites held back</div></li><li><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><div><strong>Ten suggestions per pair</strong><br>Score the lower share found</div></li></ul><p>Under Balance both readers, the two-tower model scored <strong>4.7%</strong>, clearing the <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md">pipeline’s 4.2% threshold</a>, set from the strongest baseline under that rule. The pipeline saved the model to cloud storage. We refitted ALS on training readers using the reading desk’s settings. That fit scored 2.4%. Under Highest average match, the two-tower score rose to <strong>6.2%</strong> and the ALS refit to 4.3%. The method based on books people liked together reached 7.1% under that rule. Combining it with ALS reached 7.4%, <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/main/docs/ms3/hybrid/README.md#goodreads-run">an inconclusive difference</a>.</p>
-<figure class="results-chart" aria-labelledby="chart-title"><div class="chart-header"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V5m5 11v-4"/></svg><div><h3 id="chart-title">Hidden favorites recovered</h3>
-<p>Average of the lower recovery rate in each pair. <strong>Higher is better.</strong></p>
+</div>
+<h2 id="galaxy" tabindex="-1">How to read the Taste Galaxy map</h2>
+<p data-copy="10">Select <strong>Explore the Galaxy map</strong> from the shortlist. Blue dots mark your favorites, coral dots mark your friend’s, and numbers 1 through 5 show the recommendations in order. Tap a number to see the closest match on each shelf.</p>
+<p data-copy="11">The 1:34 walkthrough switches to two fantasy readers for the map. Their first suggestion, <em>The Dragonbone Chair</em>, connects to <em>The Tombs of Atuan</em> and <em>Ship of Magic</em>. <a href="https://arxiv.org/abs/1802.03426">Mapping book profiles</a> in two dimensions makes distances between dots approximate.</p>
+<figure aria-labelledby="galaxy-figure-title" class="galaxy-explorer interactive-figure" data-explorer="galaxy" data-view="pick">
+<figcaption class="explorer-head"><strong id="galaxy-figure-title">The Dragonbone Chair on the map</strong><span class="explorer-instruction">Select <b>Reader A</b>, <b>Reader B</b>, or <b>Shared pick</b> below. The outlined point moves to the book you chose.</span></figcaption>
+<div aria-label="Choose a map highlight" class="galaxy-controls" role="group">
+<button aria-controls="galaxy-reading" aria-pressed="false" data-view-button="a" type="button"><span aria-hidden="true" class="key-dot key-a"></span>Reader A</button>
+<button aria-controls="galaxy-reading" aria-pressed="false" data-view-button="b" type="button"><span aria-hidden="true" class="key-dot key-b"></span>Reader B</button>
+<button aria-controls="galaxy-reading" aria-pressed="true" data-view-button="pick" type="button"><span aria-hidden="true" class="key-dot key-pick"></span>Shared pick</button>
+</div>
+<div class="galaxy-screen"><img alt="Blue and coral points represent the two shelves. The Dragonbone Chair ranks first, with The Tombs of Atuan and Ship of Magic shown as its two reference books." height="729" loading="lazy" src="assets/galaxy.webp" width="1320"/>
+<span aria-hidden="true" class="galaxy-ring"></span></div>
+<p aria-live="polite" class="explorer-note" id="galaxy-reading">The Dragonbone Chair came first on this pair’s shortlist.</p>
+<div class="galaxy-static-key"><ul aria-label="Taste Galaxy legend" class="map-key"><li class="reader-a"><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"></path></svg><div><strong>Reader A’s favorite</strong><br/><em>The Tombs of Atuan</em></div></li><li class="reader-b"><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"></path></svg><div><strong>Reader B’s favorite</strong><br/><em>Ship of Magic</em></div></li><li class="both"><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M12 2v20M2 12h20m-17-7 14 14M19 5 5 19"></path></svg><div><strong>Top shared suggestion</strong><br/><em>The Dragonbone Chair</em></div></li></ul></div><figcaption>The gold numbers show the recommendation order.</figcaption></figure>
+<h2 id="results" tabindex="-1">What share of hidden favorites did each method find?</h2>
+<p data-copy="13">We formed 300 simulated pairs from readers we left out of training. We showed each method five favorites per reader and hid the rest. Each method suggested ten books per pair. We measured the share of each reader’s hidden favorites it found.</p>
+<ul aria-label="How the comparison worked" class="test-setup"><li><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><circle cx="8" cy="7" r="3"></circle><circle cx="17" cy="8" r="2.5"></circle><path d="M2 20v-2a6 6 0 0 1 12 0v2m3-6a4 4 0 0 1 5 4v2"></path></svg><div><strong>300 reader pairs</strong><br/>Half similar, half different</div></li><li><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"></path></svg><div><strong>Five favorites per person</strong><br/>Other favorites held back</div></li><li><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg><div><strong>Ten suggestions per pair</strong><br/>Score the lower share found</div></li></ul>
+<figure aria-labelledby="chart-title" class="results-chart"><div class="chart-header"><svg aria-hidden="true" class="ico" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="24"><path d="M4 20h16M7 16V9m5 7V5m5 11v-4"></path></svg><div><h3 id="chart-title">Hidden favorites recovered</h3>
+<p>Average of the lower recovery rate in each pair. <strong></strong></p>
 </div></div>
 <div class="score-guide"><p><strong>How to read the score</strong></p>
-<div class="pair-logic flow-reveal" aria-label="Example: lower of 30 and 10 percent is 10 percent">
-<div class="pair-input"><span>Reader A</span><strong>30%</strong><span class="mini-meter" aria-hidden="true"><i style="--meter:30%"></i></span></div>
-<div class="pair-input"><span>Reader B</span><strong>10%</strong><span class="mini-meter" aria-hidden="true"><i style="--meter:10%"></i></span></div>
+<div aria-label="Example: lower of 30 and 10 percent is 10 percent" class="pair-logic flow-reveal">
+<div class="pair-input"><span>Reader A</span><strong>30%</strong><span aria-hidden="true" class="mini-meter"><i style="--meter:30%"></i></span></div>
+<div class="pair-input"><span>Reader B</span><strong>10%</strong><span aria-hidden="true" class="mini-meter"><i style="--meter:10%"></i></span></div>
 <div class="pair-result"><span>Use the lower rate</span><strong>10%</strong><small>Pair score</small></div></div>
-<p>If the same ten guesses recover 30% of one reader’s hidden favorites and 10% of the other’s, the pair scores 10%. Each bar averages that lower share across the 300 pairs.</p>
-</div><ul class="bar-list" aria-label="Highest average match results">
-<li class="baseline"><span>Most popular books</span><strong>3.8%</strong><div class="bar" aria-hidden="true"><i style="--length:47.50%"></i></div></li>
-<li class="served"><span>ALS refit with app settings</span><strong>4.3%</strong><div class="bar" aria-hidden="true"><i style="--length:53.75%"></i></div></li>
-<li class=""><span>Refined ALS</span><strong>5.9%</strong><div class="bar" aria-hidden="true"><i style="--length:73.75%"></i></div></li>
-<li class=""><span>Books read together</span><strong>7.1%</strong><div class="bar" aria-hidden="true"><i style="--length:88.75%"></i></div></li>
-<li class=""><span>Combined approach</span><strong>7.4%</strong><div class="bar" aria-hidden="true"><i style="--length:92.50%"></i></div></li>
-<li><span>Two-tower (pipeline run)</span><strong>6.2%</strong><div class="bar" aria-hidden="true"><i style="--length:77.50%"></i></div></li>
-</ul><div aria-hidden="true" class="bar-scale"><span>0%</span><span>2%</span><span>4%</span><span>6%</span><span>8%</span></div><figcaption>The bars show the highest-average ranking. The table compares both rules. <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md#results-against-the-gate">See the evaluation results</a>.</figcaption></figure>
+<p data-copy="14">If a method found 30% of one reader’s hidden favorites and 10% of the other’s, the pair scored 10%. We averaged that lower percentage across all 300 pairs.</p>
+</div><ul aria-label="Highest average match results" class="bar-list">
+<li class="baseline"><span>Most popular books</span><strong>3.8%</strong><div aria-hidden="true" class="bar"><i style="--length:47.50%"></i></div></li>
+<li class=""><span>ALS (earlier settings)</span><strong>4.3%</strong><div aria-hidden="true" class="bar"><i style="--length:53.75%"></i></div></li>
+<li class=""><span>Refined ALS</span><strong>5.9%</strong><div aria-hidden="true" class="bar"><i style="--length:73.75%"></i></div></li>
+<li class=""><span>Books liked together</span><strong>7.1%</strong><div aria-hidden="true" class="bar"><i style="--length:88.75%"></i></div></li>
+<li class=""><span>Books liked together + ALS</span><strong>7.4%</strong><div aria-hidden="true" class="bar"><i style="--length:92.50%"></i></div></li>
+<li class="served"><span>Two-tower (public app)</span><strong>6.2%</strong><div aria-hidden="true" class="bar"><i style="--length:77.50%"></i></div></li>
+</ul><div aria-hidden="true" class="bar-scale"><span>0%</span><span>2%</span><span>4%</span><span>6%</span><span>8%</span></div><figcaption>The bars show results for the highest average match. <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md#results-against-the-gate">See the evaluation results</a>.</figcaption></figure>
+<p data-copy="15">In November, we retrained ALS for this test using the earlier app’s settings. The default balanced ranking recovered <strong>2.4%</strong> of hidden favorites, below the <strong>3.8%</strong> for simply picking popular books. Ranking by average match raised the ALS result to <strong>4.3%</strong>.</p>
+<p data-copy="16">The <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/docs/ms5/twotower/acceptance-gke.json">two-tower model recovered 4.7%</a> with balanced ranking and 6.2% with average ranking.</p>
+<p data-copy="17">Under average ranking, recommending books that people liked together scored 7.1%. Combining that method with ALS scored 7.4%, an <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms3/hybrid/README.md#goodreads-run">inconclusive difference</a>.</p>
 <details class="blog-disclosure results-table" id="results-table">
 <summary><span>Compare both ranking settings</span></summary>
 <div class="disclosure-body"><div class="table-frame">
-<table><caption>Share of hidden favorites recovered for the reader with the lower recovery rate, averaged over 300 pairs. Higher is better; compare methods within the same column.</caption>
-<thead><tr><th scope="col">Method</th><th scope="col">Balance both<br><span>App default</span></th><th scope="col">Highest average</th></tr></thead><tbody>
+<table><caption>We averaged the lower of the two readers’ recovery rates across 300 pairs.</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Balance both<br/><span>App default</span></th><th scope="col">Highest average</th></tr></thead><tbody>
 <tr class=""><th scope="row">Most popular books</th><td>3.8%</td><td>3.8%</td></tr>
-<tr class="served-row"><th scope="row">ALS refit with app settings</th><td>2.4%</td><td>4.3%</td></tr>
+<tr class=""><th scope="row">ALS (earlier settings)</th><td>2.4%</td><td>4.3%</td></tr>
 <tr class=""><th scope="row">Refined ALS</th><td>2.7%</td><td>5.9%</td></tr>
-<tr class=""><th scope="row">Books read together</th><td>4.2%</td><td>7.1%</td></tr>
-<tr class=""><th scope="row">Combined approach</th><td>3.8%</td><td>7.4%</td></tr>
-<tr><th scope="row">Two-tower (pipeline run)</th><td>4.7%</td><td>6.2%</td></tr>
+<tr class=""><th scope="row">Books liked together</th><td>4.2%</td><td>7.1%</td></tr>
+<tr class=""><th scope="row">Books liked together + ALS</th><td>3.8%</td><td>7.4%</td></tr>
+<tr class="served-row"><th scope="row">Two-tower (public app)</th><td>4.7%</td><td>6.2%</td></tr>
 </tbody></table>
 </div>
 <p class="table-note">The popularity list ignores both shelves, so it scores 3.8% under either rule.</p>
 </div>
 </details>
-<h2 id="galaxy" tabindex="-1">Explore the two shelves</h2>
-<p>Taste Galaxy uses <a href="https://arxiv.org/abs/1802.03426">UMAP</a> to map 5,000 books in two dimensions. Blue and coral mark the readers’ picks. <strong>Five gold points show the ranked suggestions.</strong> Tap a reader to find <em>The Tombs of Atuan</em> or <em>Ship of Magic</em> near the first suggestion, <em>The Dragonbone Chair</em>.</p>
-<p>Flattening book profiles onto a map changes which dots look close together, so follow the gold numbers for the shortlist order. The short film ends on this Taste Galaxy map. From the reading desk’s shortlist, select “Explore the Galaxy map” to see both shelves.</p>
-<figure class="galaxy-explorer interactive-figure" data-explorer="galaxy" data-view="pick" aria-labelledby="galaxy-figure-title">
-<figcaption class="explorer-head"><strong id="galaxy-figure-title">The Dragonbone Chair on the map</strong><span class="explorer-instruction">Select <b>Reader A</b>, <b>Reader B</b>, or <b>Shared pick</b> below. The outlined point moves to the book you chose.</span></figcaption>
-<div class="galaxy-controls" role="group" aria-label="Choose a map highlight">
-<button type="button" data-view-button="a" aria-pressed="false" aria-controls="galaxy-reading"><span class="key-dot key-a" aria-hidden="true"></span>Reader A</button>
-<button type="button" data-view-button="b" aria-pressed="false" aria-controls="galaxy-reading"><span class="key-dot key-b" aria-hidden="true"></span>Reader B</button>
-<button type="button" data-view-button="pick" aria-pressed="true" aria-controls="galaxy-reading"><span class="key-dot key-pick" aria-hidden="true"></span>Shared pick</button>
-</div>
-<div class="galaxy-screen"><img src="assets/galaxy.webp" width="1320" height="729" loading="lazy" alt="Taste Galaxy screenshot: blue and coral points are books from each shelf; numbered gold circles are ranked recommendations.">
-<span class="galaxy-ring" aria-hidden="true"></span></div>
-<p class="explorer-note" id="galaxy-reading" aria-live="polite">The Dragonbone Chair came first on this pair’s shortlist. Its gold label shows that rank, not a distance score.</p>
-<div class="galaxy-static-key"><ul class="map-key" aria-label="Taste Galaxy legend"><li class="reader-a"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"/></svg><div><strong>Reader A’s favorite</strong><br><em>The Tombs of Atuan</em></div></li><li class="reader-b"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"/></svg><div><strong>Reader B’s favorite</strong><br><em>Ship of Magic</em></div></li><li class="both"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20m-17-7 14 14M19 5 5 19"/></svg><div><strong>Top shared suggestion</strong><br><em>The Dragonbone Chair</em></div></li></ul></div><figcaption>The gold numbers show the recommendation order.</figcaption></figure>
+<h2 id="technical-notes" tabindex="-1">How we run TasteBridge on Google Cloud</h2>
+<p data-copy="19">GitHub Actions tests the app and deploys it to <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/962d324e26645ce1f06f759e52495c5417a08e4b/deploy/kubernetes/README.md">Kubernetes</a> on Google Cloud. On December 6, we <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/df2212ade0404f5e1224e62ded24da8579792536/docs/ms5/kubernetes/scaling-record.txt">scaled the recommendation service from one copy to three</a>, then set the target back to one. At both sizes, the service reported the same ALS model and 5,000 books.</p>
+<p data-copy="20">Our <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/d5a138a3f3e525405c5f5e54650db77f9b7742d1/docs/ms5/model-validation.md">training pipeline</a> saved the two-tower model to cloud storage after it cleared the 4.2% threshold for balanced ranking. On December 13, we <a href="https://github.com/cathyliu0510/AC215_TasteBridge/actions/runs/49169721865">switched the public app to that model</a>.</p>
 <h2 id="try" tabindex="-1">Watch the six-minute demo</h2>
-<section class="demo-section" aria-labelledby="try" id="demo">
+<section aria-labelledby="try" class="demo-section" id="demo">
 <figure>
-  <video class="demo-player" aria-label="TasteBridge project demo, six minutes" controls playsinline preload="none" width="1280" height="720" poster="assets/cover.jpg">
-    <source src="assets/project-demo.mp4" type="video/mp4">
-    <track kind="captions" srclang="en" label="English" src="assets/project-demo.en.vtt">
-  </video>
-  <figcaption><a href="https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk">Watch the full demo on Google Drive</a></figcaption>
+<video aria-label="TasteBridge project demo, six minutes" class="demo-player" controls="" height="720" playsinline="" poster="assets/cover.jpg" preload="none" width="1280">
+<source src="assets/project-demo.mp4" type="video/mp4"/>
+<track kind="captions" label="English" src="data:text/vtt;base64,V0VCVlRUCgowMDowMC4yMzUgLS0+IDAwOjAxLjk4NQpKZW5ueTogTm93LCBoZXJl4oCZcyB0d28gZnJpZW5kcywKCjAwOjAyLjM0MCAtLT4gMDA6MDQuMjQ1Ckplbm55OiBidXQgd2UgaGF2ZSBkaWZmZXJlbnQgdGFzdGVzIGluIGJvb2tzLgoKMDA6MDQuNTcwIC0tPiAwMDowNS44MjAKSmVubnk6IFdoYXQgc2hvdWxkIHdlIHJlYWQgdG9nZXRoZXI/CgowMDowNi4zNzUgLS0+IDAwOjA3LjUxNQpKZW5ueTogV2XigJlsbCBzdGFydCBvbiBvbmUgc2NyZWVuLAoKMDA6MDcuNTE1IC0tPiAwMDowOS43NTAKSmVubnk6IHRoZW4gZXhwbG9yZSBUYXN0ZSBHYWxheHkgbGlrZSBhIGdhbWUKCjAwOjA5Ljc1MCAtLT4gMDA6MTEuODQ1Ckplbm55OiB0byBmaW5kIGEgYm9vayB3ZSBib3RoIGxpa2UuCgowMDoxMi4zMTUgLS0+IDAwOjE1LjM4NQpKZW5ueTogQW5kIG5leHQsIHdl4oCZbGwgdHJ5IGFuIGludml0ZSBvbiBzZXBhcmF0ZSBzY3JlZW5zCgowMDoxNS4zOTAgLS0+IDAwOjE3LjkyNQpKZW5ueTogYW5kIHNlZSBob3cgd2UgcmFuayBhbmQgdGVzdCBzdWdnZXN0aW9ucywKCjAwOjE3Ljk1NSAtLT4gMDA6MjAuMTcwCkplbm55OiBhbmQgd2XigJlsbCByZXZlYWwgb3VyIHBpY2tzLgoKMDA6MjQuMTg1IC0tPiAwMDoyNy45NDIKQ2F0aHk6IFNheSB5b3UgbG92ZSBBZ2F0aGEgQ2hyaXN0aWUKYW5kIEkga2VlcCBnb2luZyBiYWNrIHRvIFRvbGtpZW4uCgowMDoyOC41NDkgLS0+IDAwOjMwLjgyOApDYXRoeTogV2hhdCB3b3VsZCB3ZSBib3RoIHBpY2sgZm9yIGEgYm9vayBjbHViPwoKMDA6MzEuNDk3IC0tPiAwMDozNC43MDAKQ2F0aHk6IFdpdGggVGFzdGVCcmlkZ2UsIHdlIGVhY2ggYnJpbmcgZml2ZSBmYXZvcml0ZXMuCgowMDozNS4wOTAgLS0+IDAwOjM3LjA2MgpDYXRoeTogV2UgZ2V0IGZpdmUgc3VnZ2VzdGlvbnMgYmFjaywKCjAwOjM3LjI0NiAtLT4gMDA6NDAuMzI2CkNhdGh5OiBhbmQgd2UgY2FuIHNlZSBob3cgZWFjaApib29rIGNvbm5lY3RzIHRvIG91ciBzaGVsdmVzLgoKMDA6NDEuMjI3IC0tPiAwMDo0Mi44MDgKQ2F0aHk6IEhlcmUgYXJlIHR3byBvZiB0aG9zZSBmYXZvcml0ZXMuCgowMDo0My40MjQgLS0+IDAwOjQ4LjE4OApDYXRoeTogT25lIHJlYWRlciBjaG9zZSBUaGUgTXlzdGVyaW91cwpBZmZhaXIgYXQgU3R5bGVzLCBhIENocmlzdGllIG15c3RlcnkuCgowMDo0OC4xODggLS0+IDAwOjUwLjk1MwpDYXRoeTogVGhlIG90aGVyIGNob3NlIFRvbGtpZW7igJlzIFRoZSBTaWxtYXJpbGxpb24uCgowMDo1MS44NzcgLS0+IDAwOjU0LjAxMwpDYXRoeTogTG9vayBhdCB0aGUgYm9vayB1bmRlcm5lYXRoIHRoZW0uCgowMDo1NC4yODAgLS0+IDAwOjU1LjQ3MQpDYXRoeTogTmVpdGhlciByZWFkZXIgcGlja2VkIGl0LAoKMDA6NTUuNjU2IC0tPiAwMDo1Ny44NTMKQ2F0aHk6IGJ1dCBpdCBjYW1lIGZpcnN0IG9uIHRoZWlyIHNoYXJlZCBsaXN0LgoKMDA6NTguNjU0IC0tPiAwMTowMS4zNDMKQ2F0aHk6IEplbm55IHdpbGwgc2hvdyB5b3Ugd2hhdCBoYXBwZW5zIHdoZW4gdGhleSBvcGVuIGl0LgoKMDE6MDcuMzMzIC0tPiAwMToxMS4xNTMKSmVubnk6IEhlcmXigJlzIG91ciBwdWJsaWMgZGVtbywKd2hlcmUgdHdvIHJlYWRlcnMgc2hhcmUgb25lIHNjcmVlbi4KCjAxOjExLjU3MyAtLT4gMDE6MTUuMjUzCkplbm55OiBJ4oCZbGwgdGFrZSB0aGUgZmlyc3Qgc2hlbGYgYW5kCnBpY2sgZml2ZSBBZ2F0aGEgQ2hyaXN0aWUgYm9va3MuCgowMToxNi41NTMgLS0+IDAxOjE5LjMxMwpKZW5ueTogSGVyZeKAmXMgbXkgbGlzdCBvbiB0aGUgcmlnaHQsIGFuZCBub3cgaXTigJlzIHlvdXIgdHVybi4KCjAxOjIxLjQzMyAtLT4gMDE6MjQuODUzCkplbm55OiBZb3Ugc2VhcmNoIGZvciBUb2xraWVuIGFuZAphZGQgZml2ZSBvZiB5b3VyIG93biBmYXZvcml0ZXMuCgowMToyNi4wMTMgLS0+IDAxOjI4LjU1MwpKZW5ueTogWW91IHNlZSBUaGUgU2lsbWFyaWxsaW9uIGdvZXMgb24geW91ciBzaGVsZi4KCjAxOjI5LjMzMyAtLT4gMDE6MzEuOTUzCkplbm55OiBBbmQgbm93IHdl4oCZdmUgZ290IHR3byBmdWxsIHNoZWx2ZXMuCgowMTozMi44MTMgLS0+IDAxOjM2Ljg1MwpKZW5ueTogTGV04oCZcyBzZWUgd2hhdCBjb21lcyB1cAp3aGVuIEkgY2xpY2sgRmluZCBvdXIgc2hhcmVkIHJlYWRzLgoKMDE6MzguNjkzIC0tPiAwMTozOS42OTMKSmVubnk6IFRoZXJlIGFyZSBmaXZlIHN1Z2dlc3Rpb25zLgoKMDE6MzkuODkzIC0tPiAwMTo0Mi4wNzMKSmVubnk6IEZpcnN0IHVwIGlzIFRoZSBOYW1lIG9mIHRoZSBSb3NlLgoKMDE6NDIuNjMzIC0tPiAwMTo0NS4zNTMKSmVubnk6IE9uIG15IHNpZGUsIGl0IGNvbm5lY3RzIHRvIGEgQ2hyaXN0aWUgbXlzdGVyeS4KCjAxOjQ2LjA3MyAtLT4gMDE6NDguNTczCkplbm55OiBBbmQgb24geW91cnMsIGl0IGNvbm5lY3RzIHRvIFRoZSBTaWxtYXJpbGxpb24uCgowMTo0OC44NzMgLS0+IDAxOjUxLjg1MwpKZW5ueTogU28gd2UgZWFjaCBnZXQgYSByZWFzb24gdG8gdHJ5IGl0LgoKMDE6NTMuNTczIC0tPiAwMTo1NC44NTMKSmVubnk6IEFuZCBJ4oCZbGwgY2hvb3NlIEludGVyZXN0ZWQuCgowMTo1NS4zNzMgLS0+IDAxOjU3LjMzMwpKZW5ueTogQW5kIG5vdyBpdOKAmXMgd2FpdGluZyBmb3IgeW91ciBhbnN3ZXIuCgowMTo1OS4yMzMgLS0+IDAyOjAwLjMzMwpKZW5ueTogWW914oCZcmUgaW50ZXJlc3RlZCB0b28uCgowMjowMC4zMzMgLS0+IDAyOjAyLjcxMwpKZW5ueTogU28gd2l0aCBib3RoIHZvdGVzIGluLAoKMDI6MDMuNDczIC0tPiAwMjowNS4xNTMKSmVubnk6IHdlIGNhbiBjaG9vc2UgdGhlIGJvb2sgdG9nZXRoZXIuCgowMjowOC4wNzMgLS0+IDAyOjA5Ljg5MwpKZW5ueTogU28gSSBjbGljayBDaG9vc2UgdGhpcyBib29rIHRvZ2V0aGVyLAoKMDI6MTAuNTUzIC0tPiAwMjoxMi4yOTMKSmVubnk6IGFuZCB0aGVyZeKAmXMgb3VyIHBpY2suCgowMjoxNC4zNzMgLS0+IDAyOjE2LjA5MwpKZW5ueTogQW5kIEnigJlsbCByZWZyZXNoIHRoaXMgcGFnZS4KCjAyOjE2LjM3MyAtLT4gMDI6MTkuMzUzCkplbm55OiBZb3UgY2FuIHNlZSBpdOKAmXMgc3RpbGwgbWFya2VkIENob3NlbiB0b2dldGhlci4KCjAyOjI1LjY1MyAtLT4gMDI6MjguMTEzCkplbm55OiBPdXIgVGFzdGUgR2FsYXh5IHByZXZpZXcgdXNlcyBkaWZmZXJlbnQgc2hlbHZlcy4KCjAyOjI4LjExMyAtLT4gMDI6MzAuMTMzCkplbm55OiBCbHVlIGRvdHMgbWFyayB0aGUgZmlyc3Qgc2hlbGYsCgowMjozMC41OTMgLS0+IDAyOjMyLjQ5MwpKZW5ueTogYW5kIGNvcmFsIGRvdHMgbWFyayB0aGUgc2Vjb25kLAoKMDI6MzMuMDEzIC0tPiAwMjozNi4xMTMKSmVubnk6IGFuZCB0aGUgZml2ZSBnb2xkIG51bWJlcnMgYXJlIG91ciByYW5rZWQgc3VnZ2VzdGlvbnMuCgowMjozNy43NTMgLS0+IDAyOjM5Ljc3MwpKZW5ueTogQ2xpY2sgb25lIHRvIHNlZSBib3RoIHNoZWxmIGNvbm5lY3Rpb25zLgoKMDI6NDcuNDMzIC0tPiAwMjo1MC45NjMKWWlUb25nOiBXZSB0ZXN0ZWQgaW52aXRhdGlvbnMgaW4KdHdvIGJyb3dzZXJzIG9uIG9uZSBjb21wdXRlci4KCjAyOjUxLjk4MyAtLT4gMDI6NTMuOTAzCllpVG9uZzogSSBzdGFydCBhIGRlc2sgYW5kIGNvcHkgdGhlIGludml0ZS4KCjAyOjU0LjY4MyAtLT4gMDI6NTcuMDQzCllpVG9uZzogSSBzYXZlIGZpdmUgZmF2b3JpdGVzIGFuZCBjbG9zZSBteSB0YWIuCgowMjo1OC4zMjMgLS0+IDAzOjAwLjI4MwpZaVRvbmc6IFRoZSBvdGhlciByZWFkZXIgb3BlbnMgdGhlIGxpbmsgbGF0ZXIuCgowMzowMi4zMDYgLS0+IDAzOjA1LjEyOQpOaWtoaWw6IEJvdGggYnJvd3NlcnMgZ2V0IHRoZSBzYW1lIGZpdmUgc3VnZ2VzdGlvbnMuCgowMzowNi4wMjYgLS0+IDAzOjA4LjY0NQpOaWtoaWw6IFRoZSBzZWNvbmQgcmVhZGVyIHZvdGVzIHllcyBvbiBUaWdhbmEgYW5kIHNhdmVzLgoKMDM6MDkuNTUzIC0tPiAwMzoxMi4yMDIKTmlraGlsOiBUaGUgZmlyc3QgcmVhZGVyIGNvbWVzIGJhY2sgYW5kIHNhdmVzIGEgeWVzIGFzIHdlbGwuCgowMzoxMy4wMjUgLS0+IDAzOjE0LjgwOQpOaWtoaWw6IE9ubHkgVGlnYW5hIGdvdCB0d28geWVzZXMuCgowMzoxNC45NjAgLS0+IDAzOjE2LjQ0MwpOaWtoaWw6IEl04oCZcyBzdGlsbCB0aGVyZSBhZnRlciBhIHJlZnJlc2guCgowMzoxOC40ODQgLS0+IDAzOjIxLjAyNApDYXRoeTogVGhlIGJvb2tzIGNhbWUgZnJvbSB0aGUgZmFudGFzeSBhbmQgbXlzdGVyeQoKMDM6MjEuMDI0IC0tPiAwMzoyNC4wNTUKQ2F0aHk6IGNvbGxlY3Rpb25zIGluIHRoZSBVQyBTYW4KRGllZ28gR29vZHJlYWRzIEJvb2sgR3JhcGguCgowMzoyNC41NDUgLS0+IDAzOjI2LjI0NQpDYXRoeTogV2UgZ3JvdXBlZCBlZGl0aW9ucyBvZiB0aGUgc2FtZSBib29rLgoKMDM6MjYuMjQ1IC0tPiAwMzozMC4yNTYKQ2F0aHk6IFRoYXQgbGVmdCBmaXZlIHRob3VzYW5kIHdvcmtzIGFuZApuZWFybHkgaGFsZiBhIG1pbGxpb24gcmVhZGVyIGludGVyYWN0aW9ucy4KCjAzOjMxLjA4NSAtLT4gMDM6MzMuODUzCkNhdGh5OiBQYXR0ZXJucyBpbiB3aGljaCBib29rcwpwZW9wbGUgbGlrZWQgZ2l2ZSBlYWNoIGJvb2sgYSBwcm9maWxlLgoKMDM6MzUuMDAwIC0tPiAwMzozOS4zNjkKSmVubnk6IE91ciByZWNvbW1lbmRhdGlvbiBtb2RlbAp1c2VzIEFMUywgb3IgQWx0ZXJuYXRpbmcgTGVhc3QgU3F1YXJlcy4KCjAzOjM5LjM2OSAtLT4gMDM6NDIuNTUyCkplbm55OiBJdCBsZWFybnMgZnJvbSBwYXN0IGxpa2VzCmJ5IHJlZHVjaW5nIHByZWRpY3Rpb24gZXJyb3JzLgoKMDM6NDIuNTUyIC0tPiAwMzo0NS4wMTQKSmVubnk6IEl0IHVwZGF0ZXMgcmVhZGVyIHByb2ZpbGVzIHdpdGggYm9va3MgZml4ZWQsCgowMzo0NS4wMTQgLS0+IDAzOjQ3Ljk5NQpKZW5ueTogYW5kIHRoZW4gYm9vayBwcm9maWxlcyB3aXRoIHJlYWRlciBmaXhlZC4KCjAzOjQ3Ljk5NSAtLT4gMDM6NTAuMjI5Ckplbm55OiBXZSBzYXZlIHRoZSBib29rIHZlY3RvcnMsCgowMzo1MC4yMjkgLS0+IDAzOjUzLjEyMgpKZW5ueTogYW5kIGVhY2ggY2FuZGlkYXRlIGdldHMgdHdvIHNjb3JlcywKCjAzOjUzLjEyMiAtLT4gMDM6NTUuNTk1Ckplbm55OiBvbmUgb2YgZWFjaCBzaGVsZiB3aXRoIGZpdmUgZmF2b3JpdGVzLgoKMDM6NTUuNTk1IC0tPiAwMzo1Ny44MTcKSmVubnk6IFRoZSBsb3dlciBzY29yZSBzZXRzIGl0cyByYW5rLgoKMDM6NTcuODE3IC0tPiAwNDowMC42MTMKSmVubnk6IEFuZCBsYXRlciwgQW5oYWQgY29tcGFyZXMKaG93IG1hbnkgaGlkZGVuIGZhdm9yaXRlcwoKMDQ6MDAuNjEzIC0tPiAwNDowMy4xOTAKSmVubnk6IEFMUyBhbmQgYSBwb3B1bGFyaXR5IGJhc2VsaW5lIHJlY292ZXJlZC4KCjA0OjA1LjM4NCAtLT4gMDQ6MDcuMDU2Ck5pa2hpbDogSGVyZeKAmXMgaG93IGEgcmVxdWVzdCB3b3Jrcy4KCjA0OjA3LjM4NCAtLT4gMDQ6MTAuNjE1Ck5pa2hpbDogVGhlIHdlYnNpdGUgdGFrZXMgYm90aCBzaGVsdmVzIGZyb20gdGhlIGJyb3dzZXIKCjA0OjEwLjY4NiAtLT4gMDQ6MTMuNTQ1Ck5pa2hpbDogYW5kIHBhc3NlcyB0aGVtIHRvIGEKc2VwYXJhdGUgcmVjb21tZW5kYXRpb24gc2VydmljZS4KCjA0OjE0LjA4NyAtLT4gMDQ6MTcuMTY4Ck5pa2hpbDogQm90aCBzZXJ2aWNlcyBydW4gb24gR29vZ2xlIEt1YmVybmV0ZXMgRW5naW5lLgoKMDQ6MTcuNTA0IC0tPiAwNDoxOS4wMjcKTmlraGlsOiBXZSB0cmFpbiB0aGUgbW9kZWwgYWhlYWQgb2YgdGltZS4KCjA0OjE5LjE4OSAtLT4gMDQ6MjEuMjk2Ck5pa2hpbDogVGhlIGVuZ2luZSBsb2FkcyB0aGUgc2F2ZWQgYm9vayBwcm9maWxlcywKCjA0OjIxLjY5NCAtLT4gMDQ6MjQuMTk5Ck5pa2hpbDogdGhlbiByZXR1cm5zIGZpdmUgdGl0bGVzIGFuZCB0aGVpciBzaGVsZiBjb25uZWN0aW9ucy4KCjA0OjI2LjgyMCAtLT4gMDQ6MzEuMDgwCkFuaGFkOiBUbyB0ZXN0IHRoZSBzdWdnZXN0aW9ucywgd2UgcGFpcmVkCnJlYWRlcnMgd2hvc2UgaGlzdG9yaWVzIHdlIGhhZCBoZWxkIGJhY2suCgowNDozMi4zMDAgLS0+IDA0OjM2LjE1MApBbmhhZDogRWFjaCBtZXRob2Qgc2F3IGZpdmUgZmF2b3JpdGVzCmZyb20gZWFjaCBwZXJzb24gYW5kIGdvdCB0ZW4gZ3Vlc3Nlcy4KCjA0OjM4LjQ3MCAtLT4gMDQ6NDEuMjQwCkFuaGFkOiBTYXkgd2UgZmluZCAzMCUgb2YgbXkgaGlkZGVuIGZhdm9yaXRlcwoKMDQ6NDEuMjQwIC0tPiAwNDo0NC45NzAKQW5oYWQ6IGFuZCAxMCUgb2YgeW91cnMuIE91ciBwYWlyIHNjb3JlcyAxMCUuCgowNDo0NS42ODAgLS0+IDA0OjQ4LjYzMApBbmhhZDogV2UgYXZlcmFnZWQgdGhlIGxvd2VzdCBzY29yZSBhY3Jvc3MgMzAwIHBhaXJzLgoKMDQ6NTAuNDEwIC0tPiAwNDo1Mi45NTAKQW5oYWQ6IEhlcmUgd2UgcmFuayBieSB0aGUgYXZlcmFnZSBtYXRjaC4KCjA0OjUyLjk1MCAtLT4gMDQ6NTkuNzYwCkFuaGFkOiBQb3B1bGFyIGJvb2tzIGZvdW5kIGp1c3QgdW5kZXIgNCUgb2YKdGhlIGxvd2VyLXNjb3JpbmcgcmVhZGVy4oCZcyBoaWRkZW4gZmF2b3JpdGVzLgoKMDQ6NTkuNzYwIC0tPiAwNTowMi4wMjAKQW5oYWQ6IFRoZSBhcHAgZm91bmQganVzdCBvdmVyIDQlLgoKMDU6MDIuMDIwIC0tPiAwNTowNi4xNzAKQW5oYWQ6IEJvb2tzIGxpa2VkIGJ5IHRoZSBzYW1lCnBlb3BsZSBkaWQgYmV0dGVyLCBhdCBqdXN0IG92ZXIgNyUuCgowNTowNy4xNjAgLS0+IDA1OjExLjkyMApBbmhhZDogQ29tYmluaW5nIG1ldGhvZHMgZWRnZWQgYSBsaXR0bGUgYml0IGhpZ2hlciwKYnV0IHdlIGNvdWxkbuKAmXQgdGVsbCB3aGV0aGVyIGl0IGhlbHBlZCB0aGF0IG11Y2guCgowNToxMy42NTAgLS0+IDA1OjE4LjUwMApBbmhhZDogVGhlIGFwcOKAmXMgZGVmYXVsdCBzY29yZWQgMi40JSwgYmVsb3cgcG9wdWxhciBib29rcy4KCjA1OjE4LjgwMCAtLT4gMDU6MjEuMzgwCkFuaGFkOiBUaGlzIGNoYXJ0IHRlbGxzIHVzIGFib3V0IG9sZCBmYXZvcml0ZXMuCgowNToyMS4zODAgLS0+IDA1OjIzLjc4MApBbmhhZDogQWdyZWVpbmcgb24gdGhlIG5leHQgYm9vayBpcyBhIGRpZmZlcmVudCBxdWVzdGlvbi4KCjA1OjI3LjM3MCAtLT4gMDU6MjkuMzMwCkFuaGFkOiBIZXJl4oCZcyB0aGUgcHVibGljIGRlbW8gb24gdGhlIGxlZnQuCgowNTozMC4xMDAgLS0+IDA1OjMzLjMwMApBbmhhZDogQm90aCByZWFkZXJzIGNob3NlIFRoZQpOYW1lIG9mIHRoZSBSb3NlIG9uIG9uZSBzY3JlZW4uCgowNTozNC45MjAgLS0+IDA1OjM3LjYyMApZaVRvbmc6IE9uIHRoZSByaWdodCBpcyBvdXIgdHdvLWJyb3dzZXIgdGVzdC4KCjA1OjM4LjA2MCAtLT4gMDU6NDIuMDgwCllpVG9uZzogVGlnYW5hIHdhcyB0aGUgb25seSBib29rIHdpdGgKdHdvIHllc2VzLCBldmVuIGFmdGVyIHdlIHJlZnJlc2hlZC4KCjA1OjQ0LjM4MCAtLT4gMDU6NDcuNDAwCllpVG9uZzogV2UgY2FuIHRyeSB0aGUgb25lLXNjcmVlbiB2ZXJzaW9uIGZyb20gdGhpcyBjb2RlLgoKMDU6NDguMTIwIC0tPiAwNTo1MC45NjAKWWlUb25nOiBTaXQgZG93biB3aXRoIHNvbWVvbmUKYW5kIGNob29zZSBmaXZlIGZhdm9yaXRlcyBlYWNoLgoKMDU6NTIuMTgwIC0tPiAwNTo1NS45ODAKWWlUb25nOiBPcGVuIGEgc3VnZ2VzdGlvbiBhbmQgbG9vayBhdCB0aGUgYm9va3MgYmVzaWRlIGl0LgoKMDU6NTUuOTgwIC0tPiAwNTo1Ny40ODAKWWlUb25nOiBXb3VsZCB5b3UgcmVhZCB0aGF0IG9uZSB0b2dldGhlcj8K" srclang="en"/>
+</video>
+<figcaption><a href="https://drive.google.com/file/d/1FuHPrje6llH0lHC9FmnXhxf6NsgqrP-W/view?usp=drivesdk">Watch the full demo on Google Drive</a></figcaption>
 </figure>
 </section>
-<p id="technical-notes">The reading desk runs on Google Kubernetes Engine. We scaled its recommendation service from one copy to three and back. With one and three copies running, the service reported the same model and 5,000 books. <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/343abaa1d06b47579d927b1091fdf82abf6fa31b/deploy/kubernetes/README.md">Kubernetes deployment</a> · <a href="https://github.com/cathyliu0510/AC215_TasteBridge/blob/df2212ade0404f5e1224e62ded24da8579792536/docs/ms5/kubernetes/scaling-record.txt">Scaling test results</a></p>
+<nav class="back-to-contents"><a href="#toc-title">Back to contents ↑</a></nav>
 </main>
 <script>(() => {
   const demo = document.getElementById('vote-demo');
@@ -407,14 +416,14 @@
 </script><script>(() => {
   const captions = {
     bridge: {
-      a: 'For the Christie reader, Eco’s novel shares three tags: Mystery, Crime, and Classics.',
-      b: 'For the Tolkien reader, the only shared tag is Classics. That might not be enough if what they love is Tolkien’s world.',
+      a: 'Eco’s novel and Christie’s mystery share three tags — Mystery, Crime and Classics.',
+      b: 'Eco’s novel and Tolkien’s fantasy share one tag, Classics.',
       both: 'Eco’s novel shares three tags with the Christie book and one with the Tolkien book.'
     },
     galaxy: {
       a: 'The blue point marks The Tombs of Atuan, the closest book from Reader A’s shelf to this suggestion in the model.',
       b: 'The coral point marks Ship of Magic, the closest book from Reader B’s shelf to this suggestion in the model.',
-      pick: 'The Dragonbone Chair came first on this pair’s shortlist. Its gold label shows that rank, not a distance score.'
+      pick: 'The Dragonbone Chair came first on this pair’s shortlist.'
     }
   };
   for (const figure of document.querySelectorAll('[data-explorer]')) {
@@ -442,7 +451,7 @@ for(const el of document.querySelectorAll('.explorer-note')) new MutationObserve
 for(const input of document.querySelectorAll('input[name="rank-mode"]')) input.addEventListener('change',()=>{
   const example = document.querySelector('.rank-example.' + input.id);
   const book = example.querySelector('div > strong').textContent;
-  document.querySelector('#ranking-change').textContent = 'Top suggestion: ' + book + '. The two match scores did not change.';
+  document.querySelector('#ranking-change').textContent = 'Earlier model, first pick: ' + book + '. Public app, in order: ' + Array.from(example.querySelectorAll('li'), el => el.innerText).join(', ') + '.';
   cue(example);
 });
 if('IntersectionObserver'in window && !reduced.matches){
@@ -450,4 +459,14 @@ const io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isInters
 document.querySelectorAll('.flow-reveal').forEach(el=>io.observe(el));
 }
 })();
-</script><script src="prototype.js" defer></script></body></html>
+</script><script src="prototype.js" defer></script><script>
+(() => {
+  const reveal=()=>{const id=location.hash.slice(1);
+    if(!['walkthrough','results-table','vote-demo'].includes(id))return;
+    document.getElementById(id).open=true;
+  };
+  window.addEventListener('hashchange',reveal);
+  for(const d of document.querySelectorAll('details[id]'))for(const a of document.querySelectorAll('a[href="#'+d.id+'"]'))a.addEventListener('click',()=>{d.open=true});
+  reveal();
+})();
+</script></body></html>
