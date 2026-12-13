@@ -1,0 +1,76 @@
+# Two-tower reader service (src/models/twotower/twotower/serve.py). Turns a reader's favourites
+# into their interest vectors; the backend scores the books. Deployed only when the served model
+# is a two-tower model: deploy.sh adds this file and sets READER_URL on the backend when
+# MODEL_KIND=twotower. Not listed in kustomization.yaml, so an ALS deploy never runs it.
+# Internal only: the backend reaches it at http://reader:9100.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reader
+  labels: {app.kubernetes.io/name: reader, app.kubernetes.io/part-of: tastebridge}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: reader}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: reader, app.kubernetes.io/part-of: tastebridge}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: reader
+          image: reader
+          ports:
+            - {name: http, containerPort: 9100}
+          env:
+            - {name: PORT, value: "9100"}
+            - {name: MODEL_DIR, value: /artifacts/reader}
+            - {name: TORCH_THREADS, value: "1"}
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "1", memory: 2Gi}
+          # torch and the model load at startup; traffic waits until /health answers.
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext:
+            # The image's `app` user (src/models/twotower/Dockerfile: useradd --uid 1000 app).
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reader
+  labels: {app.kubernetes.io/name: reader, app.kubernetes.io/part-of: tastebridge}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: reader}
+  ports:
+    - {name: http, port: 9100, targetPort: http}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: reader
+  labels: {app.kubernetes.io/name: reader, app.kubernetes.io/part-of: tastebridge}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: reader}
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}

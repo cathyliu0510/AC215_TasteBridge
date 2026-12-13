@@ -78,12 +78,12 @@ runs to the last digit.
 
 ## Known gaps
 
-- **Deploying a published model needs a reviewed merge, and the two-tower needs its reader service.**
+- **Deploying a published model needs a reviewed merge.**
   A model that passes the gate is published to `gs://tastebridge-twotower/models/`, and
   `retrain.yml` then opens a pull request that points [`model.env`](../../deploy/kubernetes/model.env)
-  at it. Merging that pull request deploys it; a model below the gate never gets one. Until the
-  reader service (#29) is deployed, the pull request for a two-tower model stays a draft and the app
-  keeps serving B2 ALS, which scores *below* the threshold.
+  at it. Merging that pull request deploys it (for a two-tower model, together with its reader
+  service); a model below the gate never gets one. The app serves the gate-approved two-tower run
+  from 2026-11-09 (0.0468) until such a pull request is merged.
 - **Retraining is triggered through `pipeline.py`, not by every source edit.**
   [Retrain on Vertex AI](../../.github/workflows/retrain.yml) runs when `deploy/twotower/pipeline.py`
   changes on `main`. That file pins the training image (code), the data snapshot and the threshold.

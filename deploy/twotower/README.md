@@ -213,9 +213,9 @@ The workflow runs the compile-time tests first, signs in to Google without a sto
    `Deploy <model_version>`.
 
 Merging it redeploys the app (App CI → Deploy to GKE, which checks the fingerprint again on the live
-site). A `blocked` run publishes nothing, so nothing is promoted. A two-tower model needs the reader
-service; until `deploy/kubernetes/manifests/reader.yaml` exists the pull request opens as a draft and
-`deploy.sh` refuses to deploy it. To promote a model that is already published, start the workflow by
+site). A `blocked` run publishes nothing, so nothing is promoted. For a two-tower model, `deploy.sh` also
+deploys the reader service from the same model image
+([details](../kubernetes/README.md#serving-the-two-tower-model)). To promote a model that is already published, start the workflow by
 hand with `model_version` set; this skips retraining.
 
 A project owner runs `bash deploy/twotower/retrain-setup.sh` once, after `deploy/kubernetes/admin-setup.sh`. It creates a `github-retrainer` account that can only submit Vertex pipelines, run them as `twotower-trainer`, use this bucket and push model images to the `tastebridge-app` registry. The `promote` job also needs the repository setting *Allow GitHub Actions to create and approve pull requests* (Settings → Actions → General). [Pipeline CI](../../.github/workflows/pipeline-ci.yml) runs the same tests on every push and pull request that touches `deploy/twotower/`.

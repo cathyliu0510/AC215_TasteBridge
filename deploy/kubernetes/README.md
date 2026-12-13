@@ -1,19 +1,24 @@
 # Kubernetes deployment (MS5)
 
 TasteBridge runs on a **GKE Autopilot** cluster in `tastebridge-511403` / `us-central1`.
-It is the same two-container app as the local Compose setup:
+It serves the gate-approved **M1 two-tower** model (TEST least-misery Min-Recall@10 0.047 against
+the 0.042 bar), so it runs three services:
 
 ```text
-Internet ──► LoadBalancer :80 ──► frontend pods (Node, :8080) ──/api/*──► backend Service :9000
-                                                                       └─► backend pods (FastAPI + locked
-                                                                           5,000-book B2 ALS model)
+Internet ──► LoadBalancer :80 ──► frontend pods (Node, :8080) ──/api/*──► backend :9000 (FastAPI,
+                                                                            book vectors, ranking)
+                                                                              │ POST /taste
+                                                                              ▼
+                                                                          reader :9100 (two_tower.pt)
 ```
 
 - **frontend** is the only public entry point. It serves the app and relays an allow-list
   of `/api/*` calls to the internal `backend` Service.
-- **backend** is internal (`ClusterIP`). Its image is the current backend code plus the locked
-  model export (fingerprint `cb4457b668e3…`), copied from the verified MS3 release image by
-  [`Dockerfile.backend`](Dockerfile.backend), so neither pods nor CI need bucket access. The backend validates the
+- **backend** is internal (`ClusterIP`). Its image is the current backend code plus the model's
+  four files (fingerprint `9186a8832eac…`), copied from a model image pinned by digest by
+  [`Dockerfile.backend`](Dockerfile.backend), so neither pods nor CI need bucket access.
+- **reader** is internal too. It turns a reader's favourites into interest vectors with
+  `two_tower.pt`; see [Serving the two-tower model](#serving-the-two-tower-model). The backend validates the
   four model files at startup; a startup probe holds traffic until `/health` answers.
 - Both images are pinned **by digest**, so a pod always runs exactly the image that was built
   and checked. Feedback votes go to stdout, which GKE sends to Cloud Logging.
@@ -26,6 +31,9 @@ Internet ──► LoadBalancer :80 ──► frontend pods (Node, :8080) ──
 | [`Dockerfile.backend`](Dockerfile.backend) | Backend code + locked model files from the verified release image |
 | [`model.env`](model.env) | The served model: image digest, version, kind, expected fingerprint and book count |
 | [`admin-setup.sh`](admin-setup.sh) | One-time owner setup: APIs, operator access, keyless GitHub deploy identity |
+| [`manifests/reader.yaml`](manifests/reader.yaml) | Two-tower reader service; deployed only when `MODEL_KIND=twotower` |
+| [`Dockerfile.reader`](Dockerfile.reader) | Two-tower package (CPU torch) + the reader's model folder |
+| [`twotower_acceptance.py`](twotower_acceptance.py) | Checks the deployed two-tower path reproduces the offline TEST scores |
 
 ## Prerequisites
 
@@ -67,8 +75,48 @@ the live `/api/health` reports its `EXPECTED_FINGERPRINT` and `EXPECTED_BOOKS`. 
 through a pull request that edits this file. After a retraining run passes the gate,
 [`retrain.yml`](../../.github/workflows/retrain.yml) opens that pull request itself (see the
 [pipeline README](../twotower/README.md#automatic-retraining-ms5)); merging it redeploys, and reverting
-it rolls the model back. A model with `MODEL_KIND=twotower` also needs the reader service, so
-`deploy.sh` refuses it while `manifests/reader.yaml` does not exist.
+it rolls the model back. For a two-tower model, `deploy.sh` also deploys the reader service (below).
+Environment variables with the same names override `model.env` for a one-off deploy, such as the
+trial copy below.
+
+## Serving the two-tower model
+
+The M1 two-tower model scores a reader with several interest vectors, so it needs a third
+service. The **reader** service (`src/models/twotower/twotower/serve.py`) turns a reader's
+favourites into those vectors; the backend keeps the book vectors and does the scoring and ranking.
+
+```text
+frontend ──/api/*──► backend (book vectors, ranking) ──POST /taste──► reader (two_tower.pt)
+```
+
+Set `MODEL_KIND=twotower` and point `MODEL_IMAGE` at a model image that holds both
+`/artifacts/current/` (the backend's four files) and `/artifacts/reader/` (`two_tower.pt`,
+`items.json`, `params.json`, `meta.json`). `deploy.sh` then also builds the reader image, adds
+[`manifests/reader.yaml`](manifests/reader.yaml) and sets `READER_URL=http://reader:9100` on the
+backend. The backend refuses to score if the reader serves a different model version, and answers
+503 while the reader is down, so a half-finished rollout never mixes two models.
+
+To try a model next to the live app, deploy it to another namespace. It gets its own public IP:
+
+```sh
+NAMESPACE=tastebridge-twotower MODEL_KIND=twotower \
+MODEL_IMAGE=us-central1-docker.pkg.dev/tastebridge-511403/tastebridge-app/model@sha256:... \
+EXPECTED_FINGERPRINT=<four-file fingerprint> EXPECTED_BOOKS=5000 \
+deploy/kubernetes/deploy.sh deploy
+```
+
+Then check that the deployed path gives the same TEST scores as the offline model (needs the
+model folder and the DVC `processed/` data):
+
+```sh
+kubectl -n tastebridge-twotower port-forward svc/reader 9100:9100 &
+kubectl -n tastebridge-twotower port-forward svc/backend 9000:9000 &
+PYTHONPATH=src/backend:src/evaluation:src/models/twotower uv run --project src/models/twotower \
+  python deploy/kubernetes/twotower_acceptance.py --model-dir MODEL --data-dir DATA \
+  --reader-url http://localhost:9100 --api-url http://localhost:9000 --out OUT
+```
+
+Remove the trial copy with `kubectl delete namespace tastebridge-twotower`.
 
 ## Scaling demonstration
 

@@ -40,9 +40,9 @@ For a 52-book sample run, use `docker compose -f compose.integration.yml up --bu
 
 ## Live deployment (Kubernetes)
 
-TasteBridge runs on **GKE Autopilot** (`us-central1`) with the full 5,000-book model:
-**http://34.28.165.5/a/?api=1**. The frontend and backend run as separate pods behind a public
-load balancer, and only the frontend is exposed. Every deploy checks that the live site serves the
+TasteBridge runs on **GKE Autopilot** (`us-central1`) with the M1 two-tower model over 5,000 books:
+**http://34.28.165.5/a/?api=1**. The frontend, backend and two-tower reader service run as separate
+pods behind a public load balancer, and only the frontend is exposed. Every deploy checks that the live site serves the
 expected model fingerprint and 5,000 books. Merges to `main` redeploy automatically once App CI
 passes. See the [deployment, scaling and rollback runbook](deploy/kubernetes/README.md), the
 [deploy workflow](.github/workflows/deploy-gke.yml) and the
@@ -83,7 +83,7 @@ The source data are for academic use. [Data preparation and source files](docs/m
 
 Run `make ci` to repeat the app checks locally. [Coverage per package and untested functions](docs/ms5/test-coverage.md)
 
-**Continuous deployment.** When App CI passes on a push to `main`, [Deploy to GKE](.github/workflows/deploy-gke.yml) builds both images, rolls them out and checks that the live site serves the expected model and 5,000 books. Pull requests never deploy. See [Live deployment](#live-deployment-kubernetes).
+**Continuous deployment.** When App CI passes on a push to `main`, [Deploy to GKE](.github/workflows/deploy-gke.yml) builds the images, rolls them out and checks that the live site serves the expected model and 5,000 books. Pull requests never deploy. See [Live deployment](#live-deployment-kubernetes).
 
 **Retraining.** [Retrain on Vertex AI](.github/workflows/retrain.yml) runs when `deploy/twotower/pipeline.py` changes on `main`, or when started by hand. That file pins the training image, the data snapshot and the release bar. The pipeline runs:
 
@@ -94,8 +94,8 @@ A model is published to `gs://tastebridge-twotower/models/` only if its least-mi
 ## Known issues and limitations
 
 - **Simulated evaluation.** Offline scores come from simulated pairs of held-out Goodreads readers, not from real pairs choosing a book together. No user study has been run, and the same test split is reused for each gated run.
-- **The served model is below the release bar.** The app serves B2 ALS, which scores 0.024 against the 0.042 bar. The two-tower model passed at 0.047. Its reader service is merged (`src/models/twotower/twotower/serve.py`), but it has no image or Kubernetes manifest yet, so the cluster cannot serve the two-tower model.
-- **A published model goes live only through a reviewed pull request.** When a retraining run publishes, [Retrain on Vertex AI](.github/workflows/retrain.yml) opens a pull request that changes the pinned model in [`model.env`](deploy/kubernetes/model.env). Merging it redeploys; reverting it rolls back. Until the reader service is deployed, two-tower pull requests open as drafts and [`deploy.sh`](deploy/kubernetes/deploy.sh) refuses to deploy them. GitHub runs no checks on these bot pull requests until someone closes and reopens them.
+- **One model in production at a time.** The app serves the M1 two-tower model, which passed the 0.042 bar at 0.047 (B2 ALS scores 0.024). The deployed path reproduces its offline TEST scores exactly ([acceptance check](docs/ms5/twotower/acceptance-gke.json)). There is no A/B test between models.
+- **A published model goes live only through a reviewed pull request.** When a retraining run publishes, [Retrain on Vertex AI](.github/workflows/retrain.yml) opens a pull request that changes the pinned model in [`model.env`](deploy/kubernetes/model.env). Merging it redeploys; reverting it rolls back. GitHub runs no checks on these bot pull requests until someone closes and reopens them.
 - **Retraining needs one manual step.** A code or data change starts a retraining run only after someone rebuilds the training image or uploads the new snapshot, then updates its digest or path in `pipeline.py`.
 - **Fixed catalogue.** Readers can only pick from 5,000 fantasy and mystery works in a 2017 Goodreads snapshot. New books need a new snapshot and retraining. The data is for academic use only. A full local run needs access to the team's DVC bucket; the 52-book sample needs none.
 - **Two readers only.** There are no accounts, and groups of three or more are not supported.

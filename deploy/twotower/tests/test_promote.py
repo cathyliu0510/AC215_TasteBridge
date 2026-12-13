@@ -121,7 +121,8 @@ def test_update_rewrites_model_env_and_writes_a_draft_body_without_the_reader(tm
     assert new["MODEL_IMAGE"] == image and new["MODEL_KIND"] == "twotower" and new["EXPECTED_BOOKS"] == "3"
     assert result["servable"] is False and result["changed"] is True
     body = (tmp_path / "pr.md").read_text(encoding="utf-8")
-    assert "b2-als-gr-317756d1a1ad" in body and "m1-tt-gr-abc-run1" in body and "job-1" in body
+    live = promote.read_env(MODEL_ENV.read_text(encoding="utf-8"))["MODEL_VERSION"]
+    assert live in body and "m1-tt-gr-abc-run1" in body and "job-1" in body
     assert "cannot serve this model yet" in body
 
 
