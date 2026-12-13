@@ -14,6 +14,8 @@ class Settings:
     artifact_dir: str
     feedback_path: Path
     cors_origins: tuple[str, ...]
+    # Two-tower reader service (src/models/twotower/twotower/serve.py); None serves the cosine model.
+    reader_url: str | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -27,4 +29,5 @@ class Settings:
             artifact_dir=os.getenv("ARTIFACT_DIR", str(DEFAULT_ARTIFACT_DIR)),
             feedback_path=Path(os.getenv("FEEDBACK_PATH", str(DEFAULT_FEEDBACK_PATH))),
             cors_origins=origins,
+            reader_url=os.getenv("READER_URL") or None,
         )

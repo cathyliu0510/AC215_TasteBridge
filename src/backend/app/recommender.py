@@ -27,6 +27,14 @@ def taste_vector(embeddings: np.ndarray, rows: Sequence[int]) -> np.ndarray:
     return mean / norm if norm > 0 else mean
 
 
+def multi_interest_fit(embeddings: np.ndarray, interests: np.ndarray, tau: float) -> np.ndarray:
+    """M1 two-tower score per book: tau * logsumexp_j (u_j . z_i / tau), a soft maximum of
+    cosines on the cosine scale. `interests` is (L, d); returns (num_books,)."""
+    logits = (embeddings.astype(np.float64) @ interests.T) / tau  # (N, L)
+    peak = logits.max(axis=1, keepdims=True)
+    return tau * (peak[:, 0] + np.log(np.exp(logits - peak).sum(axis=1)))
+
+
 def combine(fit_a: np.ndarray, fit_b: np.ndarray, aggregation: Aggregation) -> np.ndarray:
     if aggregation == "average":
         return (fit_a + fit_b) / 2
@@ -41,14 +49,20 @@ def rank_bridges(
     rows_b: Sequence[int],
     k: int,
     aggregation: Aggregation,
+    fits: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> list[ScoredBook]:
     """Top-k catalogue books for both readers, excluding every seed book.
 
     `embeddings` rows must already be L2-normalised, so a dot product is
-    the cosine similarity.
+    the cosine similarity. `fits` (one score per book for each reader) replaces
+    the mean-of-favourites cosine when a model supplies its own reader scores.
     """
-    fit_a = embeddings @ taste_vector(embeddings, rows_a)
-    fit_b = embeddings @ taste_vector(embeddings, rows_b)
+    if fits is None:
+        fits = (
+            embeddings @ taste_vector(embeddings, rows_a),
+            embeddings @ taste_vector(embeddings, rows_b),
+        )
+    fit_a, fit_b = fits
     scores = combine(fit_a, fit_b, aggregation)
 
     candidates = np.ones(len(scores), dtype=bool)
