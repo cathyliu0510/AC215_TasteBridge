@@ -18,12 +18,15 @@ Internet ──► LoadBalancer :80 ──► frontend pods (Node, :8080) ──
 - Both images are pinned **by digest**, so a pod always runs exactly the image that was built
   and checked. Feedback votes go to stdout, which GKE sends to Cloud Logging.
 - Each Deployment has a HorizontalPodAutoscaler (1–3 pods at 70% CPU).
+- **reader** (two-tower models only) is internal too. See [The two-tower reader service](#the-two-tower-reader-service).
 
 | File | Purpose |
 | --- | --- |
 | [`manifests/`](manifests/) | Namespace, Deployments, Services and autoscalers (Kustomize) |
 | [`deploy.sh`](deploy.sh) | Create the cluster; build + push both images, deploy, verify; show status |
 | [`Dockerfile.backend`](Dockerfile.backend) | Backend code + locked model files from the verified release image |
+| [`Dockerfile.reader`](Dockerfile.reader) | Two-tower reader service (CPU PyTorch) + the reader files of the same model image |
+| [`manifests/reader.yaml`](manifests/reader.yaml) | Reader Deployment, internal Service and autoscaler; applied only for a two-tower model |
 | [`model.env`](model.env) | The served model: image digest, version, kind, expected fingerprint and book count |
 | [`admin-setup.sh`](admin-setup.sh) | One-time owner setup: APIs, operator access, keyless GitHub deploy identity |
 
@@ -67,8 +70,38 @@ the live `/api/health` reports its `EXPECTED_FINGERPRINT` and `EXPECTED_BOOKS`. 
 through a pull request that edits this file. After a retraining run passes the gate,
 [`retrain.yml`](../../.github/workflows/retrain.yml) opens that pull request itself (see the
 [pipeline README](../twotower/README.md#automatic-retraining-ms5)); merging it redeploys, and reverting
-it rolls the model back. A model with `MODEL_KIND=twotower` also needs the reader service, so
-`deploy.sh` refuses it while `manifests/reader.yaml` does not exist.
+it rolls the model back. A model with `MODEL_KIND=twotower` also deploys the reader service (below).
+
+## The two-tower reader service
+
+The two-tower model scores a reader through a small neural network (the reader tower) that needs
+PyTorch. The backend does not load PyTorch; it asks the reader service
+([`serve.py`](../../src/models/twotower/twotower/serve.py)) for the reader's interest vectors and
+scores the books itself.
+
+```text
+backend pods ──POST /taste──► reader Service :9100 ──► reader pods (CPU PyTorch + reader tower)
+```
+
+`deploy.sh` adds it only when `model.env` says `MODEL_KIND=twotower`:
+
+- It builds the reader image from [`src/models/twotower/Dockerfile`](../../src/models/twotower/Dockerfile)
+  with `TORCH=cpu`, then copies in `/artifacts/reader` from the **same** `MODEL_IMAGE` as the backend's
+  `/artifacts/current` ([`Dockerfile.reader`](Dockerfile.reader)). Both halves therefore come from one
+  training run. The backend also refuses a reader whose `model_version` differs from its own.
+- It adds [`manifests/reader.yaml`](manifests/reader.yaml) to the overlay, pins the reader image by
+  digest and sets `READER_URL=http://reader:9100` on the backend.
+- `verify` checks that the backend has `READER_URL` and that `/api/health` reports `MODEL_VERSION`.
+  The real two-reader request then goes through the reader.
+
+For an ALS model, nothing about the reader is applied, and `deploy.sh` deletes a reader left by an
+earlier two-tower deploy (for example after a revert). `deploy.sh render` prints the manifests
+either way without touching the cluster:
+
+```sh
+deploy/kubernetes/deploy.sh render                       # ALS: frontend + backend
+MODEL_KIND=twotower deploy/kubernetes/deploy.sh render   # also reader + READER_URL
+```
 
 ## Scaling demonstration
 
@@ -97,7 +130,8 @@ gcloud container clusters delete tastebridge --region us-central1   # stops all 
 ## Cost
 
 Autopilot bills the pods' requested CPU and memory (here 2 × 0.25 vCPU / 0.5 GiB at the
-minimum scale) plus the load balancer, roughly a few dollars per day while the cluster runs.
+minimum scale, plus 0.25 vCPU / 1 GiB for the reader when a two-tower model is served) and the
+load balancer, roughly a few dollars per day while the cluster runs.
 Delete the cluster after the showcase.
 
 ## Known limits

@@ -6,7 +6,8 @@ resources:
   - backend.yaml
   - frontend.yaml
   - autoscaling.yaml
-# deploy.sh adds an overlay that pins both images by digest; these names are placeholders.
+# deploy.sh adds an overlay that pins the images by digest; these names are placeholders.
+# reader.yaml is not listed: the overlay adds it only when model.env names a two-tower model.
 images:
   - name: backend
   - name: frontend

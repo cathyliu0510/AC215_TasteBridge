@@ -1,0 +1,81 @@
+# Two-tower reader service (src/models/twotower/twotower/serve.py): turns a reader's favourites
+# into interest vectors; the backend scores every book with them. Internal only: the backend
+# reaches it at http://reader:9100 (READER_URL).
+#
+# Deployed only when model.env names a two-tower model. It is not listed in kustomization.yaml:
+# deploy.sh adds it to its overlay, pins its image by digest and sets READER_URL on the backend.
+# The image holds /artifacts/reader from the same model image as the backend's /artifacts/current,
+# so both always come from one training run; the backend also refuses a reader whose
+# model_version differs from its own.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reader
+  labels: {app.kubernetes.io/name: reader, app.kubernetes.io/part-of: tastebridge}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: reader}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: reader, app.kubernetes.io/part-of: tastebridge}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: reader
+          image: reader
+          args: [python, -m, twotower.serve, --host, 0.0.0.0]
+          ports:
+            - {name: http, containerPort: 9100}
+          env:
+            - {name: PORT, value: "9100"}
+            - {name: MODEL_DIR, value: /artifacts/reader}
+            - {name: TORCH_THREADS, value: "1"}
+          resources:
+            # PyTorch (CPU) and the model take a few hundred MB once loaded.
+            requests: {cpu: 250m, memory: 1Gi}
+            limits: {cpu: 500m, memory: 2Gi}
+          # Importing PyTorch and loading the model takes a while; traffic waits for /health.
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext:
+            # The image's `app` user (src/models/twotower/Dockerfile: useradd --uid 1000 app).
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reader
+  labels: {app.kubernetes.io/name: reader, app.kubernetes.io/part-of: tastebridge}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: reader}
+  ports:
+    - {name: http, port: 9100, targetPort: http}
+---
+# Same 1-3 pod range as the backend and frontend (autoscaling.yaml).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: reader
+  labels: {app.kubernetes.io/name: reader, app.kubernetes.io/part-of: tastebridge}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: reader}
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}

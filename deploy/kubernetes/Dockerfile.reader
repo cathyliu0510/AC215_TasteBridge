@@ -1,0 +1,14 @@
+# Reader service image for Kubernetes: the two-tower code (src/models/twotower/Dockerfile built
+# with TORCH=cpu) + the reader files of the model named in model.env. The files come from the
+# same model image (MODEL_IMAGE, pinned by digest) as the backend's, at /artifacts/reader:
+# two_tower.pt, items.json, params.json and meta.json. deploy.sh builds it only for a two-tower
+# model, and the backend refuses a reader whose model_version differs from its own.
+ARG MODEL_IMAGE
+ARG BASE_IMAGE
+FROM ${MODEL_IMAGE} AS model
+
+FROM ${BASE_IMAGE}
+COPY --from=model --chown=0:0 /artifacts/reader /artifacts/reader
+ENV MODEL_DIR=/artifacts/reader \
+    PORT=9100
+CMD ["python", "-m", "twotower.serve", "--host", "0.0.0.0"]

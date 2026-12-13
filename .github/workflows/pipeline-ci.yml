@@ -16,6 +16,9 @@ on:
       - ".github/workflows/pipeline-ci.yml"
       - ".github/workflows/retrain.yml"
       - "deploy/kubernetes/model.env"
+      - "deploy/kubernetes/deploy.sh"
+      - "deploy/kubernetes/Dockerfile.reader"
+      - "deploy/kubernetes/manifests/**"
   pull_request:
     branches: [main]
     paths:
@@ -23,6 +26,9 @@ on:
       - ".github/workflows/pipeline-ci.yml"
       - ".github/workflows/retrain.yml"
       - "deploy/kubernetes/model.env"
+      - "deploy/kubernetes/deploy.sh"
+      - "deploy/kubernetes/Dockerfile.reader"
+      - "deploy/kubernetes/manifests/**"
   workflow_dispatch:
 
 permissions:
