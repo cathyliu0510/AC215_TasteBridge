@@ -189,11 +189,11 @@ jobs:
             echo "The app already serves ${VERSION}; nothing to promote." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          # A model the cluster cannot serve yet (two-tower before the reader service, #29) opens as a
+          # A model the cluster cannot serve yet (two-tower before the reader service is deployed) opens as a
           # draft whose title says not to merge it.
           draft=(); title="Deploy ${VERSION} (passed the retraining gate)"
           if [[ "$(jq -r .servable "$RUNNER_TEMP/update.json")" != true ]]; then
-            draft=(--draft); title="Do not merge until #29: ${title}"
+            draft=(--draft); title="Do not merge until the reader is deployed: ${title}"
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

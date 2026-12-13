@@ -189,8 +189,9 @@ def pr_body(candidate: Candidate, old: dict[str, str], image: str, *, servable: 
             "",
             "> [!WARNING]",
             "> **Draft: the cluster cannot serve this model yet.** A two-tower model needs the reader "
-            "service (#29), and `deploy/kubernetes/manifests/reader.yaml` does not exist on `main`. "
-            "`deploy.sh` refuses to deploy it until then. Merge #29 first, then update this branch.",
+            "service (`src/models/twotower/twotower/serve.py`) running next to the backend, and "
+            "`deploy/kubernetes/manifests/reader.yaml` does not exist on `main`. `deploy.sh` refuses to "
+            "deploy it until then. Merge the reader deployment first, then update this branch.",
         ]
     lines += ["", "Opened automatically by `retrain.yml` (`deploy/twotower/promote.py`)."]
     return "\n".join(lines) + "\n"
