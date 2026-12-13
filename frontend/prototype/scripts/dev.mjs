@@ -22,7 +22,7 @@ async function main(){
  const runtime=join(repo,'.integration-runtime');mkdirSync(runtime,{recursive:true});
  const apiBase=`http://127.0.0.1:${apiPort}`;
  const child=spawn('uv',['run','--frozen','uvicorn','app.main:app','--host','127.0.0.1','--port',String(apiPort)],{
-  cwd:backend,stdio:'inherit',env:{...process.env,FEEDBACK_PATH:join(runtime,'feedback.jsonl')}
+  cwd:backend,stdio:'inherit',env:{...process.env,SESSION_DATABASE_URL:process.env.SESSION_DATABASE_URL||join(runtime,'sessions.sqlite3'),FEEDBACK_PATH:join(runtime,'feedback.jsonl')}
  });
  const shutdown=new AbortController();
  let stopping=false,killTimer;

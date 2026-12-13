@@ -52,7 +52,7 @@ test('scroll paint is coalesced, clamped and removable, without reading or writi
 
 test('slash shortcut reaches selection search without stealing typing or dialog keys',()=>{
  const source=readFileSync(new URL('../src/a/app.mjs',import.meta.url),'utf8');
- const start=source.lastIndexOf("document.addEventListener('keydown',"),end=source.indexOf("\nrecorder.record('start')",start);
+ const start=source.lastIndexOf("document.addEventListener('keydown',"),end=source.indexOf("\nif(['/s','/join','/mine']",start);
  assert(start>=0&&end>start);let handler,focused=0,dialog=false,disabled=false;
  const context={state:{stage:'select'},document:{addEventListener:(_name,fn)=>handler=fn,querySelector:()=>dialog},$:()=>({disabled}),focusCatalogueSearch:()=>focused++};
  runInNewContext(source.slice(start,end),context);
@@ -107,4 +107,15 @@ test('public entry offers its own 23-book example and manual selection above the
  for(const opts of [{api:true},{api:true,fixture:true},{api:true,showcase:true},{engaged:true}]){
   assert(!welcomeHTML(opts).includes('id="offline-example"'));
  }
+});
+
+test('one-device entry remains primary without a working secure shared store',()=>{
+ for(const opts of [{api:true},{api:true,fixture:true},{api:true,showcase:true}]){
+  const page=welcomeHTML(opts);
+  assert.match(page,/id="shop-start" class="primary"/);
+  assert.doesNotMatch(page,/href="\/s"|Start together/);
+ }
+ const remote=welcomeHTML({api:true,remoteReady:true});
+ assert.match(remote,/href="\/s">Start together/);
+ assert.match(remote,/id="shop-start" class="secondary"/);
 });

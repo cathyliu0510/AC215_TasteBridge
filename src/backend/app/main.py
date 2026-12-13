@@ -4,16 +4,21 @@ Run locally:  uv run uvicorn app.main:app --reload --port 9000
 """
 
 import logging
+import sqlite3
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
+import psycopg
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+from app import sessions
 from app.artifacts import load_artifacts
 from app.config import Settings
 from app.feedback import FeedbackStore
+from app.reader import ReaderClient
 from app.routers import books, feedback, health, recommend
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -28,8 +33,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Fail fast: an invalid artifact folder raises here and the server never starts.
         artifacts = load_artifacts(settings.artifact_dir)
+        app.state.require_shared_sessions = settings.require_shared_sessions
         app.state.artifacts = artifacts
+        app.state.session_store = sessions.SessionStore(settings.session_database_url) if settings.session_database_url else None
         app.state.feedback_store = FeedbackStore(settings.feedback_path)
+        app.state.reader = ReaderClient(settings.reader_url) if settings.reader_url else None
+        if settings.reader_url:
+            logger.info("Two-tower reader service: %s", settings.reader_url)
         logger.info(
             "Loaded model %s (data %s) with %d books from %s",
             artifacts.model_version,
@@ -53,7 +63,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.middleware("http")(log_requests)
 
-    for router in (health.router, books.router, recommend.router, feedback.router):
+    async def session_database_unavailable(request: Request, exc: Exception):
+        return JSONResponse(status_code=503, content={"detail": "We could not reach the shared desk. Your saved progress is safe. Please try again."}, headers={"Cache-Control": "no-store"})
+
+    app.add_exception_handler(sqlite3.Error, session_database_unavailable)
+    app.add_exception_handler(psycopg.Error, session_database_unavailable)
+
+    for router in (health.router, books.router, recommend.router, feedback.router, sessions.router):
         app.include_router(router)
     return app
 
@@ -66,6 +82,8 @@ async def log_requests(
     status_code = 500
     try:
         response = await call_next(request)
+        if request.url.path.startswith("/sessions"):
+            response.headers["Cache-Control"] = "no-store"
         status_code = response.status_code
         return response
     finally:
