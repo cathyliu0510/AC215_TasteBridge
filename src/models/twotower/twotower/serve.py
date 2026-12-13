@@ -141,8 +141,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     torch.set_num_threads(int(os.environ.get("TORCH_THREADS", "1")))
     reader = ReaderModel(args.model_dir)
-    log.info("serving %s (%d books, tau=%s) on %s:%d", reader.model_version, reader.num_books, reader.tau,
-             args.host, args.port)
+    log.info(
+        "serving %s (%d books, tau=%s) on %s:%d",
+        reader.model_version,
+        reader.num_books,
+        reader.tau,
+        args.host,
+        args.port,
+    )
     build_server(reader, args.host, args.port).serve_forever()
     return 0
 
