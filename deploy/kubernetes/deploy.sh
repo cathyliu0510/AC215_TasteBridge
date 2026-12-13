@@ -14,8 +14,13 @@ set -euo pipefail
 PROJECT="${PROJECT:-tastebridge-511403}"
 REGION="${REGION:-us-central1}"
 CLUSTER="${CLUSTER:-tastebridge}"
-NAMESPACE="tastebridge"
+# Another namespace gives a separate copy of the app with its own public IP (e.g. to try a model
+# before it replaces the live one): NAMESPACE=tastebridge-twotower deploy.sh deploy
+NAMESPACE="${NAMESPACE:-tastebridge}"
 REGISTRY="${REGION}-docker.pkg.dev/${PROJECT}/tastebridge-app"
+# als: the backend scores readers alone. twotower: the model image also holds the reader's model
+# folder (/artifacts/reader), and the reader service (manifests/reader.yaml) runs next to the backend.
+MODEL_KIND="${MODEL_KIND:-als}"
 # Verified MS3 release image that contains the locked B2 ALS export. Only its four model files
 # are reused (see Dockerfile.backend); the backend code is rebuilt from this checkout.
 MODEL_IMAGE="${MODEL_IMAGE:-${REGISTRY}/backend@sha256:ac3cf6866345d7f195dc8a690054837185de06abe73ee68b60198af6c9737d0a}"
@@ -101,6 +106,27 @@ push_backend() {
   pushed_digest backend "$tag"
 }
 
+push_reader() {
+  local tag="$1" base="tastebridge-twotower-base:$1"
+  log "Building the two-tower package with CPU torch (linux/amd64)"
+  docker_cmd buildx build --platform linux/amd64 --load --tag "$base" --build-arg TORCH=cpu \
+    --file "${ROOT}/src/models/twotower/Dockerfile" "${ROOT}/src" >&2
+  log "Adding the reader's model folder from ${MODEL_IMAGE%@*} -> ${REGISTRY}/reader:${tag}"
+  docker_cmd buildx build --platform linux/amd64 --push --tag "${REGISTRY}/reader:${tag}" \
+    --build-arg "BASE_IMAGE=${base}" --build-arg "MODEL_IMAGE=${MODEL_IMAGE}" \
+    --file "${HERE}/Dockerfile.reader" "$HERE" >&2
+  pushed_digest reader "$tag"
+}
+
+two_tower() { [[ "$MODEL_KIND" == twotower ]]; }
+
+check_model_kind() {
+  case "$MODEL_KIND" in
+    als | twotower) ;;
+    *) die "MODEL_KIND must be als or twotower, got $MODEL_KIND" ;;
+  esac
+}
+
 image_entry() {  # name, full image reference pinned by digest
   local name="$1" ref="$2"
   [[ "$ref" == *@sha256:* ]] || die "$name image must be pinned by digest: $ref"
@@ -108,20 +134,46 @@ image_entry() {  # name, full image reference pinned by digest
 }
 
 apply_manifests() {
-  local backend_image="$1" frontend_image="$2"
-  mkdir -p "$OVERLAY"
-  {
-    printf 'apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\n'
-    printf 'resources:\n  - ../manifests\nimages:\n'
-    image_entry backend "$backend_image"
-    image_entry frontend "$frontend_image"
-  } > "${OVERLAY}/kustomization.yaml"
-
-  log "Applying manifests"
+  local backend_image="$1" frontend_image="$2" reader_image="${3:-}"
+  write_overlay "$backend_image" "$frontend_image" "$reader_image"
+  log "Applying manifests to namespace ${NAMESPACE}"
   kubectl apply -k "$OVERLAY" >&2
   log "Waiting for the rollout (backend loads and validates the model at startup)"
+  if two_tower; then
+    kubectl -n "$NAMESPACE" rollout status deployment/reader --timeout "$ROLLOUT_TIMEOUT" >&2
+  fi
   kubectl -n "$NAMESPACE" rollout status deployment/backend --timeout "$ROLLOUT_TIMEOUT" >&2
   kubectl -n "$NAMESPACE" rollout status deployment/frontend --timeout "$ROLLOUT_TIMEOUT" >&2
+}
+
+# The generated overlay: images pinned by digest, the namespace, and for a two-tower model the
+# reader service plus READER_URL on the backend.
+write_overlay() {
+  local backend_image="$1" frontend_image="$2" reader_image="$3"
+  mkdir -p "$OVERLAY"
+  rm -f "${OVERLAY}/reader.yaml"
+  # kustomize loads single files only from inside the overlay, so the reader manifest is copied in.
+  two_tower && cp "${HERE}/manifests/reader.yaml" "${OVERLAY}/reader.yaml"
+  {
+    printf 'apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\n'
+    printf 'namespace: %s\n' "$NAMESPACE"
+    printf 'resources:\n  - ../manifests\n'
+    two_tower && printf '  - reader.yaml\n'
+    printf 'images:\n'
+    image_entry backend "$backend_image"
+    image_entry frontend "$frontend_image"
+    two_tower && image_entry reader "$reader_image"
+    if [[ "$NAMESPACE" != tastebridge ]]; then
+      printf 'patches:\n  - target: {kind: Namespace, name: tastebridge}\n'
+      printf '    patch: |-\n      - {op: replace, path: /metadata/name, value: %s}\n' "$NAMESPACE"
+    fi
+    if two_tower; then
+      [[ "$NAMESPACE" != tastebridge ]] || printf 'patches:\n'
+      printf '  - target: {kind: Deployment, name: backend}\n'
+      printf '    patch: |-\n      - op: add\n        path: /spec/template/spec/containers/0/env/-\n'
+      printf '        value: {name: READER_URL, value: "http://reader:9100"}\n'
+    fi
+  } > "${OVERLAY}/kustomization.yaml"
 }
 
 external_ip() {
@@ -184,18 +236,22 @@ main() {
     cluster) create_cluster ;;
     deploy)
       require git gcloud
-      local tag backend_image frontend_image
+      check_model_kind
+      local tag backend_image frontend_image reader_image=""
       tag="$(release_tag)"
       backend_image="${BACKEND_IMAGE:-$(push_backend "$tag")}"
       frontend_image="${FRONTEND_IMAGE:-$(push_frontend "$tag")}"
+      if two_tower; then reader_image="${READER_IMAGE:-$(push_reader "$tag")}"; fi
       connect
-      apply_manifests "$backend_image" "$frontend_image"
+      apply_manifests "$backend_image" "$frontend_image" "$reader_image"
       verify ;;
     build)
       require git gcloud
+      check_model_kind
       local tag
       tag="$(release_tag)"
-      printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$(push_backend "$tag")" "$(push_frontend "$tag")" ;;
+      printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$(push_backend "$tag")" "$(push_frontend "$tag")"
+      if two_tower; then printf 'READER_IMAGE=%s\n' "$(push_reader "$tag")"; fi ;;
     verify) connect; verify ;;
     status) status ;;
     *) sed -n '2,12p' "$0"; exit 2 ;;
