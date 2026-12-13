@@ -1,19 +1,24 @@
 # Kubernetes deployment (MS5)
 
 TasteBridge runs on a **GKE Autopilot** cluster in `tastebridge-511403` / `us-central1`.
-It is the same two-container app as the local Compose setup:
+It serves the gate-approved **M1 two-tower** model (TEST least-misery Min-Recall@10 0.047 against
+the 0.042 bar), so it runs three services:
 
 ```text
-Internet ──► LoadBalancer :80 ──► frontend pods (Node, :8080) ──/api/*──► backend Service :9000
-                                                                       └─► backend pods (FastAPI + locked
-                                                                           5,000-book B2 ALS model)
+Internet ──► LoadBalancer :80 ──► frontend pods (Node, :8080) ──/api/*──► backend :9000 (FastAPI,
+                                                                            book vectors, ranking)
+                                                                              │ POST /taste
+                                                                              ▼
+                                                                          reader :9100 (two_tower.pt)
 ```
 
 - **frontend** is the only public entry point. It serves the app and relays an allow-list
   of `/api/*` calls to the internal `backend` Service.
-- **backend** is internal (`ClusterIP`). Its image is the current backend code plus the locked
-  model export (fingerprint `cb4457b668e3…`), copied from the verified MS3 release image by
-  [`Dockerfile.backend`](Dockerfile.backend), so neither pods nor CI need bucket access. The backend validates the
+- **backend** is internal (`ClusterIP`). Its image is the current backend code plus the model's
+  four files (fingerprint `9186a8832eac…`), copied from a model image pinned by digest by
+  [`Dockerfile.backend`](Dockerfile.backend), so neither pods nor CI need bucket access.
+- **reader** is internal too. It turns a reader's favourites into interest vectors with
+  `two_tower.pt`; see [Serving the two-tower model](#serving-the-two-tower-model). The backend validates the
   four model files at startup; a startup probe holds traffic until `/health` answers.
 - Both images are pinned **by digest**, so a pod always runs exactly the image that was built
   and checked. Feedback votes go to stdout, which GKE sends to Cloud Logging.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy TasteBridge (frontend + backend with the locked 5,000-book model) to GKE Autopilot.
+# Deploy TasteBridge (frontend, backend and, for a two-tower model, the reader service) to GKE Autopilot.
 #
 #   deploy/kubernetes/deploy.sh cluster   # one-time: create the Autopilot cluster (costs money while it exists)
 #   deploy/kubernetes/deploy.sh deploy    # build + push both images, pin them by digest, apply, wait, verify
@@ -20,11 +20,17 @@ NAMESPACE="${NAMESPACE:-tastebridge}"
 REGISTRY="${REGION}-docker.pkg.dev/${PROJECT}/tastebridge-app"
 # als: the backend scores readers alone. twotower: the model image also holds the reader's model
 # folder (/artifacts/reader), and the reader service (manifests/reader.yaml) runs next to the backend.
-MODEL_KIND="${MODEL_KIND:-als}"
-# Verified MS3 release image that contains the locked B2 ALS export. Only its four model files
-# are reused (see Dockerfile.backend); the backend code is rebuilt from this checkout.
-MODEL_IMAGE="${MODEL_IMAGE:-${REGISTRY}/backend@sha256:ac3cf6866345d7f195dc8a690054837185de06abe73ee68b60198af6c9737d0a}"
-EXPECTED_FINGERPRINT="${EXPECTED_FINGERPRINT:-cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164}"
+#
+# The served model: the gate-approved M1 two-tower run m1-tt-gr-317756d1a1ad-tastebridge-train-
+# twotower-20261109172259 (TEST least-misery Min-Recall@10 0.0468 >= 0.042). Its image holds
+# /artifacts/current (the backend's four files) and /artifacts/reader (two_tower.pt etc.); the
+# deployed path reproduced the offline TEST scores exactly (docs/ms5/twotower/acceptance-gke.json).
+# To go back to the B2 ALS model: MODEL_KIND=als,
+#   MODEL_IMAGE=${REGISTRY}/backend@sha256:ac3cf6866345d7f195dc8a690054837185de06abe73ee68b60198af6c9737d0a
+#   EXPECTED_FINGERPRINT=cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164
+MODEL_KIND="${MODEL_KIND:-twotower}"
+MODEL_IMAGE="${MODEL_IMAGE:-${REGISTRY}/model@sha256:803d81d69902453e59bb4ffeea71ee7a7dfdb4a37e0baa3bc49867416fd973f8}"
+EXPECTED_FINGERPRINT="${EXPECTED_FINGERPRINT:-9186a8832eac04ef091b8ce94150f541237088c865bf8dd663df8aa75dcd8f8d}"
 EXPECTED_BOOKS="${EXPECTED_BOOKS:-5000}"
 ROLLOUT_TIMEOUT="${ROLLOUT_TIMEOUT:-600s}"
 
