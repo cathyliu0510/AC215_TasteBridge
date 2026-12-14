@@ -4,8 +4,9 @@ MS5 requires validation checks so that only models meeting performance threshold
 with the metrics and thresholds documented. This page records the rule TasteBridge uses, where
 it is enforced, what each model scored, and what the gate does not yet cover.
 
-Measured on `main` at `24e076f` (December 6, 2026). Test coverage is documented separately in
-[test-coverage.md](test-coverage.md).
+Scores measured on `main` at `24e076f` (December 6, 2026); deployment status updated on December 13, 2026,
+after the two-tower model went live ([PR #34](https://github.com/cathyliu0510/AC215_TasteBridge/pull/34)).
+Test coverage is documented separately in [test-coverage.md](test-coverage.md).
 
 ## The rule
 
@@ -42,11 +43,11 @@ All rows use the same TEST split, the same 300 pairs and data version `gr-317756
 
 | Model | Least misery (gated) | Average | Passes 0.042? | Source |
 | --- | --- | --- | --- | --- |
-| M1 two-tower, pipeline run | **0.0468** | 0.062 | **Yes, published** | [pipeline run](../../deploy/twotower/README.md#ml-pipeline-vertex-ai-pipelines) |
+| M1 two-tower, pipeline run (**served by the app since December 13**) | **0.0468** | 0.062 | **Yes, published and deployed** | [pipeline run](../../deploy/twotower/README.md#ml-pipeline-vertex-ai-pipelines) |
 | M1 two-tower, standalone Vertex T4 run | 0.0476 ± 0.0060 | 0.0642 ± 0.0067 | Yes | [Vertex run record](../../deploy/twotower/README.md) |
 | B1 item-kNN (sets the bar) | 0.0421 ± 0.0062 | 0.0706 ± 0.0078 | Bar | same |
 | B0 popularity | 0.0378 ± 0.0062 | 0.0378 ± 0.0062 | No | same |
-| B2 ALS (served by the app today) | 0.0236 ± 0.0051 | 0.0432 ± 0.0070 | **No, blocked by the gate** | [pipeline run](../../deploy/twotower/README.md#ml-pipeline-vertex-ai-pipelines) |
+| B2 ALS (served by the app until December 13) | 0.0236 ± 0.0051 | 0.0432 ± 0.0070 | **No, blocked by the gate** | [pipeline run](../../deploy/twotower/README.md#ml-pipeline-vertex-ai-pipelines) |
 | ALS fold-in (offline only) | 0.0271 ± 0.0047 | 0.0592 ± 0.0070 | No | [hybrid Goodreads run](../ms3/hybrid/goodreads-run/test/summary.md) |
 | kNN + ALS hybrid (offline only) | 0.0379 ± 0.0059 | 0.0738 ± 0.0076 | **No**: best on average, but below the bar on least misery | same |
 
@@ -54,6 +55,21 @@ The two pipeline runs show the gate working both ways. The M1 run finished 5/5 s
 published `models/m1-tt-gr-317756d1a1ad-tastebridge-train-twotower-20261109172259/`. The ALS
 run stopped at the gate (4/5 steps), as intended. Screenshots are in
 [`docs/ms3/pipeline/`](../ms3/pipeline/).
+
+## The deployed model matches its gated score
+
+The live app serves the published M1 run named in [`model.env`](../../deploy/kubernetes/model.env).
+An acceptance check ([`twotower_acceptance.py`](../../deploy/kubernetes/twotower_acceptance.py))
+scored the deployed path on GKE (backend plus reader service) on the same 300 TEST pairs:
+
+| Setting | Offline (gated) | Served on GKE | Match |
+| --- | --- | --- | --- |
+| Least misery (app default) | 0.04676 | 0.04676 | Yes |
+| Average | 0.062 | 0.062 | Yes |
+
+It also compared 100 recommendation lists from the live API against offline scoring and found
+0 mismatches ([acceptance record](twotower/acceptance-gke.json)). So the model users get is the
+model that passed the gate, not an approximation of it.
 
 ## How we know the metric itself is right
 
