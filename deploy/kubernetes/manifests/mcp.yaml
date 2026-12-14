@@ -1,0 +1,71 @@
+# TasteBridge MCP server (src/mcp): lets AI agents search the catalogue and get picks for two
+# readers. A thin client of the backend API (http://backend:9000 inside the cluster), so it uses
+# whichever model the backend serves and holds no model files. Stateless streamable HTTP
+# (stateless_http=True), so any pod can answer any request and the autoscaler can add pods.
+# Public on its own load balancer: MCP endpoint http://<mcp IP>/mcp. Every tool is read-only and
+# only calls API routes the public app already exposes; the endpoint has no login of its own.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp
+  labels: {app.kubernetes.io/name: mcp, app.kubernetes.io/part-of: tastebridge}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: mcp}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: mcp, app.kubernetes.io/part-of: tastebridge}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: mcp
+          image: mcp
+          ports:
+            - {name: http, containerPort: 8000}
+          env:
+            - {name: PORT, value: "8000"}
+            - {name: TASTEBRIDGE_API_URL, value: "http://backend:9000"}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext:
+            # The image's `app` user (src/mcp/Dockerfile: useradd --uid 1000 app).
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp
+  labels: {app.kubernetes.io/name: mcp, app.kubernetes.io/part-of: tastebridge}
+spec:
+  type: LoadBalancer
+  selector: {app.kubernetes.io/name: mcp}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: mcp
+  labels: {app.kubernetes.io/name: mcp, app.kubernetes.io/part-of: tastebridge}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: mcp}
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}

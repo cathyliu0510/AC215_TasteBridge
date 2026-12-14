@@ -6,7 +6,9 @@ resources:
   - backend.yaml
   - frontend.yaml
   - autoscaling.yaml
-# deploy.sh adds an overlay that pins both images by digest; these names are placeholders.
+  - mcp.yaml
+# deploy.sh adds an overlay that pins every image by digest; these names are placeholders.
 images:
   - name: backend
   - name: frontend
+  - name: mcp

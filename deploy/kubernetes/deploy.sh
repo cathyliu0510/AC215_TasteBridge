@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Deploy TasteBridge (frontend, backend and, for a two-tower model, the reader service) to GKE Autopilot.
+# Deploy TasteBridge (frontend, backend, the MCP server and, for a two-tower model, the reader
+# service) to GKE Autopilot.
 #
 #   deploy/kubernetes/deploy.sh cluster   # one-time: create the Autopilot cluster (costs money while it exists)
-#   deploy/kubernetes/deploy.sh deploy    # build + push both images, pin them by digest, apply, wait, verify
-#   deploy/kubernetes/deploy.sh build     # only build + push both images; prints their digest references
-#   deploy/kubernetes/deploy.sh verify    # check the public app serves the expected model
+#   deploy/kubernetes/deploy.sh deploy    # build + push the images, pin them by digest, apply, wait, verify
+#   deploy/kubernetes/deploy.sh build     # only build + push the images; prints their digest references
+#   deploy/kubernetes/deploy.sh verify    # check the app serves the expected model and the MCP server answers
 #   deploy/kubernetes/deploy.sh status    # pods, autoscalers, services and the public URL
 #
 # Needs gcloud (signed in), kubectl, gke-gcloud-auth-plugin, curl, python3 and Docker with
@@ -79,7 +80,7 @@ docker_cmd() {
 release_tag() {
   local tag
   tag="$(git -C "$ROOT" rev-parse --short=12 HEAD)"
-  if [[ -n "$(git -C "$ROOT" status --porcelain -- frontend/prototype src/backend deploy/kubernetes)" ]]; then
+  if [[ -n "$(git -C "$ROOT" status --porcelain -- frontend/prototype src/backend src/mcp deploy/kubernetes)" ]]; then
     tag="${tag}-dirty"
     printf 'warning: uncommitted app or deploy changes; tagging %s\n' "$tag" >&2
   fi
@@ -125,6 +126,13 @@ push_reader() {
   pushed_digest reader "$tag"
 }
 
+push_mcp() {
+  local tag="$1"
+  log "Building the MCP server (linux/amd64) -> ${REGISTRY}/mcp:${tag}"
+  docker_cmd buildx build --platform linux/amd64 --push --tag "${REGISTRY}/mcp:${tag}" "${ROOT}/src/mcp" >&2
+  pushed_digest mcp "$tag"
+}
+
 two_tower() { [[ "$MODEL_KIND" == twotower ]]; }
 
 check_model_kind() {
@@ -141,8 +149,8 @@ image_entry() {  # name, full image reference pinned by digest
 }
 
 apply_manifests() {
-  local backend_image="$1" frontend_image="$2" reader_image="${3:-}"
-  write_overlay "$backend_image" "$frontend_image" "$reader_image"
+  local backend_image="$1" frontend_image="$2" mcp_image="$3" reader_image="${4:-}"
+  write_overlay "$backend_image" "$frontend_image" "$mcp_image" "$reader_image"
   log "Applying manifests to namespace ${NAMESPACE}"
   kubectl apply -k "$OVERLAY" >&2
   log "Waiting for the rollout (backend loads and validates the model at startup)"
@@ -151,12 +159,13 @@ apply_manifests() {
   fi
   kubectl -n "$NAMESPACE" rollout status deployment/backend --timeout "$ROLLOUT_TIMEOUT" >&2
   kubectl -n "$NAMESPACE" rollout status deployment/frontend --timeout "$ROLLOUT_TIMEOUT" >&2
+  kubectl -n "$NAMESPACE" rollout status deployment/mcp --timeout "$ROLLOUT_TIMEOUT" >&2
 }
 
 # The generated overlay: images pinned by digest, the namespace, and for a two-tower model the
 # reader service plus READER_URL on the backend.
 write_overlay() {
-  local backend_image="$1" frontend_image="$2" reader_image="$3"
+  local backend_image="$1" frontend_image="$2" mcp_image="$3" reader_image="$4"
   mkdir -p "$OVERLAY"
   rm -f "${OVERLAY}/reader.yaml"
   # kustomize loads single files only from inside the overlay, so the reader manifest is copied in.
@@ -169,6 +178,7 @@ write_overlay() {
     printf 'images:\n'
     image_entry backend "$backend_image"
     image_entry frontend "$frontend_image"
+    image_entry mcp "$mcp_image"
     two_tower && image_entry reader "$reader_image"
     if [[ "$NAMESPACE" != tastebridge ]]; then
       printf 'patches:\n  - target: {kind: Namespace, name: tastebridge}\n'
@@ -183,14 +193,14 @@ write_overlay() {
   } > "${OVERLAY}/kustomization.yaml"
 }
 
-external_ip() {
-  local ip=""
+external_ip() {  # service name (default frontend) -> its load balancer IP
+  local service="${1:-frontend}" ip=""
   for _ in $(seq 1 60); do
-    ip="$(kubectl -n "$NAMESPACE" get service frontend -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
+    ip="$(kubectl -n "$NAMESPACE" get service "$service" -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
     [[ -n "$ip" ]] && { printf '%s\n' "$ip"; return; }
     sleep 5
   done
-  die "the load balancer has no external IP yet; run '$0 status' again shortly"
+  die "the $service load balancer has no external IP yet; run '$0 status' again shortly"
 }
 
 # The public app must serve the expected model through the frontend relay, and a real
@@ -229,13 +239,47 @@ assert body["artifact_fingerprint"] == health["artifact_fingerprint"], "recommen
 print(f"verified: {health['model_version']} | {health['num_books']} books | fingerprint "
       f"{health['artifact_fingerprint'][:12]} | 5 recommendations")
 PY
+  verify_mcp
   printf '%s/a/?api=1\n' "$base"
+}
+
+# The MCP server must answer real tool calls end to end: MCP server -> backend -> served model.
+verify_mcp() {
+  local base="http://$(external_ip mcp)"
+  log "Verifying the MCP server at ${base}/mcp"
+  for _ in $(seq 1 30); do
+    curl -fsS --max-time 10 "${base}/healthz" >/dev/null 2>&1 && break
+    sleep 5
+  done
+  MCP_URL="${base}/mcp" MODEL_VERSION="$MODEL_VERSION" python3 - <<'PY'
+import json, os, urllib.request
+
+def call(tool, arguments):
+    request = urllib.request.Request(
+        os.environ["MCP_URL"], method="POST",
+        headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+        data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                         "params": {"name": tool, "arguments": arguments}}).encode())
+    with urllib.request.urlopen(request, timeout=30) as reply:
+        result = json.load(reply)["result"]
+    assert not result.get("isError"), f"{tool} failed: {result}"
+    return result["structuredContent"]
+
+books = call("search_books", {"query": "the", "limit": 4})["result"]
+assert len(books) == 4, f"search_books returned {len(books)} books"
+ids = [book["book_id"] for book in books]
+answer = call("recommend_for_two", {"reader_a": ids[:2], "reader_b": ids[2:], "k": 3})
+assert len(answer["picks"]) == 3, f"recommend_for_two returned {len(answer['picks'])} picks"
+assert answer["model_version"] == os.environ["MODEL_VERSION"], f"MCP used another model: {answer['model_version']}"
+print(f"verified MCP: search_books + recommend_for_two -> 3 picks from {answer['model_version']}")
+PY
 }
 
 status() {
   connect
   kubectl -n "$NAMESPACE" get deployments,pods,hpa,services -o wide
   printf '\nPublic URL: http://%s/a/?api=1\n' "$(external_ip)"
+  printf 'MCP endpoint: http://%s/mcp\n' "$(external_ip mcp)"
 }
 
 main() {
@@ -244,20 +288,22 @@ main() {
     deploy)
       require git gcloud
       check_model_kind
-      local tag backend_image frontend_image reader_image=""
+      local tag backend_image frontend_image mcp_image reader_image=""
       tag="$(release_tag)"
       backend_image="${BACKEND_IMAGE:-$(push_backend "$tag")}"
       frontend_image="${FRONTEND_IMAGE:-$(push_frontend "$tag")}"
+      mcp_image="${MCP_IMAGE:-$(push_mcp "$tag")}"
       if two_tower; then reader_image="${READER_IMAGE:-$(push_reader "$tag")}"; fi
       connect
-      apply_manifests "$backend_image" "$frontend_image" "$reader_image"
+      apply_manifests "$backend_image" "$frontend_image" "$mcp_image" "$reader_image"
       verify ;;
     build)
       require git gcloud
       check_model_kind
       local tag
       tag="$(release_tag)"
-      printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$(push_backend "$tag")" "$(push_frontend "$tag")"
+      printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\nMCP_IMAGE=%s\n' \
+        "$(push_backend "$tag")" "$(push_frontend "$tag")" "$(push_mcp "$tag")"
       if two_tower; then printf 'READER_IMAGE=%s\n' "$(push_reader "$tag")"; fi ;;
     verify) connect; verify ;;
     status) status ;;
