@@ -118,6 +118,11 @@ PYTHONPATH=src/backend:src/evaluation:src/models/twotower uv run --project src/m
 
 Remove the trial copy with `kubectl delete namespace tastebridge-twotower`.
 
+To see what `deploy` would apply without building anything or touching the cluster, run
+`deploy/kubernetes/deploy.sh render` (it honours `MODEL_KIND` and `NAMESPACE` too). Pipeline CI
+checks the rendered manifests for both model kinds
+([`test_deploy_render.py`](../twotower/tests/test_deploy_render.py)).
+
 ## Scaling demonstration
 
 The backend is managed by its HorizontalPodAutoscaler, so scale it by changing the

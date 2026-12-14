@@ -6,6 +6,7 @@
 #   deploy/kubernetes/deploy.sh build     # only build + push both images; prints their digest references
 #   deploy/kubernetes/deploy.sh verify    # check the public app serves the expected model
 #   deploy/kubernetes/deploy.sh status    # pods, autoscalers, services and the public URL
+#   deploy/kubernetes/deploy.sh render    # print the manifests `deploy` would apply (needs kubectl only)
 #
 # Needs gcloud (signed in), kubectl, gke-gcloud-auth-plugin, curl, python3 and Docker with
 # buildx using the `docker` driver. Settings can be overridden with environment variables.
@@ -259,6 +260,17 @@ main() {
       tag="$(release_tag)"
       printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$(push_backend "$tag")" "$(push_frontend "$tag")"
       if two_tower; then printf 'READER_IMAGE=%s\n' "$(push_reader "$tag")"; fi ;;
+    render)
+      # No build and no cluster: placeholder digests unless BACKEND_IMAGE / FRONTEND_IMAGE /
+      # READER_IMAGE are set. Used by deploy/twotower/tests/test_deploy_render.py.
+      require kubectl
+      check_model_kind
+      local placeholder reader_image=""
+      placeholder="@sha256:$(printf '0%.0s' {1..64})"
+      if two_tower; then reader_image="${READER_IMAGE:-${REGISTRY}/reader${placeholder}}"; fi
+      write_overlay "${BACKEND_IMAGE:-${REGISTRY}/backend${placeholder}}" \
+        "${FRONTEND_IMAGE:-${REGISTRY}/frontend${placeholder}}" "$reader_image"
+      kubectl kustomize "$OVERLAY" ;;
     verify) connect; verify ;;
     status) status ;;
     *) sed -n '2,12p' "$0"; exit 2 ;;
