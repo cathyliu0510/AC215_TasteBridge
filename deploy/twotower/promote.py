@@ -181,8 +181,8 @@ def pr_body(candidate: Candidate, old: dict[str, str], image: str, *, servable: 
         "**Merging redeploys the live app** (App CI → Deploy to GKE, which verifies the fingerprint after "
         "the rollout). Say so in the team chat first. To roll back, revert this pull request.",
         "",
-        "GitHub does not start workflows for pull requests opened by `GITHUB_TOKEN`. Close and reopen this "
-        "pull request to run App CI and Pipeline CI on it before merging.",
+        "App CI and Pipeline CI wait for a maintainer's approval on pull requests opened by the bot: "
+        "approve the waiting workflow runs on this pull request and let both pass before merging.",
     ]
     if not servable:
         lines += [
