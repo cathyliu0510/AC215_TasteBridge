@@ -11,7 +11,9 @@
 #      (roles/iam.serviceAccountUser on that account only);
 #   4. lets it upload the compiled pipeline to gs://tastebridge-twotower/pipeline_root
 #      (roles/storage.objectAdmin on that bucket only);
-#   5. lets GitHub Actions act as it without a stored key, through the existing pool that only
+#   5. lets it push the files-only model image that the promote job builds after a published run
+#      (roles/artifactregistry.writer on the tastebridge-app repository only);
+#   6. lets GitHub Actions act as it without a stored key, through the existing pool that only
 #      accepts workflows from the main branch of this repository.
 # It removes nothing and changes no existing bindings. Review before running.
 set -euo pipefail
@@ -48,6 +50,10 @@ gcloud iam service-accounts add-iam-policy-binding "$TRAINER_SA" --project "$PRO
 echo "==> Use gs://${BUCKET} (pipeline_root)"
 gcloud storage buckets add-iam-policy-binding "gs://${BUCKET}" --quiet \
   --member="serviceAccount:${RETRAINER_SA}" --role="roles/storage.objectAdmin" >/dev/null
+
+echo "==> Push model images to Artifact Registry (tastebridge-app only)"
+gcloud artifacts repositories add-iam-policy-binding tastebridge-app --location us-central1 --project "$PROJECT" \
+  --quiet --member="serviceAccount:${RETRAINER_SA}" --role="roles/artifactregistry.writer" >/dev/null
 
 echo "==> GitHub OIDC trust (existing pool: main branch of ${REPOSITORY} only)"
 gcloud iam service-accounts add-iam-policy-binding "$RETRAINER_SA" --project "$PROJECT" --quiet \

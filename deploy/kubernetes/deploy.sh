@@ -18,23 +18,24 @@ CLUSTER="${CLUSTER:-tastebridge}"
 # before it replaces the live one): NAMESPACE=tastebridge-twotower deploy.sh deploy
 NAMESPACE="${NAMESPACE:-tastebridge}"
 REGISTRY="${REGION}-docker.pkg.dev/${PROJECT}/tastebridge-app"
-# als: the backend scores readers alone. twotower: the model image also holds the reader's model
-# folder (/artifacts/reader), and the reader service (manifests/reader.yaml) runs next to the backend.
-#
-# The served model: the gate-approved M1 two-tower run m1-tt-gr-317756d1a1ad-tastebridge-train-
-# twotower-20261109172259 (TEST least-misery Min-Recall@10 0.0468 >= 0.042). Its image holds
-# /artifacts/current (the backend's four files) and /artifacts/reader (two_tower.pt etc.); the
-# deployed path reproduced the offline TEST scores exactly (docs/ms5/twotower/acceptance-gke.json).
-# To go back to the B2 ALS model: MODEL_KIND=als,
-#   MODEL_IMAGE=${REGISTRY}/backend@sha256:ac3cf6866345d7f195dc8a690054837185de06abe73ee68b60198af6c9737d0a
-#   EXPECTED_FINGERPRINT=cb4457b668e3561692d557a44a54378966fc400719120162c2838a76258e0164
-MODEL_KIND="${MODEL_KIND:-twotower}"
-MODEL_IMAGE="${MODEL_IMAGE:-${REGISTRY}/model@sha256:803d81d69902453e59bb4ffeea71ee7a7dfdb4a37e0baa3bc49867416fd973f8}"
-EXPECTED_FINGERPRINT="${EXPECTED_FINGERPRINT:-9186a8832eac04ef091b8ce94150f541237088c865bf8dd663df8aa75dcd8f8d}"
-EXPECTED_BOOKS="${EXPECTED_BOOKS:-5000}"
 ROLLOUT_TIMEOUT="${ROLLOUT_TIMEOUT:-600s}"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The served model (MODEL_IMAGE, MODEL_VERSION, MODEL_KIND, EXPECTED_FINGERPRINT, EXPECTED_BOOKS)
+# comes from model.env, which only changes through a reviewed pull request (retrain.yml opens one
+# after a model passes the gate). Only its model files are reused (see Dockerfile.backend and
+# Dockerfile.reader); the code is rebuilt from this checkout. Variables already set in the
+# environment win.
+# als: the backend scores readers alone. twotower: the model image also holds the reader's model
+# folder (/artifacts/reader), and the reader service (manifests/reader.yaml) runs next to the backend.
+while IFS='=' read -r key value; do
+  [[ "$key" =~ ^[A-Z_][A-Z0-9_]*$ ]] || continue
+  value="${value%$'\r'}"
+  [[ -n "${!key:-}" ]] || printf -v "$key" '%s' "$value"
+done < "${HERE}/model.env"
+for key in MODEL_IMAGE MODEL_VERSION MODEL_KIND EXPECTED_FINGERPRINT EXPECTED_BOOKS; do
+  [[ -n "${!key:-}" ]] || { printf 'error: %s is not set in model.env\n' "$key" >&2; exit 1; }
+done
 ROOT="$(cd "${HERE}/../.." && pwd)"
 OVERLAY="${HERE}/.overlay"
 DOCKER_CONFIG_DIR=""

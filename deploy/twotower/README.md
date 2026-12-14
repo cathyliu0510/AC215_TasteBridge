@@ -201,7 +201,24 @@ The workflow runs the compile-time tests first, signs in to Google without a sto
 - `blocked`: the model scored below 0.042, so nothing was published.
 - A failed GitHub run means a pipeline step failed.
 
-A project owner runs `bash deploy/twotower/retrain-setup.sh` once, after `deploy/kubernetes/admin-setup.sh`. It creates a `github-retrainer` account that can only submit Vertex pipelines, run them as `twotower-trainer` and use this bucket. [Pipeline CI](../../.github/workflows/pipeline-ci.yml) runs the same tests on every push and pull request that touches `deploy/twotower/`.
+**From published to live.** After a `published` run, the workflow's `promote` job
+([`promote.py`](promote.py)) takes the new model to the app through a reviewed pull request:
+
+1. download `models/<model_version>/` and check it is complete and comes from this pipeline run;
+2. build a files-only model image (`/artifacts/current` for the backend, `/artifacts/reader` for the
+   two-tower reader service) and push it to `tastebridge-app/model`, pinned by digest;
+3. start a backend container with that image and check `/health` reports the new model version,
+   fingerprint and book count;
+4. rewrite [`deploy/kubernetes/model.env`](../kubernetes/model.env) and open a pull request
+   `Deploy <model_version>`.
+
+Merging it redeploys the app (App CI → Deploy to GKE, which checks the fingerprint again on the live
+site). A `blocked` run publishes nothing, so nothing is promoted. For a two-tower model, `deploy.sh` also
+deploys the reader service from the same model image
+([details](../kubernetes/README.md#serving-the-two-tower-model)). To promote a model that is already published, start the workflow by
+hand with `model_version` set; this skips retraining.
+
+A project owner runs `bash deploy/twotower/retrain-setup.sh` once, after `deploy/kubernetes/admin-setup.sh`. It creates a `github-retrainer` account that can only submit Vertex pipelines, run them as `twotower-trainer`, use this bucket and push model images to the `tastebridge-app` registry. The `promote` job also needs the repository setting *Allow GitHub Actions to create and approve pull requests* (Settings → Actions → General). [Pipeline CI](../../.github/workflows/pipeline-ci.yml) runs the same tests on every push and pull request that touches `deploy/twotower/`.
 
 ### Completed runs (evidence)
 

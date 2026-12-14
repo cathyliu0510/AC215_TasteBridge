@@ -8,6 +8,12 @@
 # change into main submits check_data -> train -> evaluate -> gate -> publish. Only a model that
 # passes the gate is published to gs://tastebridge-twotower/models/ (docs/ms5/model-validation.md).
 #
+# A published model then reaches the live app through a reviewed pull request (the `promote` job):
+# it checks the published files, builds a files-only model image, starts a backend container with
+# it to confirm /health reports the expected fingerprint, rewrites deploy/kubernetes/model.env and
+# opens a pull request. Merging that pull request redeploys the app (App CI -> Deploy to GKE). A model
+# that fails the gate is never published, so nothing is promoted and the app keeps its model.
+#
 # Google access is keyless, as in deploy-gke.yml: GitHub's OIDC token is exchanged through the
 # same Workload Identity pool, which trusts only this repository's main branch. The
 # github-retrainer account can only submit Vertex pipelines, run them as twotower-trainer and
@@ -21,6 +27,11 @@ on:
       - "deploy/twotower/pipeline.py"
       - ".github/workflows/retrain.yml"
   workflow_dispatch:
+    inputs:
+      model_version:
+        description: "Promote this already published model (models/<version>) without retraining"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -33,7 +44,11 @@ concurrency:
 jobs:
   retrain:
     name: Test, submit the Vertex pipeline and report the gate
+    if: inputs.model_version == ''
     runs-on: ubuntu-24.04
+    outputs:
+      outcome: ${{ steps.result.outputs.outcome }}
+      job: ${{ steps.result.outputs.job }}
     timeout-minutes: 75 # the last full run took 23 min (train on a T4, evaluate 9 min)
     defaults:
       run:
@@ -59,6 +74,11 @@ jobs:
           service_account: github-retrainer@tastebridge-511403.iam.gserviceaccount.com
       - name: Submit and wait (fails if a pipeline step fails)
         run: uv run --locked python pipeline.py --run --wait 2>&1 | tee run.log
+      - name: Read the gate outcome and the pipeline job
+        id: result
+        run: |
+          echo "outcome=$(sed -n 's/^gate outcome: //p' run.log | tail -1)" >> "$GITHUB_OUTPUT"
+          echo "job=$(sed -n 's#^submitted .*/pipelineJobs/##p' run.log | tail -1)" >> "$GITHUB_OUTPUT"
       - name: Record the outcome
         if: always()
         run: |
@@ -69,3 +89,118 @@ jobs:
             echo '```'
             echo "published = passed the 0.042 gate; blocked = below the gate, nothing published."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  promote:
+    name: Open a pull request that deploys the published model
+    needs: retrain
+    # After a run whose gate published a model, or on a manual "promote this version" dispatch.
+    if: >-
+      always() &&
+      ((needs.retrain.result == 'success' && needs.retrain.outputs.outcome == 'published') ||
+       (needs.retrain.result == 'skipped' && inputs.model_version != ''))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # push the promote/<version> branch
+      pull-requests: write # open the pull request
+      id-token: write # keyless Google sign-in
+    env:
+      BUCKET: tastebridge-twotower
+      MODEL_REPO: us-central1-docker.pkg.dev/tastebridge-511403/tastebridge-app/model
+      JOB: ${{ needs.retrain.outputs.job }}
+      VERSION_INPUT: ${{ inputs.model_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true # this job pushes the promote/<version> branch
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.12.10"
+          enable-cache: false
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      - name: Authenticate to Google Cloud (keyless)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/790138140892/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: github-retrainer@tastebridge-511403.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Download the published model
+        run: |
+          set -euo pipefail
+          if [[ -n "$VERSION_INPUT" ]]; then
+            [[ "$VERSION_INPUT" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "invalid model_version" >&2; exit 1; }
+            src="gs://${BUCKET}/models/${VERSION_INPUT}"
+          else
+            # publish writes models/<model_version>/ with model_version = m1-tt-<data>-<pipeline job>
+            [[ "$JOB" =~ ^[a-z0-9-]+$ ]] || { echo "no pipeline job id from the retrain job" >&2; exit 1; }
+            src="$(gcloud storage ls "gs://${BUCKET}/models/*-${JOB}/meta.json" | sed 's#/meta.json$##')"
+            [[ $(wc -l <<< "$src") -eq 1 && -n "$src" ]] || { echo "expected one published folder for ${JOB}" >&2; exit 1; }
+          fi
+          mkdir -p "$RUNNER_TEMP/model"
+          gcloud storage cp "${src}/*" "$RUNNER_TEMP/model/"
+      - name: Check the files and stage the model image
+        working-directory: deploy/twotower
+        run: |
+          set -euo pipefail
+          run_id=(); [[ -n "$JOB" ]] && run_id=(--run-id "$JOB")
+          uv run --no-project python promote.py inspect "$RUNNER_TEMP/model" "${run_id[@]}" | tee "$RUNNER_TEMP/candidate.json"
+          uv run --no-project python promote.py stage "$RUNNER_TEMP/model" "$RUNNER_TEMP/context"
+      - name: Build and push the model image (files only, pinned by digest)
+        run: |
+          set -euo pipefail
+          version="$(jq -r .model_version "$RUNNER_TEMP/candidate.json")"
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker buildx build --push --tag "${MODEL_REPO}:${version}" \
+            --metadata-file "$RUNNER_TEMP/model-image.json" "$RUNNER_TEMP/context"
+          digest="$(jq -r '."containerimage.digest" // empty' "$RUNNER_TEMP/model-image.json")"
+          [[ -n "$digest" ]] || digest="$(gcloud artifacts docker images describe "${MODEL_REPO}:${version}" \
+            --format='value(image_summary.digest)')"
+          [[ "$digest" == sha256:* ]] || { echo "no digest for the model image" >&2; exit 1; }
+          echo "MODEL_IMAGE=${MODEL_REPO}@${digest}" >> "$GITHUB_ENV"
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+      - name: Start a backend with this model and check what /health reports
+        run: |
+          set -euo pipefail
+          docker build --tag tastebridge-backend-base src/backend
+          docker build --tag promote-backend --file deploy/kubernetes/Dockerfile.backend \
+            --build-arg BASE_IMAGE=tastebridge-backend-base --build-arg "MODEL_IMAGE=${MODEL_IMAGE}" deploy/kubernetes
+          docker run --detach --name promote-backend --publish 127.0.0.1:9000:9000 promote-backend
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:9000/health > "$RUNNER_TEMP/health.json" && break; sleep 2; done
+          docker logs promote-backend | tail -20
+          jq -e --slurpfile c "$RUNNER_TEMP/candidate.json" \
+            '.artifact_fingerprint == $c[0].fingerprint and .num_books == $c[0].num_books and .model_version == $c[0].model_version' \
+            "$RUNNER_TEMP/health.json"
+      - name: Rewrite model.env and open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="promote/${VERSION}"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "Branch $branch already exists; not opening a second pull request." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          (cd deploy/twotower && uv run --no-project python promote.py update "$RUNNER_TEMP/model" \
+            --image "$MODEL_IMAGE" --env-file ../kubernetes/model.env --body-out "$RUNNER_TEMP/pr.md" \
+            --reader-manifest ../kubernetes/manifests/reader.yaml --pipeline-job "${JOB:-manual}") \
+            | tee "$RUNNER_TEMP/update.json"
+          if [[ "$(jq -r .changed "$RUNNER_TEMP/update.json")" != true ]]; then
+            echo "The app already serves ${VERSION}; nothing to promote." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # A model the cluster cannot serve yet (two-tower before the reader service is deployed) opens as a
+          # draft whose title says not to merge it.
+          draft=(); title="Deploy ${VERSION} (passed the retraining gate)"
+          if [[ "$(jq -r .servable "$RUNNER_TEMP/update.json")" != true ]]; then
+            draft=(--draft); title="Do not merge until the reader is deployed: ${title}"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          git add deploy/kubernetes/model.env
+          git commit --message "Serve ${VERSION}, which passed the retraining gate"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" "${draft[@]}" \
+            --title "$title" --body-file "$RUNNER_TEMP/pr.md" \
+            | tee -a "$GITHUB_STEP_SUMMARY"

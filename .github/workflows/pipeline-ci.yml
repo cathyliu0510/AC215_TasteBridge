@@ -15,12 +15,14 @@ on:
       - "deploy/twotower/**"
       - ".github/workflows/pipeline-ci.yml"
       - ".github/workflows/retrain.yml"
+      - "deploy/kubernetes/model.env"
   pull_request:
     branches: [main]
     paths:
       - "deploy/twotower/**"
       - ".github/workflows/pipeline-ci.yml"
       - ".github/workflows/retrain.yml"
+      - "deploy/kubernetes/model.env"
   workflow_dispatch:
 
 permissions:
