@@ -1,0 +1,21 @@
+# Two-reader (separate-device) preview: the base app plus a shared PostgreSQL session store and
+# an HTTPS entry, in its own namespace so the public demo in `tastebridge` is untouched.
+# Applied by deploy/kubernetes/preview/preview.sh, which also pins images and adds the certificate.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tastebridge-preview
+resources:
+  - ../manifests
+  - postgres.yaml
+  - ingress.yaml
+patches:
+  # Replace the base namespace object with this overlay's own.
+  - target: {kind: Namespace, name: tastebridge}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: tastebridge
+  - path: backend-sessions.yaml
+  - path: frontend-https.yaml

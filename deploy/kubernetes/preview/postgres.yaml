@@ -1,0 +1,74 @@
+# Shared session store for every backend replica. One small PostgreSQL pod with a persistent
+# disk, reachable only inside the namespace. The password lives in the `session-db` Secret,
+# which preview.sh creates on the cluster (never in Git).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tastebridge-preview
+  labels:
+    app.kubernetes.io/part-of: tastebridge
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels: {app.kubernetes.io/name: postgres, app.kubernetes.io/part-of: tastebridge}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: postgres}
+  ports:
+    - {name: postgres, port: 5432, targetPort: postgres}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels: {app.kubernetes.io/name: postgres, app.kubernetes.io/part-of: tastebridge}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: postgres, app.kubernetes.io/part-of: tastebridge}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70  # the postgres user in the alpine image
+        fsGroup: 70
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: postgres
+          image: docker.io/library/postgres:16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+          ports:
+            - {name: postgres, containerPort: 5432}
+          env:
+            - {name: POSTGRES_DB, value: tastebridge}
+            - {name: POSTGRES_USER, value: tastebridge}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: session-db, key: password}}
+            # A subdirectory, because the mounted disk's root holds lost+found.
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, tastebridge, -d, tastebridge]}
+            periodSeconds: 10
+          livenessProbe:
+            exec: {command: [pg_isready, -U, tastebridge, -d, tastebridge]}
+            periodSeconds: 30
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 1Gi}

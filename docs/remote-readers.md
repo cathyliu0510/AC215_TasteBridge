@@ -27,6 +27,12 @@ The harness defaults to an isolated SQLite file. To exercise PostgreSQL, provide
 
 ## Kubernetes operator handoff
 
+**Status: done.** The two-reader release runs on GKE at **https://34-96-88-93.sslip.io/s**
+(PostgreSQL session store, HTTPS ingress, same model as the main link). It is set up by
+[`deploy/kubernetes/preview/`](../deploy/kubernetes/preview/); see
+[Two-device link](../deploy/kubernetes/README.md#two-device-link-https--postgresql). The steps below
+are the original handoff checklist it followed.
+
 The existing HTTP app can continue serving the one-device flow. **Start together** only appears on a secure page when the backend reports a ready session store.
 
 ### Review and merge order

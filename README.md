@@ -44,7 +44,9 @@ TasteBridge runs on **GKE Autopilot** (`us-central1`) with the M1 two-tower mode
 **http://34.28.165.5/a/?api=1**. The frontend, backend and two-tower reader service run as separate
 pods behind a public load balancer, and only the frontend is exposed. Every deploy checks that the live site serves the
 expected model fingerprint and 5,000 books. Merges to `main` redeploy automatically once App CI
-passes. See the [deployment, scaling and rollback runbook](deploy/kubernetes/README.md), the
+passes. **Two readers on separate devices** (Start together) need HTTPS and a shared database, so
+they use a second copy of the app with PostgreSQL behind HTTPS, serving the same model:
+**https://34-96-88-93.sslip.io/s** ([setup](deploy/kubernetes/README.md#two-device-link-https--postgresql)). See the [deployment, scaling and rollback runbook](deploy/kubernetes/README.md), the
 [deploy workflow](.github/workflows/deploy-gke.yml) and the
 [scaling record](docs/ms5/kubernetes/scaling-record.txt).
 
