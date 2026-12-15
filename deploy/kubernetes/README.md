@@ -15,7 +15,7 @@ Internet ──► LoadBalancer :80 ──► mcp pods (/mcp, :8000) ───�
 - **frontend** is the public entry point for people. It serves the app and relays an allow-list
   of `/api/*` calls to the internal `backend` Service.
 - **mcp** is the public entry point for AI agents: the [MCP server](../../src/mcp/) over
-  streamable HTTP at `http://<MCP-IP>/mcp`, on its own load balancer. It calls the same internal
+  streamable HTTP at `http://35.255.219.86/mcp`, on its own load balancer. It calls the same internal
   `backend` Service, so it always uses the served model. It is stateless and read-only
   (search, book details, two-reader picks) and has no login of its own.
 - **backend** is internal (`ClusterIP`). Its image is the current backend code plus the model's
@@ -67,7 +67,7 @@ checks the picks come from the expected model. It then prints the public URL, fo
 `http://<EXTERNAL-IP>/a/?api=1`.
 
 To use the deployed MCP server from Claude Code:
-`claude mcp add --transport http tastebridge http://<MCP-IP>/mcp`. Hosts that only accept HTTPS
+`claude mcp add --transport http tastebridge http://35.255.219.86/mcp`. Hosts that only accept HTTPS
 connectors (such as claude.ai) need the local setup in [`src/mcp/README.md`](../../src/mcp/README.md).
 
 ## Deploy on merge (CI/CD)

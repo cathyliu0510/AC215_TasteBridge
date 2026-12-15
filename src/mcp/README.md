@@ -116,5 +116,5 @@ The server was also checked end to end against the real backend running its 52-b
 [`deploy/kubernetes/manifests/mcp.yaml`](../../deploy/kubernetes/manifests/mcp.yaml) runs this server on the GKE cluster next to the app, on its own load balancer, calling the backend Service at `http://backend:9000`. `deploy/kubernetes/deploy.sh` builds this image, rolls it out and checks that `search_books` and `recommend_for_two` work through the public endpoint; `deploy.sh status` prints the endpoint. Connect from Claude Code with:
 
 ```bash
-claude mcp add --transport http tastebridge http://<MCP-IP>/mcp
+claude mcp add --transport http tastebridge http://35.255.219.86/mcp
 ```

@@ -42,7 +42,7 @@ For a 52-book sample run, use `docker compose -f compose.integration.yml up --bu
 
 TasteBridge runs on **GKE Autopilot** (`us-central1`) with the M1 two-tower model over 5,000 books:
 **http://34.28.165.5/a/?api=1**. The frontend, backend and two-tower reader service run as separate
-pods, and the [MCP server](src/mcp/) for AI agents runs next to them. Only the frontend and the MCP
+pods, and the [MCP server](src/mcp/) for AI agents runs next to them at **http://35.255.219.86/mcp**. Only the frontend and the MCP
 endpoint are public. Every deploy checks that the live site serves the
 expected model fingerprint and 5,000 books. Merges to `main` redeploy automatically once App CI
 passes. **Two readers on separate devices** (Start together) need HTTPS and a shared database, so
