@@ -2,32 +2,37 @@
 
 TasteBridge runs on a **GKE Autopilot** cluster in `tastebridge-511403` / `us-central1`.
 It serves the gate-approved **M1 two-tower** model (TEST least-misery Min-Recall@10 0.047 against
-the 0.042 bar), so it runs three services:
+the 0.042 bar), so it runs three app services plus the MCP server for AI agents:
 
 ```text
 Internet ──► LoadBalancer :80 ──► frontend pods (Node, :8080) ──/api/*──► backend :9000 (FastAPI,
                                                                             book vectors, ranking)
-                                                                              │ POST /taste
-                                                                              ▼
+Internet ──► LoadBalancer :80 ──► mcp pods (/mcp, :8000) ─────────────────────▲   │ POST /taste
+                                                                                  ▼
                                                                           reader :9100 (two_tower.pt)
 ```
 
-- **frontend** is the only public entry point. It serves the app and relays an allow-list
+- **frontend** is the public entry point for people. It serves the app and relays an allow-list
   of `/api/*` calls to the internal `backend` Service.
+- **mcp** is the public entry point for AI agents: the [MCP server](../../src/mcp/) over
+  streamable HTTP at `http://<MCP-IP>/mcp`, on its own load balancer. It calls the same internal
+  `backend` Service, so it always uses the served model. It is stateless and read-only
+  (search, book details, two-reader picks) and has no login of its own.
 - **backend** is internal (`ClusterIP`). Its image is the current backend code plus the model's
   four files (fingerprint `9186a8832eac…`), copied from a model image pinned by digest by
   [`Dockerfile.backend`](Dockerfile.backend), so neither pods nor CI need bucket access.
 - **reader** is internal too. It turns a reader's favourites into interest vectors with
   `two_tower.pt`; see [Serving the two-tower model](#serving-the-two-tower-model). The backend validates the
   four model files at startup; a startup probe holds traffic until `/health` answers.
-- Both images are pinned **by digest**, so a pod always runs exactly the image that was built
+- Every image is pinned **by digest**, so a pod always runs exactly the image that was built
   and checked. Feedback votes go to stdout, which GKE sends to Cloud Logging.
 - Each Deployment has a HorizontalPodAutoscaler (1–3 pods at 70% CPU).
 
 | File | Purpose |
 | --- | --- |
 | [`manifests/`](manifests/) | Namespace, Deployments, Services and autoscalers (Kustomize) |
-| [`deploy.sh`](deploy.sh) | Create the cluster; build + push both images, deploy, verify; show status |
+| [`deploy.sh`](deploy.sh) | Create the cluster; build + push the images, deploy, verify; show status |
+| [`manifests/mcp.yaml`](manifests/mcp.yaml) | MCP server for AI agents (image built from [`src/mcp`](../../src/mcp/)) |
 | [`Dockerfile.backend`](Dockerfile.backend) | Backend code + locked model files from the verified release image |
 | [`model.env`](model.env) | The served model: image digest, version, kind, expected fingerprint and book count |
 | [`admin-setup.sh`](admin-setup.sh) | One-time owner setup: APIs, operator access, keyless GitHub deploy identity |
@@ -50,14 +55,20 @@ From the repository root:
 
 ```sh
 deploy/kubernetes/deploy.sh cluster   # once; ~5-10 minutes
-deploy/kubernetes/deploy.sh deploy    # build + push both images, apply, wait, verify, print the URL
-deploy/kubernetes/deploy.sh status    # pods, autoscalers, services and the public URL
+deploy/kubernetes/deploy.sh deploy    # build + push the images, apply, wait, verify, print the URL
+deploy/kubernetes/deploy.sh status    # pods, autoscalers, services, the public URL and MCP endpoint
 deploy/kubernetes/deploy.sh verify    # re-check the live app
 ```
 
 `deploy` fails unless the public app, through the frontend relay, reports the expected model
-fingerprint and 5,000 books and returns five new books for a real two-reader request. It then
-prints the public URL, for example `http://<EXTERNAL-IP>/a/?api=1`.
+fingerprint and 5,000 books and returns five new books for a real two-reader request. It also
+calls the MCP server's `search_books` and `recommend_for_two` tools over its public endpoint and
+checks the picks come from the expected model. It then prints the public URL, for example
+`http://<EXTERNAL-IP>/a/?api=1`.
+
+To use the deployed MCP server from Claude Code:
+`claude mcp add --transport http tastebridge http://<MCP-IP>/mcp`. Hosts that only accept HTTPS
+connectors (such as claude.ai) need the local setup in [`src/mcp/README.md`](../../src/mcp/README.md).
 
 ## Deploy on merge (CI/CD)
 
@@ -179,6 +190,8 @@ Delete the cluster after the showcase.
 
 ## Known limits
 
-- The public URL is plain HTTP on the load balancer's IP.
+- The public URL and the MCP endpoint are plain HTTP on their load balancers' IPs.
+- The MCP endpoint has no authentication. Its tools are read-only and call only routes the public
+  app already exposes.
 - The backend image is the MS3 release build. Backend source has not changed since, so it is
   reused; set `BACKEND_IMAGE=...@sha256:...` to deploy a newer build.
