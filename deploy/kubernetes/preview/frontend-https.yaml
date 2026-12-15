@@ -1,0 +1,22 @@
+# Frontend: only reachable through the HTTPS ingress (no public LoadBalancer of its own), and
+# serve the shared-desk routes only when Google's front end reports the request arrived over HTTPS.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  template:
+    spec:
+      containers:
+        - name: frontend
+          env:
+            - {name: REQUIRE_HTTPS, value: "1"}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+spec:
+  type: ClusterIP

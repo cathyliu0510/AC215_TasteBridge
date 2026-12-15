@@ -1,0 +1,22 @@
+# Google HTTPS load balancer in front of the frontend. preview.sh adds the Google-managed
+# certificate once the load balancer has an IP (the hostname is <ip>.sslip.io).
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: https-redirect
+spec:
+  redirectToHttps:
+    enabled: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frontend
+  annotations:
+    kubernetes.io/ingress.class: gce
+    networking.gke.io/v1beta1.FrontendConfig: https-redirect
+spec:
+  defaultBackend:
+    service:
+      name: frontend
+      port: {number: 80}

@@ -15,7 +15,7 @@ Internet ──► LoadBalancer :80 ──► mcp pods (/mcp, :8000) ───�
 - **frontend** is the public entry point for people. It serves the app and relays an allow-list
   of `/api/*` calls to the internal `backend` Service.
 - **mcp** is the public entry point for AI agents: the [MCP server](../../src/mcp/) over
-  streamable HTTP at `http://<MCP-IP>/mcp`, on its own load balancer. It calls the same internal
+  streamable HTTP at `http://35.255.219.86/mcp`, on its own load balancer. It calls the same internal
   `backend` Service, so it always uses the served model. It is stateless and read-only
   (search, book details, two-reader picks) and has no login of its own.
 - **backend** is internal (`ClusterIP`). Its image is the current backend code plus the model's
@@ -39,6 +39,7 @@ Internet ──► LoadBalancer :80 ──► mcp pods (/mcp, :8000) ───�
 | [`manifests/reader.yaml`](manifests/reader.yaml) | Two-tower reader service; deployed only when `MODEL_KIND=twotower` |
 | [`Dockerfile.reader`](Dockerfile.reader) | Two-tower package (CPU torch) + the reader's model folder |
 | [`twotower_acceptance.py`](twotower_acceptance.py) | Checks the deployed two-tower path reproduces the offline TEST scores |
+| [`preview/`](preview/) | Two-device link: the app plus PostgreSQL sessions behind HTTPS, in its own namespace ([below](#two-device-link-https--postgresql)) |
 
 ## Prerequisites
 
@@ -66,7 +67,7 @@ checks the picks come from the expected model. It then prints the public URL, fo
 `http://<EXTERNAL-IP>/a/?api=1`.
 
 To use the deployed MCP server from Claude Code:
-`claude mcp add --transport http tastebridge http://<MCP-IP>/mcp`. Hosts that only accept HTTPS
+`claude mcp add --transport http tastebridge http://35.255.219.86/mcp`. Hosts that only accept HTTPS
 connectors (such as claude.ai) need the local setup in [`src/mcp/README.md`](../../src/mcp/README.md).
 
 ## Deploy on merge (CI/CD)
@@ -128,6 +129,34 @@ PYTHONPATH=src/backend:src/evaluation:src/models/twotower uv run --project src/m
 ```
 
 Remove the trial copy with `kubectl delete namespace tastebridge-twotower`.
+
+## Two-device link (HTTPS + PostgreSQL)
+
+**Start together** (two readers on separate devices, [docs/remote-readers.md](../../docs/remote-readers.md))
+needs a shared session store and HTTPS, which the plain-HTTP main link does not have. So it runs
+as a second copy of the app in the `tastebridge-preview` namespace:
+**https://34-96-88-93.sslip.io/s**.
+
+```text
+Internet ──HTTPS──► GCE Ingress (Google-managed certificate, HTTP→HTTPS redirect)
+                      └─► frontend (REQUIRE_HTTPS=1) ──► backend (SESSION_DATABASE_URL, REQUIRE_SHARED_SESSIONS=1)
+                                                           ├─► postgres (StatefulSet, 1 GiB volume)
+                                                           └─► reader (two-tower model)
+```
+
+- [`preview/kustomization.yaml`](preview/kustomization.yaml) reuses `../manifests` and adds
+  [`postgres.yaml`](preview/postgres.yaml), the [ingress](preview/ingress.yaml) and two patches:
+  the backend uses PostgreSQL and is ready only once `/ready` reaches it; the frontend Service is
+  internal, reachable only through the HTTPS ingress.
+- [`preview/preview.sh`](preview/preview.sh) `up` generates the database password straight into a
+  Kubernetes Secret (never on disk or in Git), pins the images by digest, adds the reader service
+  when `model.env` names a two-tower model, rolls out, and requests the certificate for
+  `<ingress-ip>.sslip.io`. `status` checks the link serves the model in `model.env` and reports
+  `{"status":"ok","sessions":"postgresql"}`. `down` deletes the namespace and its database.
+- It serves the same model and images as the main link. To reuse images already pushed by a main
+  deploy, set `BACKEND_IMAGE`, `FRONTEND_IMAGE` and `READER_IMAGE`; otherwise it builds them with
+  `deploy.sh build`.
+- It is not redeployed on merge: run `preview.sh up` after changing the served model.
 
 ## Scaling demonstration
 
