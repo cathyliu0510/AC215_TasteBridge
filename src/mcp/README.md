@@ -107,6 +107,14 @@ The server was also checked end to end against the real backend running its 52-b
 
 ## Not done yet
 
-- **No Kubernetes manifest.** One more Deployment and Service next to `deploy/kubernetes/manifests/` would run it in the cluster. The default `TASTEBRIDGE_API_URL=http://backend:9000` already points at the in-cluster backend Service.
-- **No authentication on the MCP endpoint itself.** Before exposing it publicly, put it behind a token, or keep it in the cluster and expose it deliberately.
+- **No authentication on the MCP endpoint itself.** The deployed endpoint is public; its tools are read-only and call only routes the public app already exposes. Put it behind a token before adding any tool that writes.
+- **Plain HTTP.** The deployed endpoint has no TLS, so hosts that only accept HTTPS connectors need the local setup above.
 - **No voting tool.** If one is added, it must send the `model_version` from the `/recommend` response and handle 409, which means the model changed.
+
+## Deployed on Kubernetes
+
+[`deploy/kubernetes/manifests/mcp.yaml`](../../deploy/kubernetes/manifests/mcp.yaml) runs this server on the GKE cluster next to the app, on its own load balancer, calling the backend Service at `http://backend:9000`. `deploy/kubernetes/deploy.sh` builds this image, rolls it out and checks that `search_books` and `recommend_for_two` work through the public endpoint; `deploy.sh status` prints the endpoint. Connect from Claude Code with:
+
+```bash
+claude mcp add --transport http tastebridge http://<MCP-IP>/mcp
+```

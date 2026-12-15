@@ -42,7 +42,8 @@ For a 52-book sample run, use `docker compose -f compose.integration.yml up --bu
 
 TasteBridge runs on **GKE Autopilot** (`us-central1`) with the M1 two-tower model over 5,000 books:
 **http://34.28.165.5/a/?api=1**. The frontend, backend and two-tower reader service run as separate
-pods behind a public load balancer, and only the frontend is exposed. Every deploy checks that the live site serves the
+pods, and the [MCP server](src/mcp/) for AI agents runs next to them. Only the frontend and the MCP
+endpoint are public. Every deploy checks that the live site serves the
 expected model fingerprint and 5,000 books. Merges to `main` redeploy automatically once App CI
 passes. See the [deployment, scaling and rollback runbook](deploy/kubernetes/README.md), the
 [deploy workflow](.github/workflows/deploy-gke.yml) and the
@@ -104,7 +105,7 @@ A model is published to `gs://tastebridge-twotower/models/` only if its least-mi
   - The public app is plain HTTP on the load balancer's IP, with no domain or TLS.
   - Autoscaling allows 1–3 pods per service, based on CPU.
   - No load test measured latency under traffic.
-  - The MCP server is not deployed and has no authentication.
+  - The deployed MCP endpoint is plain HTTP and has no authentication (its tools are read-only).
 
 ## Project records
 
